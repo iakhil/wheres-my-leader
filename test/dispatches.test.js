@@ -1,0 +1,111 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { parseDispatch, parseStatements, parseOfficialPage, articleLinks } from '../scripts/dispatches.mjs'
+import { discoverReleases } from '../scripts/x.mjs'
+import { asOf } from '../src/model.js'
+
+const now = Date.parse('2026-12-14T05:00:00Z')
+const article = 'https://www.tribuneindia.com/news/india/pm-modi-lands-in-us/'
+const release = 'https://www.pmindia.gov.in/en/news_updates/pms-visit-to-canada/'
+
+test('Article discovery requires a publisher URL and a report of an actual arrival', () => {
+  const link = (url) => '<a href="' + url + '">news</a>'
+  assert.deepEqual(
+    articleLinks(
+      link(article) + link(article) + link(article.replace('www.tribuneindia.com', 'example.org')),
+    ),
+    [article],
+  )
+  const dispatch = (articleBody, datePublished = '2026-12-14T07:42:51+05:30') =>
+    parseDispatch(
+      '<script type="application/ld+json">' + JSON.stringify({ articleBody, datePublished }) + '</script>',
+      article,
+      now,
+    )
+  const sentence = 'Prime Minister Narendra Modi reached a city, US, for the G20 summit.'
+  assert.deepEqual(dispatch(sentence + 'Modi will also attend talks.'), [
+    {
+      id: 'in',
+      date: '2026-12-13',
+      country: 'United States',
+      region: '',
+      purpose: 'G20 summit.',
+      url: article,
+    },
+  ])
+  assert.deepEqual(dispatch(sentence, '2026-12-15T10:00:00Z'), [])
+  assert.deepEqual(dispatch(sentence.replace('reached', 'will reach')), [])
+  assert.deepEqual(dispatch(sentence.replace('Narendra Modi', 'another minister')), [])
+  assert.deepEqual(dispatch(sentence.replace(', US,', ',')), [])
+})
+
+test('Government reports require a dated visit by the named visitor', () => {
+  const summary =
+    'Prime Minister Shri Narendra Modi paid an official visit to Canada from 11–12 December 2026.'
+  const page = (text) => '<div id="printable"><p>' + text + '</p></div>'
+  const expected = [
+    {
+      id: 'in',
+      date: '2026-12-12',
+      country: 'Canada',
+      region: '',
+      purpose: 'Official visit.',
+      url: release,
+    },
+  ]
+  assert.deepEqual(parseOfficialPage(page(summary), release, now), expected)
+  assert.deepEqual(
+    parseStatements(
+      '<div class="news-description"><h3><a href="' +
+        release +
+        '?comment=disable">Visit</a></h3><p>' +
+        summary +
+        '</p></div>',
+      now,
+    ),
+    expected,
+  )
+  assert.deepEqual(parseOfficialPage(page(summary), release, Date.parse('2026-12-10')), [])
+  assert.deepEqual(parseOfficialPage(page(summary.replace('paid', 'will pay')), release, now), [])
+  assert.deepEqual(
+    parseOfficialPage(page(summary.replace('Narendra Modi', 'Mark Carney')), release, now),
+    [],
+  )
+  assert.deepEqual(parseOfficialPage(page(summary), 'https://example.com/', now), [])
+})
+
+test('X is opt-in and only discovers independent official release URLs', async () => {
+  let calls = 0
+  const request = async (url, options) => {
+    calls++
+    assert.equal(url.origin, 'https://api.x.com')
+    assert.equal(url.pathname, '/2/tweets/search/recent')
+    assert.equal(options.headers.Authorization, 'Bearer example-token')
+    assert.equal(options.redirect, 'error')
+    const urls = [
+      release + '?tracking=1',
+      release,
+      release.replace('pmindia.gov.in', 'pmindia.gov.in.invalid'),
+      'http://127.0.0.1/',
+      'https://www.pmindia.gov.in/en/unrelated/',
+    ].map((expanded_url) => ({ expanded_url }))
+    return Response.json({ data: [{ text: 'Unverified claim', entities: { urls } }, { text: 'No links' }] })
+  }
+  assert.deepEqual(await discoverReleases('', request), [])
+  assert.equal(calls, 0)
+  assert.deepEqual(await discoverReleases('example-token', request), [release])
+  assert.equal(calls, 1)
+  await assert.rejects(
+    discoverReleases('example-token', async () => new Response('', { status: 429 })),
+    /HTTP 429/,
+  )
+})
+
+test('Newer dated evidence supersedes stale reports without rewriting history', () => {
+  const visit = (date) => asOf(date, 'Modi')[0].latest
+  assert.equal(visit('2026-12-06').region, 'Andhra Pradesh')
+  assert.equal(visit('2026-12-11').country, 'Czechia')
+  assert.equal(visit('2026-12-12').country, 'Canada')
+  assert.equal(visit('2026-12-13').country, 'United States')
+  assert.equal(visit('2026-12-13').abroad, true)
+})

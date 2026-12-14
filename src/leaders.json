@@ -1,0 +1,14 @@
+[
+  {"id":"us","name":"Donald Trump","label":"Trump","role":"President","country":"United States"},
+  {"id":"in","name":"Narendra Modi","label":"Modi","role":"Prime Minister","country":"India"},
+  {"id":"gb","name":"Andy Burnham","label":"Burnham","role":"Prime Minister","country":"United Kingdom"},
+  {"id":"fr","name":"Emmanuel Macron","label":"Macron","role":"President","country":"France"},
+  {"id":"ca","name":"Mark Carney","label":"Carney","role":"Prime Minister","country":"Canada"},
+  {"id":"de","name":"Friedrich Merz","label":"Merz","role":"Chancellor","country":"Germany"},
+  {"id":"jp","name":"Sanae Takaichi","label":"Takaichi","role":"Prime Minister","country":"Japan"},
+  {"id":"br","name":"Luiz Inácio Lula da Silva","label":"Lula","role":"President","country":"Brazil"},
+  {"id":"au","name":"Anthony Albanese","label":"Albanese","role":"Prime Minister","country":"Australia"},
+  {"id":"cn","name":"Xi Jinping","label":"Xi","role":"President","country":"China"},
+  {"id":"mx","name":"Claudia Sheinbaum","label":"Sheinbaum","role":"President","country":"Mexico"},
+  {"id":"za","name":"Cyril Ramaphosa","label":"Ramaphosa","role":"President","country":"South Africa"}
+]

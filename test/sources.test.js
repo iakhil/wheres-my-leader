@@ -1,0 +1,69 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { asOf, dates, archive } from '../src/model.js'
+import { anchors } from '../src/geography.js'
+import { endDate, eligible, parseIndia, parseGallery, parseTrips } from '../scripts/sources.mjs'
+
+const now = Date.parse('2026-12-13T12:00:00Z')
+test('published dates support both word orders and cross-month spans', () => {
+  for (const date of ['May 13–15', '13-15 May', '15th May, 2026', 'April 30–May 15', '30 April – 15 May'])
+    assert.equal(endDate(date, 2026), '2026-05-15')
+  for (const date of ['May 2026', '31 February', 'Mid May', 'May 12 or June 2', 'May 15 2025', 'TBC'])
+    assert.equal(endDate(date, 2026), null)
+  assert.equal(eligible('2026-12-10', now), true)
+  assert.equal(eligible('2026-12-10', now - 1), false)
+})
+test('travel tables handle rowspans, remove precise details, skip plans and recent activity', () => {
+  const header = '<tr><th>#</th><th>Country</th><th>Areas visited</th><th>Dates</th><th>Details</th></tr>'
+  const row = '<tr><td>6</td><td>France</td><td>Venue</td><td>May 3</td><td>Attended G7 summit</td></tr>'
+  const html =
+    '<h2>2026</h2><table class="wikitable">' +
+    header +
+    '<tr><td rowspan="2">5</td><td>Germany</td><td>City name</td><td>May 1–2<sup>[1]</sup></td><td>Met with the chancellor.</td></tr>' +
+    row.replace('<td>6</td>', '') +
+    row.replace('May 3', 'December 11') +
+    row.replace('France', 'Unknown country') +
+    row.replace('Attended', 'Will attend') +
+    '</table><h3>Future trips</h3><table class="wikitable">' +
+    header +
+    row +
+    '</table>'
+  const results = parseTrips(
+    html,
+    archive.find((l) => l.id === 'us'),
+    now,
+  )
+  assert.deepEqual(
+    results.map((r) => [r.date, r.country, r.purpose]),
+    [
+      ['2026-05-02', 'Germany', 'Bilateral talks.'],
+      ['2026-05-03', 'France', 'G7 summit.'],
+    ],
+  )
+  assert.ok(!JSON.stringify(results).includes('Venue'))
+})
+test('government parsers only keep dated events with a recognizable region', () => {
+  const html =
+    '<table><tr><td>30-31st October, 2026</td><td>Gujarat (district)</td><td>Laying of Foundation Stone</td></tr></table>'
+  assert.equal(parseIndia(html, now)[0].region, 'Gujarat')
+  assert.deepEqual(parseIndia(html.replace('Gujarat', 'Unknown'), now), [])
+  const photo =
+    '<img alt="President Donald J. Trump signs an executive order in the Oval Office, Tuesday, June 2, 2026.">'
+  assert.equal(parseGallery(photo, now)[0].region, 'Washington, D.C.')
+  assert.equal(parseGallery(photo.replace('June 2', 'December 13'), now).length, 0)
+})
+test('archive has valid source links, country anchors, and historical filters', () => {
+  for (const leader of archive) {
+    assert.ok(leader.reports.length)
+    for (const report of leader.reports) {
+      assert.equal(new URL(report.url).protocol, 'https:')
+      assert.ok(anchors.has(report.country), report.country)
+      assert.ok(report.purpose)
+    }
+  }
+  assert.equal(asOf(dates[0]).length, archive.length)
+  assert.equal(asOf('2025-12-31').length, 0)
+  assert.equal(asOf('2026-06-05', 'modi', 'home')[0].latest.region, 'Gujarat')
+  assert.equal(asOf('2026-06-05', 'modi', 'abroad').length, 0)
+  assert.ok(asOf('2026-05-02', 'VIETNAM').some((l) => l.id === 'jp'))
+})

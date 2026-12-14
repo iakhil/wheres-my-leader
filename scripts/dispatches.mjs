@@ -1,0 +1,118 @@
+import { load } from 'cheerio'
+import leaders from '../src/leaders.json' with { type: 'json' }
+import { endDate, destination, purpose } from './sources.mjs'
+
+export const indiaNews = 'https://www.pmindia.gov.in/en/news-updates/'
+export const press = 'https://www.tribuneindia.com/news/india/'
+const clean = (text) => text.replace(/\s+/g, ' ').trim()
+const day = (time) => new Date(time).toISOString().slice(0, 10)
+const eastern = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/New_York',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+
+export function officialReleaseUrl(href) {
+  const url = URL.parse(href)
+  if (!url || url.protocol !== 'https:' || url.username || url.password || url.port) return
+  if (
+    ['www.pmindia.gov.in', 'pmindia.gov.in'].includes(url.hostname) &&
+    /^\/en\/news_updates\/[a-z0-9-]+\/?$/.test(url.pathname)
+  ) {
+    return 'https://www.pmindia.gov.in' + url.pathname
+  }
+  if (
+    url.hostname === 'www.pm.gc.ca' &&
+    /^\/en\/news\/(?:statements|news-releases)\/20\d\d\/\d\d\/\d\d\/[a-z0-9-]+\/?$/.test(url.pathname)
+  ) {
+    return url.origin + url.pathname
+  }
+}
+
+// Accept completed visits with an explicit date in the PMO's summary. A headline
+// alone may describe a planned trip, or a visitor coming to India.
+function officialVisit(summary, url, now) {
+  if (!url) return []
+  const match = clean(summary).match(
+    /\bNarendra Modi(?:, Prime Minister of (?:the Republic of )?India,)? paid (?:an? )?(official|state|working) visit to (?:the )?(.+?) (?:on|from) ([\d,a-z –—-]+?20\d\d)\b/i,
+  )
+  if (!match) return []
+  const country = destination(match[2])
+  const date = endDate(match[3])
+  if (!country || country === 'India' || !date || date < '2026-01-01' || date > day(now)) return []
+  return [{ id: 'in', date, country, region: '', purpose: purpose(match[1] + ' visit') + '.', url }]
+}
+
+export function parseStatements(html, now = Date.now()) {
+  const $ = load(html)
+  const reports = []
+  $('.news-description').each((_, el) => {
+    const href = $(el).find('h3 a').attr('href')
+    if (!href) return
+    const url = officialReleaseUrl(URL.parse(href, indiaNews)?.href)
+    reports.push(...officialVisit($(el).find('p').first().text(), url, now))
+  })
+  return reports
+}
+
+export function parseOfficialPage(html, href, now = Date.now()) {
+  const $ = load(html)
+  const url = officialReleaseUrl(href)
+  const summary = $('#printable p').text() || $('meta[name="description"]').attr('content') || ''
+  return officialVisit(summary.slice(0, 600), url, now)
+}
+
+// Only follow article URLs on the publisher's own site. Search results and
+// headlines can nominate a story but cannot create a report.
+export function articleLinks(html) {
+  const $ = load(html)
+  const urls = new Set()
+  $('a[href]').each((_, el) => {
+    const url = URL.parse($(el).attr('href'), press)
+    if (url?.origin !== new URL(press).origin || !/^\/news\/[a-z-]+\/[a-z0-9-]+\/?$/.test(url.pathname))
+      return
+    if (!/-(?:lands|arrives|reaches|landed|arrived|reached)-/.test(url.pathname)) return
+    const words = url.pathname.split('-')
+    if (leaders.some((l) => words.includes(l.label.toLowerCase()))) urls.add(url.origin + url.pathname)
+  })
+  return [...urls].slice(0, 5)
+}
+
+function newsArticle($) {
+  for (const el of $('script[type="application/ld+json"]')) {
+    try {
+      const data = JSON.parse($(el).text())
+      const items = data['@graph'] || [data]
+      const article = items.find((item) => item.articleBody && item.datePublished)
+      if (article) return article
+    } catch {
+      /* Ignore unrelated or malformed structured data blocks. */
+    }
+  }
+}
+
+// Require the named leader as the subject, a past-tense arrival, an explicit
+// country and purpose, and a publication timestamp. Retain no article text.
+export function parseDispatch(html, url, now = Date.now()) {
+  const article = newsArticle(load(html))
+  if (!article || typeof article.articleBody !== 'string') return []
+  const time = Date.parse(article.datePublished)
+  if (!Number.isFinite(time) || time > now || time < Date.UTC(2026, 0, 1)) return []
+  const lead = clean(article.articleBody).split(/(?<=[.!?])(?:\s+|(?=[A-Z]))/)[0]
+  const arrival = lead.match(
+    /\b(?:has )?(?:landed in|arrived in|reached) (.+?) (?:for|to attend|to participate in|on) (.+)/i,
+  )
+  if (!arrival) return []
+  const subject = lead.slice(0, arrival.index).trim()
+  const leader = leaders.find((l) => subject.endsWith(l.name))
+  if (!leader || /\b(?:if|denied|whether|rumou?rs?|expected|will|would|may|could)\b/i.test(subject))
+    return []
+  const parts = arrival[1].replace(/,$/, '').split(', ')
+  const country = destination(parts.at(-1))
+  const description = purpose(arrival[2])
+  if (!country || !description) return []
+  // A publication day is evidence of a report, never a prediction of how long a visit lasts.
+  const date = country === 'United States' ? eastern.format(time) : day(time)
+  return [{ id: leader.id, date, country, region: '', purpose: description + '.', url }]
+}

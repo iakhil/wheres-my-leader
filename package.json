@@ -1,0 +1,35 @@
+{
+  "name": "wheres-my-leader",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "vite",
+    "start": "vite",
+    "build": "vite build && node scripts/standalone.mjs",
+    "preview": "vite preview",
+    "refresh": "node scripts/refresh.mjs",
+    "test": "node --test",
+    "pretest": "npm run build"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "cheerio": "1.2.0",
+    "d3-geo": "3.1.1",
+    "d3-selection": "3.0.0",
+    "d3-zoom": "3.0.0",
+    "flag-icons": "7.5.0",
+    "lucide-react": "1.8.0",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2"
+  },
+  "devDependencies": {
+    "jsdom": "29.1.1",
+    "vite": "7.3.1"
+  }
+}

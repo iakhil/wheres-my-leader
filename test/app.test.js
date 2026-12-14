@@ -1,0 +1,87 @@
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { setTimeout as wait } from 'node:timers/promises'
+import { JSDOM } from 'jsdom'
+import { archive } from '../src/model.js'
+
+for (const [width, height] of [
+  [1030, 775],
+  [390, 320],
+]) {
+  test('Offline application at ' + width + 'px map width', async (t) => {
+    const html = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8')
+    const errors = []
+    const dom = new JSDOM(html, {
+      runScripts: 'dangerously',
+      pretendToBeVisual: true,
+      beforeParse(window) {
+        window.addEventListener('error', (err) => errors.push(err.message))
+        window.ResizeObserver = class {
+          constructor(fn) {
+            this.fn = fn
+          }
+          observe(el) {
+            Object.defineProperties(el, { clientWidth: { value: width }, clientHeight: { value: height } })
+            this.fn()
+          }
+          disconnect() {}
+        }
+        window.HTMLDialogElement.prototype.showModal = function () {
+          this.open = true
+        }
+      },
+    })
+    t.after(() => dom.window.close())
+    const doc = dom.window.document
+    const one = (selector) => doc.querySelector(selector)
+    const all = (selector) => [...doc.querySelectorAll(selector)]
+    async function click(selector) {
+      assert.ok(one(selector), selector)
+      one(selector).click()
+      await wait(25)
+    }
+    await wait(170)
+    assert.deepEqual(errors, [])
+    assert.equal(all('.row').length, archive.length)
+    assert.equal(all('.pin').length, archive.length)
+    assert.ok(all('.geography path').length > 150)
+    assert.ok(all('img').every((img) => img.src.startsWith('data:image/')))
+    const initial = one('.geography g').getAttribute('transform')
+    await click('[aria-label="Zoom in"]')
+    assert.notEqual(one('.geography g').getAttribute('transform'), initial)
+    await click('[aria-label="Reset map"]')
+    assert.equal(one('.geography g').getAttribute('transform'), initial)
+    await click('.pin')
+    assert.ok(one('.profile'))
+    assert.match(one('.recent a').href, /^https:/)
+    await click('.back')
+    await click('.filters button:last-child')
+    assert.ok(all('.row').length > 0)
+    assert.ok(all('.row').every((row) => row.textContent.includes('Abroad')))
+    await click('.filters button:first-child')
+    const input = one('.search input')
+    const setter = Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value').set
+    setter.call(input, 'India')
+    input.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
+    await wait(30)
+    assert.ok(all('.row').some((item) => item.textContent.includes('Modi')))
+    await click('[aria-label="Clear search"]')
+    const date = one('select')
+    date.value = '2026-05-02'
+    date.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+    await wait(30)
+    assert.ok(all('.row').length > 0)
+    assert.ok(!doc.querySelector('aside').textContent.includes('Dec 10, 2026'))
+    await click('nav button:last-child')
+    assert.ok(one('.activity article'))
+    await click('.activity article button')
+    assert.ok(one('.details'))
+    await click('[aria-label="Dark mode"]')
+    assert.ok(one('.dark'))
+    await click('[aria-label="How it works"]')
+    assert.ok(one('dialog').open)
+    await click('[aria-label="Close"]')
+    assert.deepEqual(errors, [])
+  })
+}

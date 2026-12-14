@@ -1,0 +1,243 @@
+import React, { memo, useEffect, useRef, useState } from 'react'
+import { select } from 'd3-selection'
+import { zoom, zoomIdentity } from 'd3-zoom'
+import { Plus, Minus, Maximize, Layers, Check, RotateCcw } from 'lucide-react'
+import { anchors, paths, projection, markers } from './geography'
+import flags from './flags'
+import { locationLabel, dateLabel } from './model'
+
+const landLabels = [
+  ['NORTH AMERICA', -112, 47],
+  ['SOUTH AMERICA', -60, -21],
+  ['EUROPE', 22, 53],
+  ['AFRICA', 18, 7],
+  ['ASIA', 80, 51],
+  ['OCEANIA', 140, -35],
+  ['GREENLAND', -41, 72],
+]
+const waterLabels = [
+  ['North Atlantic', -42, 36],
+  ['South Atlantic', -17, -26],
+  ['Indian Ocean', 73, -22],
+  ['Pacific Ocean', -126, -7],
+  ['Arctic Ocean', 76, 77],
+  ['Pacific Ocean', 160, 20],
+]
+const Land = memo(function Land({ active }) {
+  return paths.map(({ name, d }) => (
+    <path key={name} d={d} className={active === name ? 'selected-country' : ''} />
+  ))
+})
+
+function defaultView(width, height) {
+  const scale = Math.min(width / 875, height / 465)
+  const [cx, cy] = projection([13, 19])
+  return zoomIdentity
+    .translate(
+      width / 2 - (width < 660 ? 10 : 0) - scale * cx,
+      height / 2 + (width < 660 ? 16 : 0) - scale * cy,
+    )
+    .scale(scale)
+}
+
+export default function WorldMap({ leaders, selected, hover, onHover, onSelect, children }) {
+  const host = useRef(null),
+    behavior = useRef(null)
+  const [size, setSize] = useState([0, 0])
+  const [transform, setTransform] = useState(zoomIdentity)
+  const [layers, setLayers] = useState(false)
+  const [names, setNames] = useState(true)
+  const [labels, setLabels] = useState(true)
+  const [width, height] = size
+  const compact = width < 660
+  const reset = () => select(host.current).call(behavior.current.transform, defaultView(width, height))
+  useEffect(() => {
+    const el = host.current
+    const observer = new ResizeObserver(() => setSize([el.clientWidth, el.clientHeight]))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  useEffect(() => {
+    if (!width || !height) return
+    const view = defaultView(width, height)
+    const el = select(host.current)
+    const pan = zoom()
+      .extent([
+        [0, 0],
+        [width, height],
+      ])
+      .scaleExtent([view.k * 0.78, view.k * 12])
+      .translateExtent([
+        [-130, -150],
+        [1130, 1060],
+      ])
+      .filter((e) => !e.target.closest('button') && (!e.button || e.type === 'wheel'))
+      .on('zoom', (event) => setTransform(event.transform))
+    behavior.current = pan
+    el.call(pan).call(pan.transform, view)
+    return () => el.on('.zoom', null)
+  }, [width, height])
+  useEffect(() => {
+    if (!width || !height) return
+    if (!selected) {
+      reset()
+      return
+    }
+    const [x, y] = anchors.get(selected.latest.country)
+    const k = defaultView(width, height).k * 2.3
+    select(host.current).call(
+      behavior.current.transform,
+      zoomIdentity.translate(width / 2 - x * k, height / 2 - y * k).scale(k),
+    )
+  }, [selected?.id, selected?.latest.country, width, height])
+  const zoomBy = (factor) => select(host.current).call(behavior.current.scaleBy, factor)
+  const scale = transform.k / defaultView(width, height).k
+  const focused = leaders.find((l) => l.id === hover) || selected
+  const pins = width ? markers(leaders, transform, width, height, compact) : []
+  const showNames = names && (!compact || scale > 1.6)
+  const labelSet =
+    scale > 2 ? paths.map(({ name }) => [name, ...projection.invert(anchors.get(name))]) : landLabels
+  const visibleLabels = []
+  if (labels && width) {
+    for (const [name, lon, lat] of [...labelSet, ...waterLabels]) {
+      const [x, y] = transform.apply(projection([lon, lat]))
+      const ocean = waterLabels.some((v) => v[0] === name)
+      const half = name.length * (scale > 2 ? 3.5 : 4.4)
+      if (
+        x < half ||
+        x > width - half ||
+        y < 18 ||
+        y > height - 18 ||
+        pins.some((p) => Math.abs(p.x - x) < half + 30 && y > p.y - 63 && y < p.y + 30) ||
+        visibleLabels.some((l) => Math.abs(l.x - x) < half + l.half + 10 && Math.abs(l.y - y) < 22)
+      )
+        continue
+      visibleLabels.push({ name, x, y, half, ocean })
+    }
+  }
+
+  return (
+    <section className="map" aria-label="World map of reported visits">
+      <div
+        className="surface"
+        ref={host}
+        onClick={() => {
+          setLayers(false)
+          if (selected) onSelect(null)
+        }}
+      >
+        <svg width="100%" height="100%" className="geography" aria-hidden="true">
+          <g transform={transform.toString()}>
+            <Land active={focused?.latest.country} />
+          </g>
+          {visibleLabels.map(({ name, x, y, ocean }) => (
+            <text
+              key={name + x}
+              x={x}
+              y={y}
+              className={ocean ? 'ocean' : scale > 2 ? 'country-label' : 'continent'}
+            >
+              {name}
+            </text>
+          ))}
+          {pins
+            .filter((p) => p.dx || p.dy)
+            .map(({ leader, x, y, dx, dy }) => (
+              <g key={leader.id}>
+                <line
+                  x1={x}
+                  y1={y - 16}
+                  x2={x - dx}
+                  y2={y - dy}
+                  stroke="var(--muted)"
+                  strokeDasharray="3 2"
+                />
+                <circle cx={x - dx} cy={y - dy} r="3" fill="var(--muted)" />
+              </g>
+            ))}
+        </svg>
+        {pins.map(({ leader, x, y }) => {
+          const { id, name, label, latest } = leader
+          const description = name + ' • ' + locationLabel(latest) + ' • ' + dateLabel(latest.date)
+          return (
+            <button
+              key={id}
+              aria-label={description}
+              title={description}
+              className={'pin ' + (latest.abroad ? 'away ' : '') + (focused?.id === id ? 'highlight' : '')}
+              style={{ left: x, top: y }}
+              onClick={(e) => {
+                e.stopPropagation()
+                setLayers(false)
+                onSelect(leader)
+              }}
+              onMouseEnter={() => onHover(id)}
+              onMouseLeave={() => onHover(null)}
+            >
+              <span className="medal">
+                <img src={flags[id]} alt="" />
+              </span>
+              {(showNames || focused?.id === id) && <span className="caption">{label}</span>}
+            </button>
+          )
+        })}
+      </div>
+      {children}
+      <div className="map-options">
+        {layers && (
+          <div className="layer-list pop">
+            <button onClick={() => setLabels(!labels)} aria-pressed={labels}>
+              Map labels {labels && <Check />}
+            </button>
+            <button onClick={() => setNames(!names)} aria-pressed={names}>
+              Leader names {names && <Check />}
+            </button>
+          </div>
+        )}
+        <button
+          aria-label="Map layers"
+          title="Map layers"
+          aria-expanded={layers}
+          className="square pop"
+          onClick={() => setLayers(!layers)}
+        >
+          <Layers />
+        </button>
+      </div>
+      <div className="map-tools">
+        <button className="pop square" onClick={reset} title="Reset map" aria-label="Reset map">
+          {scale > 1.01 ? <RotateCcw /> : <Maximize />}
+        </button>
+        <div className="pop">
+          <button
+            className="square"
+            aria-label="Zoom in"
+            disabled={scale >= 11.99}
+            onClick={() => zoomBy(1.5)}
+          >
+            <Plus />
+          </button>
+          <button
+            className="square"
+            aria-label="Zoom out"
+            disabled={scale <= 0.781}
+            onClick={() => zoomBy(1 / 1.5)}
+          >
+            <Minus />
+          </button>
+        </div>
+      </div>
+      <div className="legend pop">
+        <span>
+          <i />
+          At home
+        </span>
+        <span>
+          <i className="away" />
+          Abroad
+        </span>
+      </div>
+      <small className="credit">Natural Earth</small>
+    </section>
+  )
+}
