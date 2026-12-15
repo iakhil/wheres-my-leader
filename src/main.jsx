@@ -5,7 +5,7 @@ import {
   ArrowUpRight,
   CalendarDays,
   ChevronDown,
-  ChevronRight,
+  ArrowRight,
   CircleHelp,
   Clock3,
   Globe2,
@@ -17,7 +17,7 @@ import {
   Search,
   Sun,
   X,
-  ListFilter,
+  ArrowUpDown,
   Check,
   Info,
 } from 'lucide-react'
@@ -46,18 +46,34 @@ function SearchBox({ query, setQuery }) {
     </label>
   )
 }
-function List({ leaders, query, setQuery, filter, setFilter, hover, onHover, onSelect, clear }) {
-  const [sort, setSort] = useState('Default')
+function List({
+  leaders,
+  matches,
+  query,
+  setQuery,
+  filter,
+  setFilter,
+  hover,
+  onHover,
+  onSelect,
+  clear,
+  sort,
+  setSort,
+}) {
+  const abroad = matches.filter((l) => l.latest.abroad).length
   const [menu, setMenu] = useState(false)
   const rows = [...leaders]
   if (sort === 'Country') rows.sort((a, b) => a.country.localeCompare(b.country))
-  if (sort === 'Latest report') rows.sort((a, b) => b.latest.date.localeCompare(a.latest.date))
+  if (sort === 'Name') rows.sort((a, b) => a.name.localeCompare(b.name))
+  if (sort === 'Latest') rows.sort((a, b) => b.latest.date.localeCompare(a.latest.date))
   return (
     <>
       <div className="list-head">
         <div className="list-title">
           <h1>World leaders</h1>
-          <span className="count">{rows.length}</span>
+          <span className="sr-only" role="status">
+            {rows.length} matching leaders
+          </span>
           <div
             className="sort"
             onBlur={(e) => {
@@ -65,17 +81,17 @@ function List({ leaders, query, setQuery, filter, setFilter, hover, onHover, onS
             }}
           >
             <button
-              className="small"
+              className="sort-button"
               aria-expanded={menu}
-              aria-label="Sort leaders"
+              aria-label={`Sort leaders by ${sort}`}
               title="Sort leaders"
               onClick={() => setMenu(!menu)}
             >
-              <ListFilter />
+              <ArrowUpDown size={14} /> {sort} <ChevronDown size={14} />
             </button>
             {menu && (
               <div className="sort-menu pop">
-                {['Default', 'Country', 'Latest report'].map((value) => (
+                {['Latest', 'Name', 'Country'].map((value) => (
                   <button
                     key={value}
                     onClick={() => {
@@ -92,15 +108,14 @@ function List({ leaders, query, setQuery, filter, setFilter, hover, onHover, onS
           </div>
         </div>
         <SearchBox {...{ query, setQuery }} />
-        <div className="filters">
+        <div className="filters" role="group" aria-label="Visit type">
           {[
-            ['all', 'All'],
-            ['home', 'At home'],
-            ['abroad', 'Abroad'],
-          ].map(([key, label]) => (
+            ['all', 'All', matches.length],
+            ['home', 'At home', matches.length - abroad],
+            ['abroad', 'Abroad', abroad],
+          ].map(([key, label, count]) => (
             <button key={key} onClick={() => setFilter(key)} aria-pressed={filter === key}>
-              {key === 'home' ? <House /> : key === 'abroad' ? <Plane /> : null}
-              {label}
+              {label} <span>{count}</span>
             </button>
           ))}
         </div>
@@ -112,6 +127,8 @@ function List({ leaders, query, setQuery, filter, setFilter, hover, onHover, onS
             <button
               key={id}
               className={'row ' + (hover === id ? 'hovered' : '')}
+              onFocus={() => onHover(id)}
+              onBlur={() => onHover(null)}
               onMouseEnter={() => onHover(id)}
               onMouseLeave={() => onHover(null)}
               onClick={() => onSelect(leader)}
@@ -119,7 +136,15 @@ function List({ leaders, query, setQuery, filter, setFilter, hover, onHover, onS
               <Portrait id={id} />
               <span className="identity">
                 <strong>{name}</strong>
-                <span>{latest.abroad ? country + ' → ' + latest.country : country}</span>
+                <span className="place">
+                  {country}
+                  {latest.abroad && (
+                    <>
+                      {' '}
+                      <ArrowRight size={13} aria-label="reported in" /> {latest.country}
+                    </>
+                  )}
+                </span>
               </span>
               <span className="row-info">
                 <span className={latest.abroad ? 'away' : ''}>
@@ -128,7 +153,6 @@ function List({ leaders, query, setQuery, filter, setFilter, hover, onHover, onS
                 </span>
                 <time dateTime={latest.date}>{dateLabel(latest.date)}</time>
               </span>
-              <ChevronRight size={16} />
             </button>
           )
         })}
@@ -351,10 +375,13 @@ function App() {
   const [about, setAbout] = useState(false)
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all')
+  const [sort, setSort] = useState('Latest')
   const [date, setDate] = useState(dates[0])
   const [hover, onHover] = useState(null)
   const [selectedId, setSelectedId] = useState(null)
-  const leaders = asOf(date, query, filter)
+  const matches = asOf(date, query)
+  const leaders =
+    filter === 'all' ? matches : matches.filter((l) => l.latest.abroad === (filter === 'abroad'))
   const selected = leaders.find((l) => l.id === selectedId)
   function clear() {
     setQuery('')
@@ -416,7 +443,22 @@ function App() {
             {selected ? (
               <Details leader={selected} close={() => onSelect(null)} />
             ) : (
-              <List {...{ leaders, query, setQuery, filter, setFilter, hover, onHover, onSelect, clear }} />
+              <List
+                {...{
+                  leaders,
+                  matches,
+                  sort,
+                  setSort,
+                  query,
+                  setQuery,
+                  filter,
+                  setFilter,
+                  hover,
+                  onHover,
+                  onSelect,
+                  clear,
+                }}
+              />
             )}
           </aside>
           <WorldMap {...{ leaders, selected, hover, onHover, onSelect }}>
