@@ -105,6 +105,7 @@ export default function WorldMap({ leaders, selected, hover, onHover, onSelect, 
       const ocean = waterLabels.some((v) => v[0] === name)
       const half = name.length * (scale > 2 ? 3.5 : 4.4)
       if (
+        (!compact && y > height - 105 && Math.abs(x - width / 2) < 450) ||
         (y < 78 && (x - half < 290 || x + half > width - 80)) ||
         (y > height - 170 && x + half > width - 76) ||
         x < half ||

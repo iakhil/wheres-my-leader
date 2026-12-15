@@ -103,7 +103,8 @@ export function markers(leaders, transform, width, height, compact) {
           )
             return false
           if (py > height - (compact ? 146 : 197) && px > width - edge) return false
-          if (py > height - (compact ? 49 : 76) && px < (compact ? 152 : 190)) return false
+          if (compact && py > height - 49 && px < 152) return false
+          if (!compact && py > height - 124 && Math.abs(px - width / 2) < 450) return false
           return !placed.some((p) => Math.abs(p.x - px) < gap - 0.1 && Math.abs(p.y - py) < gap - 0.1)
         }) || offsets[0]
       const dx = shift + sx * gap,

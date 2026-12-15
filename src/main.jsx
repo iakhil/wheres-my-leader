@@ -24,6 +24,7 @@ import {
   Info,
 } from 'lucide-react'
 import WorldMap from './WorldMap'
+import ReportTimeline from './ReportTimeline'
 import Portrait, { PortraitCredits } from './Portrait'
 import mark from './mark.svg?inline'
 import { dates, dateLabel, asOf, locationLabel, sourceName, searchMatch } from './model'
@@ -240,7 +241,7 @@ function Details({ leader, close }) {
     </div>
   )
 }
-function DateMenu({ date, setDate }) {
+function DateMenu({ date, setDate, timeline = false }) {
   const index = dates.indexOf(date)
   return (
     <div className="date-nav pop">
@@ -278,6 +279,7 @@ function DateMenu({ date, setDate }) {
           <ChevronRight size={17} />
         </button>
       </div>
+      {timeline && <ReportTimeline date={date} setDate={setDate} />}
     </div>
   )
 }
@@ -488,6 +490,7 @@ function App() {
           </aside>
           <WorldMap {...{ leaders, selected, hover, onHover, onSelect }}>
             <DateMenu
+              timeline
               date={date}
               setDate={(v) => {
                 onSelect(null)

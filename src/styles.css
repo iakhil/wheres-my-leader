@@ -559,7 +559,7 @@ i {
     color-mix(in srgb, var(--ocean) 60%, var(--bg)),
     var(--ocean)
   );
-  container-type: inline-size;
+  container: world / inline-size;
 }
 .surface,
 .geography {
@@ -742,9 +742,118 @@ i {
   cursor: pointer;
   width: 100%;
 }
-.map > .date-nav {
-  top: 22px;
-  left: 22px;
+.scrub {
+  display: none;
+}
+@container world (min-width: 660px) {
+  .map > .date-nav {
+    bottom: 26px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(820px, calc(100% - 176px));
+    height: 72px;
+    border-radius: 16px;
+    padding: 0 9px;
+  }
+  .map .date {
+    padding: 0 10px;
+  }
+  .map .date-steps {
+    padding: 0 4px;
+    border-left: 0;
+  }
+  .map .date-steps button {
+    width: 27px;
+  }
+  .scrub {
+    display: flex;
+    gap: 18px;
+    padding: 0 9px 0 19px;
+    align-items: center;
+    border-left: 1px solid var(--line);
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+  }
+  .scrub-scale {
+    flex: 1;
+    min-width: 0;
+  }
+  .scrub input {
+    cursor: pointer;
+    height: 22px;
+    appearance: none;
+    margin: 0;
+    display: block;
+    width: 100%;
+    background: linear-gradient(to right, var(--brand) var(--progress), var(--line) var(--progress))
+      center / calc(100% - 14px) 4px no-repeat;
+  }
+  .scrub input:focus-visible {
+    outline: 2px solid var(--brand) !important;
+    border-radius: 5px;
+  }
+  .scrub input::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--brand);
+    border: 2px solid var(--bg);
+    box-shadow:
+      0 0 0 1px var(--brand),
+      0 1px 4px #00174c44;
+  }
+  .scrub input::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--brand);
+    border: 2px solid var(--bg);
+    box-shadow:
+      0 0 0 1px var(--brand),
+      0 1px 4px #00174c44;
+  }
+  .scrub-marks {
+    position: relative;
+    height: 21px;
+    margin: 0 7px;
+  }
+  .scrub-marks button {
+    position: absolute;
+    top: 0;
+    height: 21px;
+    transform: translateX(-50%);
+    font-size: 11px;
+    font-weight: 520;
+    color: var(--muted);
+  }
+  .scrub-marks button:hover,
+  .scrub-marks [aria-current] {
+    color: var(--brand);
+    font-weight: 700;
+  }
+  .latest {
+    height: 32px;
+    padding: 0 9px;
+    gap: 3px;
+    background: var(--tint);
+    color: var(--brand);
+    font-size: 12px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+  .latest:disabled {
+    opacity: 1;
+    background: var(--soft);
+    color: var(--muted);
+  }
+}
+@container (min-width:660px) {
+  .map .legend {
+    top: 22px;
+    bottom: auto;
+  }
 }
 .map-options {
   right: 22px;
