@@ -206,7 +206,7 @@ function Details({ leader, close }) {
         </div>
       </div>
       <div className="recent">
-        <h3>Latest report</h3>
+        <h3>{reports[1]?.date === latest.date ? 'Selected report' : 'Latest report'}</h3>
         <h2>
           <MapPin />
           {locationLabel(latest)}
@@ -227,7 +227,7 @@ function Details({ leader, close }) {
       </p>
       {reports.length > 1 && (
         <div className="timeline">
-          <h3>Previous reports</h3>
+          <h3>{reports[1]?.date === latest.date ? 'Other reports' : 'Previous reports'}</h3>
           {reports.slice(1).map((r) => (
             <article key={r.date + r.country}>
               <time>{dateLabel(r.date)}</time>
@@ -317,7 +317,7 @@ function Activity({ date, setDate, onSelect }) {
               <button
                 onClick={() => {
                   setDate(report.date)
-                  onSelect(leader)
+                  onSelect(report)
                 }}
               >
                 <Portrait id={leader.id} />
@@ -405,11 +405,11 @@ function App() {
   const [sort, setSort] = useState('Latest')
   const [date, setDate] = useState(dates[0])
   const [hover, onHover] = useState(null)
-  const [selectedId, setSelectedId] = useState(null)
-  const matches = asOf(date, query)
+  const [selectedReport, setSelectedReport] = useState(null)
+  const matches = asOf(date, query, 'all', selectedReport)
   const leaders =
     filter === 'all' ? matches : matches.filter((l) => l.latest.abroad === (filter === 'abroad'))
-  const selected = leaders.find((l) => l.id === selectedId)
+  const selected = leaders.find((l) => l.id === selectedReport?.id)
   function clear() {
     setQuery('')
     setFilter('all')
@@ -417,7 +417,7 @@ function App() {
     onHover(null)
   }
   function onSelect(leader) {
-    setSelectedId(leader?.id)
+    setSelectedReport(leader?.latest)
     onHover(null)
   }
   function navigate(next) {
@@ -502,9 +502,9 @@ function App() {
       ) : (
         <Activity
           {...{ date, setDate }}
-          onSelect={(leader) => {
+          onSelect={(report) => {
             setPage('map')
-            onSelect(leader)
+            setSelectedReport(report)
           }}
         />
       )}

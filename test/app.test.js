@@ -37,12 +37,17 @@ for (const [width, height] of [
     const doc = dom.window.document
     const one = (selector) => doc.querySelector(selector)
     const all = (selector) => [...doc.querySelectorAll(selector)]
+    async function waitForElement(selector, count = 1) {
+      for (let i = 0; i < 250 && all(selector).length < count; i++) await wait(10)
+      assert.ok(one(selector), selector)
+      return one(selector)
+    }
     async function click(selector) {
       assert.ok(one(selector), selector)
       one(selector).click()
       await wait(25)
     }
-    await wait(170)
+    await waitForElement('.pin', archive.length)
     assert.deepEqual(errors, [])
     assert.equal(all('.row').length, archive.length)
     assert.equal(all('.row .photo').length, archive.length)
@@ -112,8 +117,16 @@ for (const [width, height] of [
     assert.ok(!doc.querySelector('aside').textContent.includes('Dec 10, 2026'))
     await click('nav button:last-child')
     assert.ok(one('.activity article'))
-    await click('.activity article button')
-    assert.ok(one('.details'))
+    const activityDate = one('select')
+    activityDate.value = '2026-11-30'
+    activityDate.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+    await wait(30)
+    const visit = all('.activity article').find((article) => article.textContent.includes('Vatican City'))
+    visit.querySelector('button').click()
+    const marker = await waitForElement('.pin.highlight')
+    assert.match(one('.recent h2').textContent, /Vatican City/)
+    assert.match(marker.getAttribute('aria-label'), /Vatican City/)
+    assert.match(one('.timeline').textContent, /Italy/)
     await click('[aria-label="Dark mode"]')
     assert.ok(one('.dark'))
     if (width > 600) assert.equal(dom.window.localStorage.getItem('wml-theme'), 'dark')
