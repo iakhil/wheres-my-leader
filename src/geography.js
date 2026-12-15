@@ -96,15 +96,15 @@ export function markers(leaders, transform, width, height, compact) {
           const px = x + shift + ox * gap,
             py = y + oy * gap
           if (px < gap / 2 || px > width - gap / 2 || py < gap || py > height - 25) return false
-          const edge = compact ? 71 : 98
-          if (
-            py < (compact ? (height < 255 ? 72 : 84) : 118) &&
-            (px < (compact ? 156 : 290) || px > width - edge)
-          )
-            return false
-          if (py > height - (compact ? 146 : 197) && px > width - edge) return false
-          if (compact && py > height - 49 && px < 152) return false
-          if (!compact && py > height - 124 && Math.abs(px - width / 2) < 450) return false
+          if (compact) {
+            // Leave room for date and layer controls above, legend and zoom below.
+            if (py < gap + 53 && (px < 238 || px > width - 114)) return false
+            if (py > height - 56 && (px < 180 || px > width - 148)) return false
+          } else {
+            if (py < 118 && (px < 290 || px > width - 98)) return false
+            if (py > height - 197 && px > width - 98) return false
+            if (py > height - 124 && Math.abs(px - width / 2) < 450) return false
+          }
           return !placed.some((p) => Math.abs(p.x - px) < gap - 0.1 && Math.abs(p.y - py) < gap - 0.1)
         }) || offsets[0]
       const dx = shift + sx * gap,
