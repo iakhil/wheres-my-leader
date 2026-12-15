@@ -50,6 +50,12 @@ for (const [width, height] of [
     assert.equal(all('.pin').length, archive.length)
     assert.ok(all('.geography path').length > 150)
     assert.ok(all('img').every((img) => img.src.startsWith('data:image/')))
+    if (width < 600) {
+      await click('[aria-label="Hide map"]')
+      assert.ok(one('.map.collapsed .date-nav'))
+      await click('[aria-label="Show map"]')
+      assert.ok(!one('.map.collapsed'))
+    }
     await click('[aria-label="Map layers"]')
     assert.ok(one('.graticule'))
     await click('.layer-list button:last-child')

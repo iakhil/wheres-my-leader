@@ -855,6 +855,9 @@ i {
     bottom: auto;
   }
 }
+.toggle-map {
+  display: none;
+}
 .map-options {
   right: 22px;
   top: 22px;
@@ -1302,5 +1305,29 @@ dialog .credits {
   }
   .row-info time {
     font-size: 11px;
+  }
+}
+
+@media (max-width: 639px), (max-width: 760px) and (min-height: 501px) {
+  .map-options .toggle-map {
+    display: flex;
+    border: none;
+  }
+  .map-options {
+    gap: 6px;
+  }
+  .map.collapsed {
+    min-height: 62px;
+    height: 62px;
+    background: var(--soft);
+  }
+  .collapsed .surface {
+    visibility: hidden;
+  }
+  .collapsed .legend,
+  .collapsed .credit,
+  .collapsed .map-tools,
+  .collapsed .map-options > :not(.toggle-map) {
+    display: none;
   }
 }

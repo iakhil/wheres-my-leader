@@ -1,7 +1,7 @@
 import React, { memo, useEffect, useRef, useState } from 'react'
 import { select } from 'd3-selection'
 import { zoom, zoomIdentity } from 'd3-zoom'
-import { Plus, Minus, Maximize, Layers, Check, RotateCcw } from 'lucide-react'
+import { Plus, Minus, Maximize, Layers, Check, RotateCcw, PanelTopClose, PanelTopOpen } from 'lucide-react'
 import { anchors, paths, projection, markers, grid, coast } from './geography'
 import Portrait from './Portrait'
 import { locationLabel, dateLabel } from './model'
@@ -45,6 +45,8 @@ export default function WorldMap({ leaders, selected, hover, onHover, onSelect, 
     behavior = useRef(null)
   const [size, setSize] = useState([0, 0])
   const [transform, setTransform] = useState(zoomIdentity)
+  const [collapsed, setCollapsed] = useState(false)
+  const mapAction = collapsed ? 'Show map' : 'Hide map'
   const [layers, setLayers] = useState(false)
   const [names, setNames] = useState(true)
   const [labels, setLabels] = useState(true)
@@ -126,9 +128,10 @@ export default function WorldMap({ leaders, selected, hover, onHover, onSelect, 
   }
 
   return (
-    <section className="map" aria-label="World map of reported visits">
+    <section className={collapsed ? 'map collapsed' : 'map'} aria-label="World map of reported visits">
       <div
         className="surface"
+        id="world-surface"
         ref={host}
         onClick={() => {
           setLayers(false)
@@ -216,6 +219,19 @@ export default function WorldMap({ leaders, selected, hover, onHover, onSelect, 
           onClick={() => setLayers(!layers)}
         >
           <Layers />
+        </button>
+        <button
+          className="square pop toggle-map"
+          aria-label={mapAction}
+          title={mapAction}
+          aria-controls="world-surface"
+          aria-expanded={!collapsed}
+          onClick={() => {
+            setLayers(false)
+            setCollapsed(!collapsed)
+          }}
+        >
+          {collapsed ? <PanelTopOpen /> : <PanelTopClose />}
         </button>
       </div>
       <div className="map-tools">
