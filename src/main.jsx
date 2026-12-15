@@ -309,10 +309,10 @@ function About({ close }) {
           <X />
         </button>
         <h1 id="about-title">How it works</h1>
-        <h2>What does each flag mean?</h2>
+        <h2>How do I read the map?</h2>
         <p>
-          The flag represents the leader’s home country. Its position marks the country in their latest
-          report through the selected date. Choose a flag to see the region, purpose and source.
+          Each portrait marks the country of the latest reported visit through the selected date. The small
+          flag shows the leader’s home country. Select a portrait to see the region, purpose and source.
         </p>
         <h2>How recent is the information?</h2>
         <p>

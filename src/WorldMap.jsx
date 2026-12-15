@@ -3,7 +3,7 @@ import { select } from 'd3-selection'
 import { zoom, zoomIdentity } from 'd3-zoom'
 import { Plus, Minus, Maximize, Layers, Check, RotateCcw } from 'lucide-react'
 import { anchors, paths, projection, markers } from './geography'
-import flags from './flags'
+import Portrait from './Portrait'
 import { locationLabel, dateLabel } from './model'
 
 const landLabels = [
@@ -171,12 +171,12 @@ export default function WorldMap({ leaders, selected, hover, onHover, onSelect, 
                 setLayers(false)
                 onSelect(leader)
               }}
+              onFocus={() => onHover(id)}
+              onBlur={() => onHover(null)}
               onMouseEnter={() => onHover(id)}
               onMouseLeave={() => onHover(null)}
             >
-              <span className="medal">
-                <img src={flags[id]} alt="" />
-              </span>
+              <Portrait id={id} />
               {(showNames || focused?.id === id) && <span className="caption">{label}</span>}
             </button>
           )

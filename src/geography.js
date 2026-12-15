@@ -63,37 +63,49 @@ export const paths = countries
   })
 for (const [country, coords] of Object.entries(overrides)) anchors.set(country, projection(coords))
 
-// Move crowded flags only in screen space. Each displaced flag has a line to its country.
+// Try small displacements first. Build the search pattern once, outside pan events.
+const offsets = [[0, 0]]
+for (let radius = 1; radius <= 32; radius++) {
+  for (let i = 0; i < 16; i++) {
+    const angle = (i * Math.PI) / 8
+    offsets.push([(Math.cos(angle) * radius) / 10, (Math.sin(angle) * radius) / 10])
+  }
+}
+
 export function markers(leaders, transform, width, height, compact) {
   const placed = []
-  const gap = compact ? (height < 255 ? 30 : 36) : 58
-  const offsets = [[0, 0]]
-  for (let n = 1; n <= 3; n++) {
-    for (let i = 0; i < n * 8; i++) {
-      const angle = (i * Math.PI) / (4 * n)
-      offsets.push([Math.cos(angle) * gap * n, Math.sin(angle) * gap * n])
-    }
-  }
+  const gap = compact ? (height < 255 ? 33 : 40) : 76
+  // Center a pair of portraits around a shared destination.
+  const groups = new Map()
   for (const leader of [...leaders].sort((a, b) => Number(a.latest.abroad) - Number(b.latest.abroad))) {
-    const [x, y] = transform.apply(anchors.get(leader.latest.country))
+    const { country } = leader.latest
+    if (!groups.has(country)) groups.set(country, [])
+    groups.get(country).push(leader)
+  }
+  for (const [country, group] of groups) {
+    const [x, y] = transform.apply(anchors.get(country))
     if (x < 0 || y < 0 || x > width || y > height) continue
-    const [dx, dy] =
-      offsets.find(([dx, dy]) => {
-        if (x + dx < gap / 2 || x + dx > width - gap / 2 || y + dy < gap || y + dy > height - 25)
-          return false
-        const px = x + dx,
-          py = y + dy
-        const edge = compact ? 47 : 76
-        if (
-          py < (compact ? (height < 255 ? 72 : 84) : 118) &&
-          (px < (compact ? 156 : 290) || px > width - edge)
-        )
-          return false
-        if (py > height - (compact ? 142 : 195) && px > width - edge) return false
-        if (py > height - (compact ? 49 : 76) && px < (compact ? 152 : 190)) return false
-        return !placed.some((p) => Math.hypot((p.x - px) * 1.08, p.y - py) < gap - 0.01)
-      }) || offsets[0]
-    placed.push({ leader, x: x + dx, y: y + dy, dx, dy })
+    group.forEach((leader, i) => {
+      const shift = group.length >= 2 && i < 2 ? (i - 0.5) * gap : 0
+      const [sx, sy] =
+        offsets.find(([ox, oy]) => {
+          const px = x + shift + ox * gap,
+            py = y + oy * gap
+          if (px < gap / 2 || px > width - gap / 2 || py < gap || py > height - 25) return false
+          const edge = compact ? 71 : 98
+          if (
+            py < (compact ? (height < 255 ? 72 : 84) : 118) &&
+            (px < (compact ? 156 : 290) || px > width - edge)
+          )
+            return false
+          if (py > height - (compact ? 146 : 197) && px > width - edge) return false
+          if (py > height - (compact ? 49 : 76) && px < (compact ? 152 : 190)) return false
+          return !placed.some((p) => Math.abs(p.x - px) < gap - 0.1 && Math.abs(p.y - py) < gap - 0.1)
+        }) || offsets[0]
+      const dx = shift + sx * gap,
+        dy = sy * gap
+      placed.push({ leader, x: x + dx, y: y + dy, dx, dy })
+    })
   }
   return placed
 }
