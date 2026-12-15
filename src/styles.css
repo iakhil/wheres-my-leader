@@ -679,7 +679,7 @@ i {
   background: var(--bg);
   overflow: hidden;
 }
-.map > .date,
+.map > .date-nav,
 .map-tools,
 .map-options,
 .legend,
@@ -687,19 +687,53 @@ i {
   position: absolute;
   z-index: 3;
 }
+.date-nav,
+.date-steps {
+  display: flex;
+  align-items: center;
+}
+.date-nav {
+  width: fit-content;
+  flex: none;
+}
 .date {
   padding: 0 14px;
-  gap: 9px;
+  gap: 10px;
   font-size: 13px;
-  height: 42px;
+  height: 50px;
   position: relative;
   color: var(--sub);
   cursor: pointer;
 }
-.date strong {
-  color: var(--text);
-  margin-left: -4px;
+.date > span {
   white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 500;
+  line-height: 1.4;
+}
+.date strong {
+  font-size: 13px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.date-steps {
+  border-left: 1px solid var(--line);
+  padding: 0 5px;
+}
+.date-steps button {
+  border-radius: 7px;
+  height: 32px;
+  width: 32px;
+}
+.date-steps button:hover:enabled {
+  background: var(--soft);
+  color: var(--brand);
+}
+.date-steps button:disabled {
+  opacity: 0.33;
 }
 .date select {
   position: absolute;
@@ -708,7 +742,7 @@ i {
   cursor: pointer;
   width: 100%;
 }
-.map > .date {
+.map > .date-nav {
   top: 22px;
   left: 22px;
 }
@@ -946,15 +980,26 @@ dialog .credits {
   .geography .ocean {
     font-size: 12px;
   }
-  .map > .date {
+  .map > .date-nav {
     top: 12px;
     left: 12px;
-    height: 36px;
-    padding: 0 10px;
+  }
+  .map .date {
+    height: 38px;
+    gap: 6px;
+    padding: 0 9px;
+  }
+  .map .date span span {
+    display: none;
+  }
+  .map .date strong {
     font-size: 12px;
   }
-  .map > .date span {
-    display: none;
+  .map .date-steps {
+    padding: 0 2px;
+  }
+  .map .date-steps button {
+    width: 30px;
   }
   .map-options {
     top: 12px;

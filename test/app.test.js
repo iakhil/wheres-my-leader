@@ -85,6 +85,12 @@ for (const [width, height] of [
     assert.ok(all('.row').some((item) => item.textContent.includes('Modi')))
     await click('[aria-label="Clear search"]')
     const date = one('select')
+    const latest = date.value
+    assert.ok(one('[aria-label="Next report date"]').disabled)
+    await click('[aria-label="Previous report date"]')
+    assert.ok(date.value < latest)
+    await click('[aria-label="Next report date"]')
+    assert.equal(date.value, latest)
     date.value = '2026-05-02'
     date.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
     await wait(30)

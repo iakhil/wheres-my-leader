@@ -4,6 +4,8 @@ import {
   ArrowLeft,
   ArrowUpRight,
   CalendarDays,
+  ChevronLeft,
+  ChevronRight,
   ChevronDown,
   ArrowRight,
   CircleHelp,
@@ -239,21 +241,44 @@ function Details({ leader, close }) {
   )
 }
 function DateMenu({ date, setDate }) {
+  const index = dates.indexOf(date)
   return (
-    <label className="date pop">
-      <CalendarDays size={17} />
-      <span>Reports through</span>
-      <strong>{dateLabel(date)}</strong>
-      <ChevronDown size={15} />
-      <select value={date} aria-label="Reports through" onChange={(e) => setDate(e.target.value)}>
-        {dates.map((d) => (
-          <option key={d} value={d}>
-            {dateLabel(d)}
-            {d === dates[0] ? ' (latest)' : ''}
-          </option>
-        ))}
-      </select>
-    </label>
+    <div className="date-nav pop">
+      <label className="date">
+        <CalendarDays size={18} />
+        <span>
+          <span>Reports through</span>
+          <strong>{dateLabel(date)}</strong>
+        </span>
+        <ChevronDown size={15} />
+        <select value={date} aria-label="Reports through" onChange={(e) => setDate(e.target.value)}>
+          {dates.map((d) => (
+            <option key={d} value={d}>
+              {dateLabel(d)}
+              {d === dates[0] ? ' (latest)' : ''}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="date-steps">
+        <button
+          aria-label="Previous report date"
+          title="Previous report date"
+          disabled={!dates[index + 1]}
+          onClick={() => setDate(dates[index + 1])}
+        >
+          <ChevronLeft size={17} />
+        </button>
+        <button
+          aria-label="Next report date"
+          title="Next report date"
+          disabled={!dates[index - 1]}
+          onClick={() => setDate(dates[index - 1])}
+        >
+          <ChevronRight size={17} />
+        </button>
+      </div>
+    </div>
   )
 }
 
