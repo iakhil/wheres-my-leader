@@ -13,6 +13,7 @@ for (const [width, height] of [
     const html = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8')
     const errors = []
     const dom = new JSDOM(html, {
+      url: width > 600 ? 'https://example.test/' : 'file:///index.html',
       runScripts: 'dangerously',
       pretendToBeVisual: true,
       beforeParse(window) {
@@ -79,6 +80,10 @@ for (const [width, height] of [
     assert.ok(one('.details'))
     await click('[aria-label="Dark mode"]')
     assert.ok(one('.dark'))
+    if (width > 600) assert.equal(dom.window.localStorage.getItem('wml-theme'), 'dark')
+    await click('[aria-label="Light mode"]')
+    assert.ok(!one('.dark'))
+    if (width > 600) assert.equal(dom.window.localStorage.getItem('wml-theme'), 'light')
     await click('[aria-label="How it works"]')
     assert.ok(one('dialog').open)
     await click('[aria-label="Close"]')

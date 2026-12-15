@@ -336,7 +336,21 @@ function About({ close }) {
 }
 function App() {
   const [page, setPage] = useState('map')
-  const [dark, setDark] = useState(false)
+  const [dark, setDark] = useState(() => {
+    try {
+      return localStorage.getItem('wml-theme') === 'dark'
+    } catch {
+      return false
+    }
+  })
+  function toggleTheme() {
+    setDark(!dark)
+    try {
+      localStorage.setItem('wml-theme', dark ? 'light' : 'dark')
+    } catch {
+      // Offline copies and private browsing can block storage.
+    }
+  }
   const [about, setAbout] = useState(false)
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all')
@@ -394,7 +408,7 @@ function App() {
             <CircleHelp />
             <span>How it works</span>
           </button>
-          <button aria-label={dark ? 'Light mode' : 'Dark mode'} onClick={() => setDark(!dark)}>
+          <button aria-label={dark ? 'Light mode' : 'Dark mode'} onClick={toggleTheme}>
             {dark ? <Sun /> : <Moon />}
           </button>
         </div>
