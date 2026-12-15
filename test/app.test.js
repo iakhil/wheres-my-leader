@@ -45,6 +45,8 @@ for (const [width, height] of [
     await wait(170)
     assert.deepEqual(errors, [])
     assert.equal(all('.row').length, archive.length)
+    assert.equal(all('.row .photo').length, archive.length)
+    assert.equal(all('.row .home-flag').length, archive.length)
     assert.equal(all('.pin').length, archive.length)
     assert.ok(all('.geography path').length > 150)
     assert.ok(all('img').every((img) => img.src.startsWith('data:image/')))

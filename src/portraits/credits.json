@@ -1,0 +1,72 @@
+{
+  "us": {
+    "author": "Daniel Torok",
+    "url": "https://commons.wikimedia.org/wiki/File:Official_Presidential_Portrait_of_President_Donald_J._Trump_(2025).jpg",
+    "license": "Public domain"
+  },
+  "in": {
+    "author": "Prime Minister’s Office, India",
+    "url": "https://commons.wikimedia.org/wiki/File:The_official_portrait_of_Shri_Narendra_Modi,_the_Prime_Minister_of_the_Republic_of_India.jpg",
+    "license": "GODL-India",
+    "href": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf"
+  },
+  "gb": {
+    "author": "Alecsandra Dragoi / No 10 Downing Street",
+    "url": "https://commons.wikimedia.org/wiki/File:Prime_Minister_Andy_Burnham_portrait_(cropped).jpg",
+    "license": "OGL 3",
+    "href": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3"
+  },
+  "fr": {
+    "author": "Nebojša Tejić / STA",
+    "url": "https://commons.wikimedia.org/wiki/File:Emmanuel_Macron_2025_(cropped).jpg",
+    "license": "Public domain"
+  },
+  "ca": {
+    "author": "Bryan Berlin",
+    "url": "https://commons.wikimedia.org/wiki/File:Mark_Carney_Argentina_v_Spain_19_July_2026-303_(3x4_close_up_cropped).jpg",
+    "license": "CC BY-SA 4.0",
+    "href": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "de": {
+    "author": "Steffen Prößdorf",
+    "url": "https://commons.wikimedia.org/wiki/File:2024-08-21_Friedrich_Merz_in_Erfurt_2024_STP_3041_by_Stepro_(3x4_cropped).jpg",
+    "license": "CC BY-SA 4.0",
+    "href": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "jp": {
+    "author": "Ministry of Foreign Affairs of Japan",
+    "url": "https://commons.wikimedia.org/wiki/File:Official_portrait_of_Sanae_Takaichi,_Prime_Minister_of_Japan_(HD).jpg",
+    "license": "CC BY 4.0",
+    "href": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "br": {
+    "author": "Palácio do Planalto from Brasilia, Brasil",
+    "url": "https://commons.wikimedia.org/wiki/File:Foto_oficial_de_Luiz_In%C3%A1cio_Lula_da_Silva_(mais_estreita).jpg",
+    "license": "CC BY 2.0",
+    "href": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "au": {
+    "author": "Australian Government",
+    "url": "https://commons.wikimedia.org/wiki/File:Anthony_Albanese_portrait_(re-crop).jpg",
+    "license": "CC BY 4.0",
+    "href": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "cn": {
+    "author": "Simon Dawson / No 10 Downing Street",
+    "url": "https://commons.wikimedia.org/wiki/File:Prime_Minister_Keir_Starmer_visits_China_(55066713683)_(cropped%2Bangle).jpg",
+    "license": "CC BY 4.0",
+    "href": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "mx": {
+    "author": "Eneas",
+    "url": "https://commons.wikimedia.org/wiki/File:Claudia_Sheinbaum_(2025)_(cropped).jpg",
+    "license": "CC BY 4.0",
+    "href": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "za": {
+    "author": "Cesar Itiberê/PR",
+    "url": "https://commons.wikimedia.org/wiki/File:Cyril_Ramaphosa_e_Michel_Temer_2_(cropped).jpg",
+    "license": "CC BY 2.0",
+    "href": "https://creativecommons.org/licenses/by/2.0"
+  }
+}

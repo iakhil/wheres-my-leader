@@ -22,14 +22,10 @@ import {
   Info,
 } from 'lucide-react'
 import WorldMap from './WorldMap'
-import flags from './flags'
+import Portrait, { PortraitCredits } from './Portrait'
 import mark from './mark.svg?inline'
 import { dates, dateLabel, asOf, locationLabel, sourceName, searchMatch } from './model'
 import './styles.css'
-
-function Flag({ id }) {
-  return <img alt="" className="flag" src={flags[id]} />
-}
 
 function SearchBox({ query, setQuery }) {
   return (
@@ -120,7 +116,7 @@ function List({ leaders, query, setQuery, filter, setFilter, hover, onHover, onS
               onMouseLeave={() => onHover(null)}
               onClick={() => onSelect(leader)}
             >
-              <Flag id={id} />
+              <Portrait id={id} />
               <span className="identity">
                 <strong>{name}</strong>
                 <span>{latest.abroad ? country + ' → ' + latest.country : country}</span>
@@ -174,7 +170,7 @@ function Details({ leader, close }) {
         All leaders
       </button>
       <div className="profile">
-        <Flag id={id} />
+        <Portrait id={id} />
         <div>
           <h1>{name}</h1>
           <p>
@@ -273,7 +269,7 @@ function Activity({ date, setDate, onSelect }) {
                   onSelect(leader)
                 }}
               >
-                <Flag id={leader.id} />
+                <Portrait id={leader.id} />
                 <span className="identity">
                   <strong>{leader.name}</strong>
                   <span>{leader.country}</span>
@@ -329,6 +325,7 @@ function About({ close }) {
           We use government releases, The Tribune and international travel tables on Wikipedia. Each report
           links to its source. Travel plans alone don’t establish a visit.
         </p>
+        <PortraitCredits />
         <p className="credits">Map data from Natural Earth · Flags by flag-icons · Inter typeface</p>
       </div>
     </dialog>

@@ -373,12 +373,60 @@ input::placeholder {
   color: var(--muted);
   margin-left: -5px;
 }
-.flag {
-  width: 35px;
-  aspect-ratio: 4/3;
-  border-radius: 4px;
-  box-shadow: 0 0 0 1px #60799726;
+.portrait {
+  --diameter: 42px;
+  position: relative;
+  display: block;
+  width: var(--diameter);
+  height: var(--diameter);
+  flex-shrink: 0;
+}
+.portrait-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--soft);
+  outline: 1px solid #23446218;
+  outline-offset: -1px;
+}
+.photo {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  object-position: center 10%;
+}
+.photo-in {
+  transform: scale(1.34);
+  transform-origin: 50% 8%;
+}
+.photo-au {
+  transform: scale(1.93);
+  transform-origin: 47% 15%;
+}
+.photo-jp {
+  transform: scale(1.45);
+  transform-origin: 45% 23%;
+}
+.photo-br {
+  transform: scale(1.18);
+  transform-origin: 44% 25%;
+}
+.photo-ca,
+.photo-us {
+  object-position: center 32%;
+}
+.home-flag {
+  position: absolute;
+  bottom: -1px;
+  right: -3px;
+  width: 43%;
+  height: 43%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--bg);
+  box-shadow: 0 1px 3px #12283c22;
 }
 .identity {
   display: flex;
@@ -652,8 +700,8 @@ i {
   gap: 14px;
   margin: 28px 0;
 }
-.profile .flag {
-  width: 47px;
+.profile .portrait {
+  --diameter: 60px;
 }
 .profile p {
   color: var(--muted);
@@ -799,6 +847,14 @@ dialog button {
 dialog h2 {
   font-size: 15px;
   margin-top: 24px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 620;
+}
+details.credits p,
+details.credits a {
+  font-size: 12px;
 }
 dialog .credits {
   font-size: 12px;
