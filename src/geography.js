@@ -1,12 +1,16 @@
 import atlas from 'world-atlas/countries-110m.json' with { type: 'json' }
-import { feature } from 'topojson-client'
-import { geoCentroid, geoMercator, geoPath } from 'd3-geo'
+import { feature, mesh } from 'topojson-client'
+import { geoCentroid, geoMercator, geoPath, geoGraticule } from 'd3-geo'
 
 // Country-level label positions only. Keep the same anchor for all reports in a country.
 export const projection = geoMercator()
   .scale(1000 / (2 * Math.PI))
   .translate([500, 500])
 const path = geoPath(projection).digits(2)
+export const grid = path(geoGraticule().step([20, 20])())
+export const coast = path(
+  mesh(atlas, atlas.objects.countries, (a, b) => a === b && a.properties.name !== 'Antarctica'),
+)
 const overrides = {
   'United States': [-99, 38],
   Canada: [-107, 58],

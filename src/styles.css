@@ -91,12 +91,12 @@ svg {
   --home-ink: #08725b;
   --home-bg: #e6f8f1;
   --blue: #386ff3;
-  --ocean: #d8eaf7;
-  --land: #f9f9f4;
-  --border: #bccbd5;
-  --water-label: #7398b3;
-  --land-label: #93a3ab;
-  --shadow: 0 2px 6px #24385815, 0 0 0 1px #223f5210;
+  --ocean: #d2e8f6;
+  --land: #fdfcf7;
+  --border: #b7c4cc;
+  --water-label: #5f89a6;
+  --land-label: #7d8f9d;
+  --shadow: 0 3px 10px #18345212, 0 1px 3px #18345211, 0 0 0 1px #223f5214;
   display: flex;
   height: 100dvh;
   flex-direction: column;
@@ -554,7 +554,11 @@ i {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  background: var(--ocean);
+  background: radial-gradient(
+    ellipse at 45% 47%,
+    color-mix(in srgb, var(--ocean) 60%, var(--bg)),
+    var(--ocean)
+  );
   container-type: inline-size;
 }
 .surface,
@@ -579,12 +583,27 @@ i {
   vector-effect: non-scaling-stroke;
   stroke-linejoin: round;
 }
+.geography .graticule {
+  stroke: var(--water-label);
+  stroke-width: 0.7px;
+  opacity: 0.24;
+  fill: none;
+  stroke-dasharray: 3 4;
+}
+.geography .coast {
+  fill: none;
+  stroke: var(--water-label);
+  stroke-width: 5px;
+  opacity: 0.12;
+}
 .geography .selected-country {
+  stroke: var(--brand);
+  stroke-width: 1.35px;
   fill: color-mix(in srgb, var(--brand) 15%, var(--land));
 }
 .geography text {
   font-size: 10px;
-  letter-spacing: 2px;
+  letter-spacing: 2.2px;
   font-weight: 650;
   text-anchor: middle;
   fill: var(--land-label);
@@ -597,9 +616,9 @@ i {
 }
 .geography .ocean {
   font:
-    italic 16px Georgia,
+    italic 15px Georgia,
     serif;
-  letter-spacing: 0.7px;
+  letter-spacing: 1.1px;
   fill: var(--water-label);
 }
 .pin {

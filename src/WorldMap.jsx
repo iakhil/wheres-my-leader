@@ -2,17 +2,17 @@ import React, { memo, useEffect, useRef, useState } from 'react'
 import { select } from 'd3-selection'
 import { zoom, zoomIdentity } from 'd3-zoom'
 import { Plus, Minus, Maximize, Layers, Check, RotateCcw } from 'lucide-react'
-import { anchors, paths, projection, markers } from './geography'
+import { anchors, paths, projection, markers, grid, coast } from './geography'
 import Portrait from './Portrait'
 import { locationLabel, dateLabel } from './model'
 
 const landLabels = [
-  ['NORTH AMERICA', -112, 47],
-  ['SOUTH AMERICA', -60, -21],
-  ['EUROPE', 22, 53],
-  ['AFRICA', 18, 7],
+  ['NORTH AMERICA', -105, 68],
+  ['SOUTH AMERICA', -60, -7],
+  ['EUROPE', 25, 63],
+  ['AFRICA', 17, 9],
   ['ASIA', 80, 51],
-  ['OCEANIA', 140, -35],
+  ['OCEANIA', 128, -38],
   ['GREENLAND', -41, 72],
 ]
 const waterLabels = [
@@ -48,6 +48,7 @@ export default function WorldMap({ leaders, selected, hover, onHover, onSelect, 
   const [layers, setLayers] = useState(false)
   const [names, setNames] = useState(true)
   const [labels, setLabels] = useState(true)
+  const [showGrid, setShowGrid] = useState(true)
   const [width, height] = size
   const compact = width < 660
   const reset = () => select(host.current).call(behavior.current.transform, defaultView(width, height))
@@ -104,11 +105,18 @@ export default function WorldMap({ leaders, selected, hover, onHover, onSelect, 
       const ocean = waterLabels.some((v) => v[0] === name)
       const half = name.length * (scale > 2 ? 3.5 : 4.4)
       if (
+        (y < 78 && (x - half < 290 || x + half > width - 80)) ||
+        (y > height - 170 && x + half > width - 76) ||
         x < half ||
         x > width - half ||
         y < 18 ||
         y > height - 18 ||
-        pins.some((p) => Math.abs(p.x - x) < half + 30 && y > p.y - 63 && y < p.y + 30) ||
+        pins.some(
+          (p) =>
+            Math.abs(p.x - x) < half + 30 &&
+            y > p.y - (compact ? 43 : 61) &&
+            y < p.y + (showNames ? 36 : 11),
+        ) ||
         visibleLabels.some((l) => Math.abs(l.x - x) < half + l.half + 10 && Math.abs(l.y - y) < 22)
       )
         continue
@@ -128,6 +136,8 @@ export default function WorldMap({ leaders, selected, hover, onHover, onSelect, 
       >
         <svg width="100%" height="100%" className="geography" aria-hidden="true">
           <g transform={transform.toString()}>
+            {showGrid && <path d={grid} className="graticule" />}
+            <path className="coast" d={coast} />
             <Land active={focused?.latest.country} />
           </g>
           {visibleLabels.map(({ name, x, y, ocean }) => (
@@ -191,6 +201,9 @@ export default function WorldMap({ leaders, selected, hover, onHover, onSelect, 
             </button>
             <button onClick={() => setNames(!names)} aria-pressed={names}>
               Leader names {names && <Check />}
+            </button>
+            <button onClick={() => setShowGrid(!showGrid)} aria-pressed={showGrid}>
+              Grid lines {showGrid && <Check />}
             </button>
           </div>
         )}
