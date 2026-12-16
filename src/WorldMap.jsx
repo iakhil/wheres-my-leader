@@ -40,12 +40,15 @@ function defaultView(width, height) {
     .scale(scale)
 }
 
-export default function WorldMap({ leaders, selected, hover, onHover, onSelect, children }) {
+export default function WorldMap({ leaders, selected, hover, onHover, onSelect, preview, children }) {
   const host = useRef(null),
     behavior = useRef(null)
   const [size, setSize] = useState([0, 0])
   const [transform, setTransform] = useState(zoomIdentity)
   const [collapsed, setCollapsed] = useState(false)
+  useEffect(() => {
+    if (preview) setCollapsed(false)
+  }, [preview])
   const mapAction = collapsed ? 'Show map' : 'Hide map'
   const [layers, setLayers] = useState(false)
   const [names, setNames] = useState(true)

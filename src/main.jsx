@@ -194,18 +194,25 @@ function Source({ report }) {
     </a>
   )
 }
-function Details({ leader, close, fromActivity }) {
+function Details({ leader, close, fromActivity, preview, setPreview }) {
   const { id, name, role, country, latest, reports } = leader
   const ref = useRef(null)
   useEffect(() => {
     ref.current.focus({ preventScroll: true })
-  }, [id])
+  }, [id, latest])
   return (
-    <div className="details scroll" key={id}>
-      <button ref={ref} className="back" onClick={close}>
-        <ArrowLeft size={17} />
-        {fromActivity ? 'Back to Activity' : 'All leaders'}
-      </button>
+    <div className="details scroll" key={id + latest.date + latest.country}>
+      <div className="profile-nav">
+        <button ref={ref} className="back" onClick={close}>
+          <ArrowLeft size={17} />
+          {fromActivity ? 'Back to Activity' : 'All leaders'}
+        </button>
+        {preview && (
+          <button className="back" onClick={() => setPreview(null)}>
+            Original report <History size={16} />
+          </button>
+        )}
+      </div>
       <div className="profile">
         <Portrait id={id} />
         <div>
@@ -216,7 +223,11 @@ function Details({ leader, close, fromActivity }) {
         </div>
       </div>
       <div className="recent">
-        <h3>{reports[1]?.date === latest.date ? 'Selected report' : 'Latest report'}</h3>
+        <h3>
+          {preview || fromActivity || reports[1]?.date === latest.date
+            ? 'Selected report'
+            : 'Latest report'}
+        </h3>
         <h2>
           <MapPin />
           {locationLabel(latest)}
@@ -237,10 +248,20 @@ function Details({ leader, close, fromActivity }) {
           <h3>{reports[1]?.date === latest.date ? 'Other reports' : 'Previous reports'}</h3>
           {reports.slice(1).map((r) => (
             <article key={r.date + r.country}>
-              <time>{dateLabel(r.date)}</time>
+              <time dateTime={r.date}>{dateLabel(r.date)}</time>
               <strong>{locationLabel(r)}</strong>
               <p>{r.purpose}</p>
-              <Source report={r} />
+              <div className="report-actions">
+                <Source report={r} />
+                <button
+                  className="show-visit"
+                  aria-label={`Show ${locationLabel(r)} on the map, ${dateLabel(r.date)}`}
+                  onClick={() => setPreview(r)}
+                >
+                  <MapPin size={14} />
+                  View on map
+                </button>
+              </div>
             </article>
           ))}
         </div>
@@ -427,9 +448,12 @@ function App() {
   const [hover, onHover] = useState(null)
   const [activityReturn, setActivityReturn] = useState(null)
   const [selectedReport, setSelectedReport] = useState(null)
-  const matches = asOf(date, query, 'all', selectedReport)
+  // A historical visit may fall outside the original search and visit filter.
+  const [preview, setPreview] = useState(null)
+  const mapDate = preview?.date ?? date
+  const matches = asOf(mapDate, preview ? '' : query, 'all', preview ?? selectedReport)
   const leaders =
-    filter === 'all' ? matches : matches.filter((l) => l.latest.abroad === (filter === 'abroad'))
+    preview || filter === 'all' ? matches : matches.filter((l) => l.latest.abroad === (filter === 'abroad'))
   const selected = leaders.find((l) => l.id === selectedReport?.id)
   function clear() {
     setQuery('')
@@ -438,7 +462,13 @@ function App() {
     onHover(null)
   }
   function onSelect(leader) {
-    if (page === 'map') setActivityReturn(null)
+    if (preview && leader) {
+      setQuery('')
+      setFilter('all')
+      setDate(mapDate)
+    }
+    setPreview(null)
+    setActivityReturn(null)
     setSelectedReport(leader?.latest)
     onHover(null)
   }
@@ -447,6 +477,7 @@ function App() {
     else onSelect(null)
   }
   function navigate(next) {
+    setPreview(null)
     if (next === 'activity' && selectedReport && activityReturn) setDate(activityReturn.date)
     if (next === 'map') setActivityReturn(null)
     setPage(next)
@@ -497,7 +528,12 @@ function App() {
         <main className="explorer">
           <aside>
             {selected ? (
-              <Details leader={selected} close={closeProfile} fromActivity={!!activityReturn} />
+              <Details
+                leader={selected}
+                close={closeProfile}
+                fromActivity={!!activityReturn}
+                {...{ preview, setPreview }}
+              />
             ) : (
               <List
                 {...{
@@ -517,10 +553,10 @@ function App() {
               />
             )}
           </aside>
-          <WorldMap {...{ leaders, selected, hover, onHover, onSelect }}>
+          <WorldMap {...{ leaders, selected, hover, onHover, onSelect, preview }}>
             <DateMenu
               timeline
-              date={date}
+              date={mapDate}
               setDate={(v) => {
                 onSelect(null)
                 setDate(v)
