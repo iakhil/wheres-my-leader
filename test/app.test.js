@@ -13,7 +13,7 @@ for (const [width, height] of [
     const html = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8')
     const errors = []
     const dom = new JSDOM(html, {
-      url: width > 600 ? 'https://example.test/' : 'file:///index.html',
+      url: width > 600 ? 'https://example.test/wheres-my-leader/?private=1' : 'file:///index.html',
       runScripts: 'dangerously',
       pretendToBeVisual: true,
       beforeParse(window) {
@@ -145,6 +145,24 @@ for (const [width, height] of [
       dom.window.location.protocol === 'file:' ? '' : '#visit=de&date=2026-11-30&country=Vatican+City',
     )
     assert.equal(one('select').value, '2026-11-30')
+    if (width > 600) {
+      const expectedLink =
+        'https://example.test/wheres-my-leader/#visit=de&date=2026-11-30&country=Vatican+City'
+      await click('.copy-link')
+      assert.equal(one('.copy-field input').value, expectedLink)
+      let copied
+      dom.window.navigator.clipboard = {
+        writeText: async (text) => {
+          copied = text
+        },
+      }
+      await click('.copy-link')
+      assert.equal(copied, expectedLink)
+      assert.equal(one('.copy-link').textContent, 'Copied')
+      assert.ok(!one('.copy-field'))
+    } else {
+      assert.ok(!one('.copy-link'))
+    }
     await click('.timeline .show-visit')
     assert.match(one('.recent h2').textContent, /Italy/)
     assert.equal(

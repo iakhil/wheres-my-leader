@@ -23,6 +23,7 @@ import {
   Check,
   Info,
 } from 'lucide-react'
+import CopyVisitLink from './CopyVisitLink'
 import WorldMap from './WorldMap'
 import ReportTimeline from './ReportTimeline'
 import Portrait, { PortraitCredits } from './Portrait'
@@ -238,7 +239,10 @@ function Details({ leader, close, fromActivity, preview, setPreview }) {
           <VisitBadge abroad={latest.abroad} />
         </div>
         <p>{latest.purpose}</p>
-        <Source report={latest} />
+        <div className="report-actions">
+          <Source report={latest} />
+          <CopyVisitLink report={latest} />
+        </div>
       </div>
       <p className="caution">
         <Info size={16} />

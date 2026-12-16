@@ -906,6 +906,32 @@ i {
   gap: 8px;
   flex-wrap: wrap;
 }
+.copy-link {
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 32px;
+  gap: 5px;
+}
+.copy-link:hover {
+  text-decoration: underline;
+}
+.copy-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  flex-basis: 100%;
+  color: var(--sub);
+  font-size: 13px;
+}
+.copy-field input {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+  background: var(--bg);
+}
 .show-visit {
   font-weight: 600;
   font-size: 12px;
