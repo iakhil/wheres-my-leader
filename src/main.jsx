@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowLeft,
@@ -194,7 +194,7 @@ function Source({ report }) {
     </a>
   )
 }
-function Details({ leader, close }) {
+function Details({ leader, close, fromActivity }) {
   const { id, name, role, country, latest, reports } = leader
   const ref = useRef(null)
   useEffect(() => {
@@ -204,7 +204,7 @@ function Details({ leader, close }) {
     <div className="details scroll" key={id}>
       <button ref={ref} className="back" onClick={close}>
         <ArrowLeft size={17} />
-        All leaders
+        {fromActivity ? 'Back to Activity' : 'All leaders'}
       </button>
       <div className="profile">
         <Portrait id={id} />
@@ -291,15 +291,22 @@ function DateMenu({ date, setDate, timeline = false }) {
   )
 }
 
-function Activity({ date, setDate, onSelect }) {
-  const [query, setQuery] = useState('')
-  const [filter, setFilter] = useState('all')
+function Activity({ date, setDate, onSelect, previous }) {
+  const [query, setQuery] = useState(previous?.query ?? '')
+  const [filter, setFilter] = useState(previous?.filter ?? 'all')
+  const feed = useRef(null)
+  const lastButton = useRef(null)
+  useLayoutEffect(() => {
+    if (!previous) return
+    feed.current.scrollTop = previous.scrollTop
+    lastButton.current?.focus({ preventScroll: true })
+  }, [previous])
   const matches = activityThrough(date, query)
   const abroad = matches.filter(({ report }) => report.abroad).length
   const entries =
     filter === 'all' ? matches : matches.filter(({ report }) => report.abroad === (filter === 'abroad'))
   return (
-    <main className="activity">
+    <main className="activity" ref={feed}>
       <div>
         <div className="activity-title">
           <h1>Activity</h1>
@@ -326,10 +333,9 @@ function Activity({ date, setDate, onSelect }) {
             {entries[i - 1]?.report.date !== report.date && <h3>{dateLabel(report.date)}</h3>}
             <article>
               <button
-                onClick={() => {
-                  setDate(report.date)
-                  onSelect(report)
-                }}
+                ref={report === previous?.report ? lastButton : null}
+                aria-label={`Show ${leader.name} in ${locationLabel(report)} on the map, ${dateLabel(report.date)}`}
+                onClick={() => onSelect({ report, date, query, filter, scrollTop: feed.current.scrollTop })}
               >
                 <Portrait id={leader.id} />
                 <span className="identity">
@@ -419,6 +425,7 @@ function App() {
   const [sort, setSort] = useState('Latest')
   const [date, setDate] = useState(dates[0])
   const [hover, onHover] = useState(null)
+  const [activityReturn, setActivityReturn] = useState(null)
   const [selectedReport, setSelectedReport] = useState(null)
   const matches = asOf(date, query, 'all', selectedReport)
   const leaders =
@@ -431,12 +438,20 @@ function App() {
     onHover(null)
   }
   function onSelect(leader) {
+    if (page === 'map') setActivityReturn(null)
     setSelectedReport(leader?.latest)
     onHover(null)
   }
+  function closeProfile() {
+    if (activityReturn) navigate('activity')
+    else onSelect(null)
+  }
   function navigate(next) {
+    if (next === 'activity' && selectedReport && activityReturn) setDate(activityReturn.date)
+    if (next === 'map') setActivityReturn(null)
     setPage(next)
-    onSelect(null)
+    setSelectedReport(null)
+    onHover(null)
     setFilter('all')
     setQuery('')
   }
@@ -444,7 +459,7 @@ function App() {
     <div
       className={'app ' + (dark ? 'dark' : '')}
       onKeyDown={(e) => {
-        if (e.key === 'Escape' && !about) onSelect(null)
+        if (e.key === 'Escape' && !about && selected) closeProfile()
       }}
     >
       <header>
@@ -482,7 +497,7 @@ function App() {
         <main className="explorer">
           <aside>
             {selected ? (
-              <Details leader={selected} close={() => onSelect(null)} />
+              <Details leader={selected} close={closeProfile} fromActivity={!!activityReturn} />
             ) : (
               <List
                 {...{
@@ -516,9 +531,12 @@ function App() {
       ) : (
         <Activity
           {...{ date, setDate }}
-          onSelect={(report) => {
+          previous={activityReturn}
+          onSelect={(selection) => {
+            setActivityReturn(selection)
             setPage('map')
-            setSelectedReport(report)
+            setDate(selection.report.date)
+            setSelectedReport(selection.report)
           }}
         />
       )}
