@@ -28,6 +28,7 @@ import ReportTimeline from './ReportTimeline'
 import Portrait, { PortraitCredits } from './Portrait'
 import mark from './mark.svg?inline'
 import { dates, dateLabel, asOf, locationLabel, sourceName, activityThrough } from './model'
+import { readVisit, visitHash } from './visitLinks'
 import './styles.css'
 
 function SearchBox({ query, setQuery, label = 'Search country or leader' }) {
@@ -444,10 +445,10 @@ function App() {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all')
   const [sort, setSort] = useState('Latest')
-  const [date, setDate] = useState(dates[0])
+  const [selectedReport, setSelectedReport] = useState(() => readVisit(location.hash))
+  const [date, setDate] = useState(selectedReport?.date ?? dates[0])
   const [hover, onHover] = useState(null)
   const [activityReturn, setActivityReturn] = useState(null)
-  const [selectedReport, setSelectedReport] = useState(null)
   // A historical visit may fall outside the original search and visit filter.
   const [preview, setPreview] = useState(null)
   const mapDate = preview?.date ?? date
@@ -455,6 +456,34 @@ function App() {
   const leaders =
     preview || filter === 'all' ? matches : matches.filter((l) => l.latest.abroad === (filter === 'abroad'))
   const selected = leaders.find((l) => l.id === selectedReport?.id)
+  useEffect(() => {
+    function openLink() {
+      const report = readVisit(location.hash)
+      setPage('map')
+      setActivityReturn(null)
+      setPreview(null)
+      setQuery('')
+      setFilter('all')
+      onHover(null)
+      setSelectedReport(report)
+      setDate(report?.date ?? dates[0])
+    }
+    window.addEventListener('hashchange', openLink)
+    return () => window.removeEventListener('hashchange', openLink)
+  }, [])
+  useEffect(() => {
+    // A local file URL can't be shared and may expose the user's filesystem path.
+    if (location.protocol === 'file:') return
+    const hash = selected ? visitHash(selected.latest) : ''
+    if (hash === location.hash || (!hash && !location.hash.startsWith('#visit='))) return
+    const url = new URL(location.href)
+    url.hash = hash
+    try {
+      history.replaceState(history.state, '', url)
+    } catch {
+      // Embedded previews may disallow history changes.
+    }
+  }, [selected?.latest])
   function clear() {
     setQuery('')
     setFilter('all')

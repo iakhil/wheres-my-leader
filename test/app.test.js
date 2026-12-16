@@ -140,9 +140,17 @@ for (const [width, height] of [
     assert.match(one('.recent h2').textContent, /Vatican City/)
     assert.match(marker.getAttribute('aria-label'), /Vatican City/)
     assert.match(one('.timeline').textContent, /Italy/)
+    assert.equal(
+      dom.window.location.hash,
+      dom.window.location.protocol === 'file:' ? '' : '#visit=de&date=2026-11-30&country=Vatican+City',
+    )
     assert.equal(one('select').value, '2026-11-30')
     await click('.timeline .show-visit')
     assert.match(one('.recent h2').textContent, /Italy/)
+    assert.equal(
+      dom.window.location.hash,
+      dom.window.location.protocol === 'file:' ? '' : '#visit=de&date=2026-11-30&country=Italy',
+    )
     assert.match(one('.pin.highlight').getAttribute('aria-label'), /Italy/)
     await click('.profile-nav button:last-child')
     assert.match(one('.recent h2').textContent, /Vatican City/)
@@ -165,6 +173,11 @@ for (const [width, height] of [
     await click('[aria-label="How it works"]')
     assert.ok(one('dialog').open)
     await click('[aria-label="Close"]')
+    assert.equal(dom.window.location.hash, '')
+    dom.window.location.hash = '#visit=de&date=2026-11-30&country=Vatican+City'
+    await waitForElement('.recent h2')
+    assert.match(one('.recent h2').textContent, /Vatican City/)
+    assert.equal(one('select').value, '2026-11-30')
     assert.deepEqual(errors, [])
   })
 }
