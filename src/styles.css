@@ -922,7 +922,7 @@ i {
   padding: 19px;
 }
 .recent h2,
-.activity article > div > strong {
+.activity .meta strong {
   display: flex;
   align-items: baseline;
   gap: 6px;
@@ -1017,6 +1017,18 @@ dialog p {
 .activity-actions .search {
   background: var(--bg);
   width: 390px;
+}
+.activity .filters {
+  margin-top: 14px;
+  background: var(--line);
+  max-width: 390px;
+}
+.activity .meta {
+  flex-wrap: wrap;
+}
+.activity .meta strong {
+  color: var(--text);
+  font-size: 15px;
 }
 .activity article {
   border: 1px solid var(--line);
@@ -1270,6 +1282,9 @@ dialog .credits {
   .activity-actions {
     align-items: flex-start;
     flex-direction: column;
+  }
+  .activity .filters {
+    max-width: none;
   }
   .activity-actions .search {
     width: 100%;

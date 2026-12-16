@@ -49,6 +49,29 @@ function SearchBox({ query, setQuery, label = 'Search country or leader' }) {
     </label>
   )
 }
+function VisitFilters({ filter, setFilter, total, abroad }) {
+  return (
+    <div className="filters" role="group" aria-label="Visit type">
+      {[
+        ['all', 'All', total],
+        ['home', 'At home', total - abroad],
+        ['abroad', 'Abroad', abroad],
+      ].map(([key, label, count]) => (
+        <button key={key} onClick={() => setFilter(key)} aria-pressed={filter === key}>
+          {label} <span>{count}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+function VisitBadge({ abroad }) {
+  return (
+    <span className={abroad ? 'away' : ''}>
+      <i />
+      {abroad ? 'Abroad' : 'At home'}
+    </span>
+  )
+}
 function List({
   leaders,
   matches,
@@ -111,17 +134,7 @@ function List({
           </div>
         </div>
         <SearchBox {...{ query, setQuery }} />
-        <div className="filters" role="group" aria-label="Visit type">
-          {[
-            ['all', 'All', matches.length],
-            ['home', 'At home', matches.length - abroad],
-            ['abroad', 'Abroad', abroad],
-          ].map(([key, label, count]) => (
-            <button key={key} onClick={() => setFilter(key)} aria-pressed={filter === key}>
-              {label} <span>{count}</span>
-            </button>
-          ))}
-        </div>
+        <VisitFilters {...{ filter, setFilter, abroad }} total={matches.length} />
       </div>
       <div className="scroll" key={filter + query + sort}>
         {rows.map((leader) => {
@@ -150,10 +163,7 @@ function List({
                 </span>
               </span>
               <span className="row-info">
-                <span className={latest.abroad ? 'away' : ''}>
-                  <i />
-                  {latest.abroad ? 'Abroad' : 'At home'}
-                </span>
+                <VisitBadge abroad={latest.abroad} />
                 <time dateTime={latest.date}>{dateLabel(latest.date)}</time>
               </span>
             </button>
@@ -213,10 +223,7 @@ function Details({ leader, close }) {
         </h2>
         <div className="meta">
           {dateLabel(latest.date)}
-          <span className={latest.abroad ? 'away' : ''}>
-            <i />
-            {latest.abroad ? 'Abroad' : 'At home'}
-          </span>
+          <VisitBadge abroad={latest.abroad} />
         </div>
         <p>{latest.purpose}</p>
         <Source report={latest} />
@@ -286,7 +293,11 @@ function DateMenu({ date, setDate, timeline = false }) {
 
 function Activity({ date, setDate, onSelect }) {
   const [query, setQuery] = useState('')
-  const entries = activityThrough(date, query)
+  const [filter, setFilter] = useState('all')
+  const matches = activityThrough(date, query)
+  const abroad = matches.filter(({ report }) => report.abroad).length
+  const entries =
+    filter === 'all' ? matches : matches.filter(({ report }) => report.abroad === (filter === 'abroad'))
   return (
     <main className="activity">
       <div>
@@ -300,10 +311,12 @@ function Activity({ date, setDate, onSelect }) {
           <SearchBox {...{ query, setQuery }} label="Search leader, place, purpose or source" />
           <DateMenu {...{ date, setDate }} />
         </div>
+        <VisitFilters {...{ filter, setFilter, abroad }} total={matches.length} />
         {!entries.length && (
           <Empty
             clear={() => {
               setQuery('')
+              setFilter('all')
               setDate(dates[0])
             }}
           />
@@ -325,10 +338,13 @@ function Activity({ date, setDate, onSelect }) {
                 </span>
               </button>
               <div>
-                <strong>
-                  <MapPin size={16} />
-                  {locationLabel(report)}
-                </strong>
+                <div className="meta">
+                  <strong>
+                    <MapPin size={16} />
+                    {locationLabel(report)}
+                  </strong>
+                  <VisitBadge abroad={report.abroad} />
+                </div>
                 <p>{report.purpose}</p>
                 <Source report={report} />
               </div>

@@ -117,6 +117,15 @@ for (const [width, height] of [
     assert.ok(!doc.querySelector('aside').textContent.includes('Dec 10, 2026'))
     await click('nav button:last-child')
     assert.ok(one('.activity article'))
+    const reportCount = all('.activity article').length
+    const foreignCount = Number(one('.activity .filters button:last-child span').textContent)
+    await click('.activity .filters button:last-child')
+    assert.equal(all('.activity article').length, foreignCount)
+    assert.equal(all('.activity .meta .away').length, foreignCount)
+    await click('.activity .filters button:nth-child(2)')
+    assert.equal(all('.activity article').length, reportCount - foreignCount)
+    assert.equal(all('.activity .meta .away').length, 0)
+    await click('.activity .filters button:first-child')
     const activityDate = one('select')
     activityDate.value = '2026-11-30'
     activityDate.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
