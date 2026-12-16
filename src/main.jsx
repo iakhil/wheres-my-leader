@@ -435,6 +435,12 @@ function About({ close }) {
           Each portrait marks the country of the latest reported visit through the selected date. The small
           flag shows the leader’s home country. Select a portrait to see the region, purpose and source.
         </p>
+        <h2>How do I find a past visit?</h2>
+        <p>
+          Activity searches places, leaders, purposes and source names together. Try “Modi Florida summit”.
+          Select a leader in the results to open that visit. If a day has multiple reports, you can choose
+          another destination from the profile.
+        </p>
         <h2>How recent is the information?</h2>
         <p>
           Dated news and official reports can appear the day they are published. Travel tables are delayed

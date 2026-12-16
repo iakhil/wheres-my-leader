@@ -1,6 +1,6 @@
 # Where’s My Leader?
 
-A searchable map of published visits by world leaders. Every flag represents the leader’s home country and points to the destination country in the latest report available through the selected date. The archive includes 12 leaders and links to the original sources.
+A searchable map of published visits by world leaders. Each portrait marks the destination country in a report. The small flag identifies the leader’s home country. The archive includes 12 leaders and links to the original sources.
 
 ## Run locally
 
@@ -11,11 +11,24 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. To get a portable offline copy, run `npm run build` and open **dist/index.html** directly. The file embeds its map, flags, JavaScript, fonts and styles. Following a source link still requires an internet connection.
+Open the URL printed by Vite. To get a portable offline copy, run `npm run build` and open **dist/index.html** directly. The file embeds its map, portraits, flags, JavaScript, fonts and styles. Following a source link still requires an internet connection.
 
 - `npm test` builds the site, exercises the offline app in jsdom at two map widths, and checks the report parsers and archive.
 - `npm run refresh` requests public pages and updates `src/reports.json`. Run the build again after refreshing to update the offline copy.
 - `npm run preview` serves the last production build.
+
+## Explore the archive
+
+- **World map** shows one report per leader through the selected date. Use the arrows to step through dates with reports. The wide map also has a timeline with one step per report date, so the distance between steps does not represent elapsed time.
+- **Activity** counts individual reports. Combine words from a leader’s name, a destination, the visit purpose or a source domain. For example, try `Modi Florida summit`. The home and abroad counts reflect the search and date cutoff.
+- **View on map** opens an earlier visit from a profile. **Original report** returns to the visit you started from. **View latest** appears when a newer report exists for that leader. If two stops share a date, choose the specific visit in Activity or the profile.
+- **Back to Activity** restores the previous search, filters and scroll position. Press Escape to close a menu or leave a profile. On phones, **Hide map** gives the visit history more space.
+
+### Share a visit
+
+On the hosted site, **Copy link** creates a URL for the report. The link includes the leader ID, date and destination country. It omits search terms and URL query parameters. If the clipboard is unavailable, the app selects the URL for manual copying. Local HTML copies hide the copy button. A link opened on a development server only works for people with access to that server.
+
+The URL fragment looks like `#visit=de&date=2026-11-30&country=Vatican+City`. The app opens a report only when all three fields match an archive entry. A link to a missing report opens the default map.
 
 ## Data coverage
 
@@ -34,6 +47,8 @@ The included GitHub Actions workflow runs every six hours at 25 minutes past the
 To host the refreshed build on GitHub Pages, choose GitHub Actions as the Pages source and set the repository variable `PUBLISH_PAGES` to `true`. Then run the refresh workflow. The optional deployment job uses the tested build directly.
 
 ## Credits
+
+Portrait sources, authors and licenses are listed in [the photo credits](src/portraits/credits.json) and in **How it works**.
 
 [World Atlas](https://github.com/topojson/world-atlas) uses public domain [Natural Earth](https://www.naturalearthdata.com/) boundaries. Flag artwork comes from [flag-icons](https://github.com/lipis/flag-icons). Icons are from [Lucide](https://lucide.dev/). The [Inter typeface](https://rsms.me/inter/) is bundled via Fontsource. International trip data links to the contributing [Wikipedia](https://en.wikipedia.org/) articles, available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
