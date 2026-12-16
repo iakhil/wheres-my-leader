@@ -33,7 +33,7 @@ export function asOf(date, query = '', filter = 'all', selectedReport) {
     const latest = history[0]
     if (!latest || (filter !== 'all' && latest.abroad !== (filter === 'abroad'))) return []
     if (!searchMatch(leader, latest, query)) return []
-    return [{ ...leader, reports: history, latest }]
+    return [{ ...leader, reports: history, latest, newest: leader.reports[0] }]
   })
 }
 

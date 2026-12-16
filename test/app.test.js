@@ -175,6 +175,13 @@ for (const [width, height] of [
     const olderDate = one('.timeline article:nth-of-type(2) time').dateTime
     await click('.timeline article:nth-of-type(2) .show-visit')
     assert.equal(one('select').value, olderDate)
+    assert.equal(one('.recent h3').textContent, 'Archived report')
+    await click('.newest')
+    const newest = archive.find((leader) => leader.id === 'de').reports[0]
+    assert.equal(one('select').value, newest.date)
+    assert.equal(one('.recent a').href, newest.url)
+    await click('.profile-nav button:last-child')
+    assert.match(one('.recent h2').textContent, /Vatican City/)
     await click('.back')
     await waitForElement('.activity article')
     assert.equal(one('select').value, '2026-12-01')

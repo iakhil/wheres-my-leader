@@ -968,6 +968,11 @@ i {
   border-radius: 14px;
   padding: 19px;
 }
+.recent .newest {
+  font-size: 12px;
+  gap: 4px;
+  min-height: 26px;
+}
 .recent h2,
 .activity .meta strong {
   display: flex;

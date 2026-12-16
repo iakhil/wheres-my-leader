@@ -197,7 +197,8 @@ function Source({ report }) {
   )
 }
 function Details({ leader, close, fromActivity, preview, setPreview }) {
-  const { id, name, role, country, latest, reports } = leader
+  const { id, name, role, country, latest, reports, newest } = leader
+  const historical = latest.date < newest.date
   const ref = useRef(null)
   useEffect(() => {
     ref.current.focus({ preventScroll: true })
@@ -225,11 +226,24 @@ function Details({ leader, close, fromActivity, preview, setPreview }) {
         </div>
       </div>
       <div className="recent">
-        <h3>
-          {preview || fromActivity || reports[1]?.date === latest.date
-            ? 'Selected report'
-            : 'Latest report'}
-        </h3>
+        <div className="report-actions">
+          <h3>
+            {historical
+              ? 'Archived report'
+              : reports[1]?.date === latest.date
+                ? 'Selected report'
+                : 'Latest report'}
+          </h3>
+          {historical && (
+            <button
+              className="back newest"
+              onClick={() => setPreview(newest)}
+              aria-label={`View latest report for ${name}, ${dateLabel(newest.date)}`}
+            >
+              View latest <ArrowRight size={14} />
+            </button>
+          )}
+        </div>
         <h2>
           <MapPin />
           {locationLabel(latest)}
