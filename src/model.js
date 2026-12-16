@@ -37,13 +37,33 @@ export function asOf(date, query = '', filter = 'all', selectedReport) {
   })
 }
 
-export function searchMatch(leader, report, query) {
-  const searchable = [
+function searchFields(leader, report) {
+  return [
     leader.country,
     leader.name,
     leader.id,
     locationLabel(report),
     leader.id === 'gb' ? 'UK Britain' : leader.id === 'us' ? 'USA America' : '',
   ].join(' ')
-  return normalize(searchable).includes(normalize(query))
+}
+
+export function searchMatch(leader, report, query) {
+  return normalize(searchFields(leader, report)).includes(normalize(query))
+}
+
+export function activityThrough(date, query = '') {
+  const terms = normalize(query).split(/\s+/).filter(Boolean)
+  return asOf(date)
+    .flatMap((leader) =>
+      leader.reports
+        .filter((report) => {
+          if (!terms.length) return true
+          const text = normalize(
+            [searchFields(leader, report), report.purpose, sourceName(report)].join(' '),
+          )
+          return terms.every((term) => text.includes(term))
+        })
+        .map((report) => ({ leader, report })),
+    )
+    .sort((a, b) => b.report.date.localeCompare(a.report.date))
 }

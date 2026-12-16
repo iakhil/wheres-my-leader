@@ -1,0 +1,20 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { activityThrough, dates, asOf } from '../src/model.js'
+
+test('Activity combines terms across fields and respects the archive date', () => {
+  const query = '  SUMMIT  modi Florida   tribuneindia.com '
+  const visits = activityThrough('2026-12-13', query)
+  assert.equal(visits.length, 1)
+  assert.equal(visits[0].report.id, 'in')
+  assert.equal(activityThrough('2026-12-12', query).length, 0)
+  assert.equal(asOf('2026-12-13', 'tribuneindia.com').length, 0)
+})
+
+test('Activity orders reports by date and accepts unaccented names', () => {
+  const entries = activityThrough(dates[0], 'inacio')
+  assert.ok(entries.length > 0)
+  assert.ok(entries.every(({ leader }) => leader.id === 'br'))
+  const days = entries.map(({ report }) => report.date)
+  assert.deepEqual(days, [...days].sort().reverse())
+})

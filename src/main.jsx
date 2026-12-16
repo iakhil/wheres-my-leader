@@ -27,17 +27,17 @@ import WorldMap from './WorldMap'
 import ReportTimeline from './ReportTimeline'
 import Portrait, { PortraitCredits } from './Portrait'
 import mark from './mark.svg?inline'
-import { dates, dateLabel, asOf, locationLabel, sourceName, searchMatch } from './model'
+import { dates, dateLabel, asOf, locationLabel, sourceName, activityThrough } from './model'
 import './styles.css'
 
-function SearchBox({ query, setQuery }) {
+function SearchBox({ query, setQuery, label = 'Search country or leader' }) {
   return (
     <label className="search">
       <Search size={18} />
       <input
         type="search"
-        placeholder="Search country or leader"
-        aria-label="Search country or leader"
+        placeholder={label}
+        aria-label={label}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
@@ -286,20 +286,18 @@ function DateMenu({ date, setDate, timeline = false }) {
 
 function Activity({ date, setDate, onSelect }) {
   const [query, setQuery] = useState('')
-  const leaders = asOf(date)
-  const entries = leaders
-    .flatMap((leader) =>
-      leader.reports
-        .filter((report) => searchMatch(leader, report, query))
-        .map((report) => ({ leader, report })),
-    )
-    .sort((a, b) => b.report.date.localeCompare(a.report.date))
+  const entries = activityThrough(date, query)
   return (
     <main className="activity">
       <div>
-        <h1>Activity</h1>
+        <div className="activity-title">
+          <h1>Activity</h1>
+          <span role="status">
+            {entries.length} {entries.length === 1 ? 'report' : 'reports'}
+          </span>
+        </div>
         <div className="activity-actions">
-          <SearchBox {...{ query, setQuery }} />
+          <SearchBox {...{ query, setQuery }} label="Search leader, place, purpose or source" />
           <DateMenu {...{ date, setDate }} />
         </div>
         {!entries.length && (

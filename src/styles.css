@@ -993,6 +993,16 @@ dialog p {
   margin: auto;
   padding: 40px 26px;
 }
+.activity-title {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.activity-title span {
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
 .activity h1 {
   font-size: 30px;
 }
@@ -1006,7 +1016,7 @@ dialog p {
 }
 .activity-actions .search {
   background: var(--bg);
-  width: 320px;
+  width: 390px;
 }
 .activity article {
   border: 1px solid var(--line);
