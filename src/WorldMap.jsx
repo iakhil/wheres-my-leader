@@ -3,6 +3,7 @@ import { select } from 'd3-selection'
 import { zoom, zoomIdentity } from 'd3-zoom'
 import { Plus, Minus, Maximize, Layers, Check, RotateCcw, PanelTopClose, PanelTopOpen } from 'lucide-react'
 import { anchors, paths, projection, markers, grid, coast } from './geography'
+import useDisclosure from './useDisclosure'
 import Portrait from './Portrait'
 import { locationLabel, dateLabel } from './model'
 
@@ -50,7 +51,7 @@ export default function WorldMap({ leaders, selected, hover, onHover, onSelect, 
     if (preview) setCollapsed(false)
   }, [preview])
   const mapAction = collapsed ? 'Show map' : 'Hide map'
-  const [layers, setLayers] = useState(false)
+  const layers = useDisclosure()
   const [names, setNames] = useState(true)
   const [labels, setLabels] = useState(true)
   const [showGrid, setShowGrid] = useState(true)
@@ -137,7 +138,7 @@ export default function WorldMap({ leaders, selected, hover, onHover, onSelect, 
         id="world-surface"
         ref={host}
         onClick={() => {
-          setLayers(false)
+          layers.setOpen(false)
           if (selected) onSelect(null)
         }}
       >
@@ -185,7 +186,7 @@ export default function WorldMap({ leaders, selected, hover, onHover, onSelect, 
               style={{ left: x, top: y }}
               onClick={(e) => {
                 e.stopPropagation()
-                setLayers(false)
+                layers.setOpen(false)
                 onSelect(leader)
               }}
               onFocus={() => onHover(id)}
@@ -200,8 +201,18 @@ export default function WorldMap({ leaders, selected, hover, onHover, onSelect, 
         })}
       </div>
       {children}
-      <div className="map-options">
-        {layers && (
+      <div className="map-options" {...layers.container}>
+        <button
+          ref={layers.trigger}
+          aria-label="Map layers"
+          title="Map layers"
+          aria-expanded={layers.open}
+          className="square pop"
+          onClick={() => layers.setOpen(!layers.open)}
+        >
+          <Layers />
+        </button>
+        {layers.open && (
           <div className="layer-list pop">
             <button onClick={() => setLabels(!labels)} aria-pressed={labels}>
               Map labels {labels && <Check />}
@@ -215,22 +226,13 @@ export default function WorldMap({ leaders, selected, hover, onHover, onSelect, 
           </div>
         )}
         <button
-          aria-label="Map layers"
-          title="Map layers"
-          aria-expanded={layers}
-          className="square pop"
-          onClick={() => setLayers(!layers)}
-        >
-          <Layers />
-        </button>
-        <button
           className="square pop toggle-map"
           aria-label={mapAction}
           title={mapAction}
           aria-controls="world-surface"
           aria-expanded={!collapsed}
           onClick={() => {
-            setLayers(false)
+            layers.setOpen(false)
             setCollapsed(!collapsed)
           }}
         >

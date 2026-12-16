@@ -274,6 +274,9 @@ aside {
   padding: 5px;
   width: 164px;
 }
+.layer-list {
+  order: -1;
+}
 .sort-menu {
   position: absolute;
   top: 34px;

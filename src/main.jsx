@@ -23,6 +23,7 @@ import {
   Check,
   Info,
 } from 'lucide-react'
+import useDisclosure from './useDisclosure'
 import CopyVisitLink from './CopyVisitLink'
 import WorldMap from './WorldMap'
 import ReportTimeline from './ReportTimeline'
@@ -89,7 +90,7 @@ function List({
   setSort,
 }) {
   const abroad = matches.filter((l) => l.latest.abroad).length
-  const [menu, setMenu] = useState(false)
+  const menu = useDisclosure()
   const rows = [...leaders]
   if (sort === 'Country') rows.sort((a, b) => a.country.localeCompare(b.country))
   if (sort === 'Name') rows.sort((a, b) => a.name.localeCompare(b.name))
@@ -102,29 +103,26 @@ function List({
           <span className="sr-only" role="status">
             {rows.length} matching leaders
           </span>
-          <div
-            className="sort"
-            onBlur={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget)) setMenu(false)
-            }}
-          >
+          <div className="sort" {...menu.container}>
             <button
+              ref={menu.trigger}
               className="sort-button"
-              aria-expanded={menu}
+              aria-expanded={menu.open}
               aria-label={`Sort leaders by ${sort}`}
               title="Sort leaders"
-              onClick={() => setMenu(!menu)}
+              onClick={() => menu.setOpen(!menu.open)}
             >
               <ArrowUpDown size={14} /> {sort} <ChevronDown size={14} />
             </button>
-            {menu && (
+            {menu.open && (
               <div className="sort-menu pop">
                 {['Latest', 'Name', 'Country'].map((value) => (
                   <button
                     key={value}
+                    aria-pressed={value === sort}
                     onClick={() => {
                       setSort(value)
-                      setMenu(false)
+                      menu.close()
                     }}
                   >
                     {value}
