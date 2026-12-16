@@ -88,7 +88,16 @@ function List({
   clear,
   sort,
   setSort,
+  listPosition,
 }) {
+  const list = useRef(null)
+  useLayoutEffect(() => {
+    const position = listPosition.current
+    if (!position) return
+    listPosition.current = null
+    list.current.scrollTop = position.scrollTop
+    list.current.children[position.index]?.focus({ preventScroll: true })
+  }, [listPosition])
   const abroad = matches.filter((l) => l.latest.abroad).length
   const menu = useDisclosure()
   const rows = [...leaders]
@@ -136,8 +145,8 @@ function List({
         <SearchBox {...{ query, setQuery }} />
         <VisitFilters {...{ filter, setFilter, abroad }} total={matches.length} />
       </div>
-      <div className="scroll" key={filter + query + sort}>
-        {rows.map((leader) => {
+      <div ref={list} className="scroll" key={filter + query + sort}>
+        {rows.map((leader, index) => {
           const { id, name, country, latest } = leader
           return (
             <button
@@ -147,7 +156,10 @@ function List({
               onBlur={() => onHover(null)}
               onMouseEnter={() => onHover(id)}
               onMouseLeave={() => onHover(null)}
-              onClick={() => onSelect(leader)}
+              onClick={() => {
+                listPosition.current = { index, scrollTop: list.current.scrollTop }
+                onSelect(leader)
+              }}
             >
               <Portrait id={id} />
               <span className="identity">
@@ -464,6 +476,7 @@ function App() {
   const [selectedReport, setSelectedReport] = useState(() => readVisit(location.hash))
   const [date, setDate] = useState(selectedReport?.date ?? dates[0])
   const [hover, onHover] = useState(null)
+  const listPosition = useRef(null)
   const [activityReturn, setActivityReturn] = useState(null)
   // A historical visit may fall outside the original search and visit filter.
   const [preview, setPreview] = useState(null)
@@ -474,6 +487,7 @@ function App() {
   const selected = leaders.find((l) => l.id === selectedReport?.id)
   useEffect(() => {
     function openLink() {
+      listPosition.current = null
       const report = readVisit(location.hash)
       setPage('map')
       setActivityReturn(null)
@@ -508,6 +522,7 @@ function App() {
   }
   function onSelect(leader) {
     if (preview && leader) {
+      listPosition.current = null
       setQuery('')
       setFilter('all')
       setDate(mapDate)
@@ -522,6 +537,7 @@ function App() {
     else onSelect(null)
   }
   function navigate(next) {
+    listPosition.current = null
     setPreview(null)
     if (next === 'activity' && selectedReport && activityReturn) setDate(activityReturn.date)
     if (next === 'map') setActivityReturn(null)
@@ -577,13 +593,15 @@ function App() {
                 leader={selected}
                 close={closeProfile}
                 fromActivity={!!activityReturn}
-                {...{ preview, setPreview }}
+                preview={preview}
+                setPreview={(report) => setPreview(report === selectedReport ? null : report)}
               />
             ) : (
               <List
                 {...{
                   leaders,
                   matches,
+                  listPosition,
                   sort,
                   setSort,
                   query,
@@ -603,6 +621,7 @@ function App() {
               timeline
               date={mapDate}
               setDate={(v) => {
+                listPosition.current = null
                 onSelect(null)
                 setDate(v)
               }}

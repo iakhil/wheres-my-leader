@@ -94,8 +94,11 @@ for (const [width, height] of [
     await click('.sort-button')
     await click('.sort-menu button:last-child')
     assert.equal(doc.activeElement, one('.sort-button'))
-    await click('.row')
+    one('aside .scroll').scrollTop = 220
+    await click('.row:nth-child(6)')
     await click('.back')
+    assert.equal(one('aside .scroll').scrollTop, 220)
+    assert.equal(doc.activeElement, one('.row:nth-child(6)'))
     assert.match(one('.sort-button').textContent, /Country/)
     const abroadCount = Number(one('.filters button:last-child span').textContent)
     await click('.filters button:last-child')
