@@ -1,4 +1,5 @@
 import { createArchive } from './archive.mjs'
+import { parseArgs } from 'node:util'
 import { readFile, writeFile, rename } from 'node:fs/promises'
 import { setTimeout as sleep } from 'node:timers/promises'
 import leaders from '../src/leaders.json' with { type: 'json' }
@@ -14,6 +15,8 @@ import {
   press,
 } from './dispatches.mjs'
 
+const { values } = parseArgs({ options: { 'dry-run': { type: 'boolean', default: false } } })
+const preview = values['dry-run']
 const path = new URL('../src/reports.json', import.meta.url)
 const reports = JSON.parse(await readFile(path, 'utf8'))
 const stories = new Set()
@@ -69,9 +72,14 @@ for (const [url, parse, officialLink] of sources) {
   await sleep(1000)
 }
 if (!matched) throw Error('No usable sources. Existing archive preserved.')
-if (archive.additions.length) {
+if (preview) {
+  console.log('Preview only. Archive unchanged.')
+  console.log(JSON.stringify(archive.additions, null, 2))
+} else if (archive.additions.length) {
   const temp = new URL('./reports.json.tmp', path)
   await writeFile(temp, JSON.stringify(archive.merged(), null, 2) + '\n')
   await rename(temp, path)
 }
-console.log(`Added ${archive.additions.length} reports from ${matched} usable sources.`)
+console.log(
+  `${preview ? 'Would add' : 'Added'} ${archive.additions.length} reports from ${matched} usable sources.`,
+)

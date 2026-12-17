@@ -14,6 +14,7 @@ npm run dev
 Open the URL printed by Vite. To get a portable offline copy, run `npm run build` and open **dist/index.html** directly. The file embeds its map, portraits, flags, JavaScript, fonts and styles. Following a source link still requires an internet connection.
 
 - `npm test` builds the site, exercises the offline app in jsdom at two map widths, and checks the report parsers and archive.
+- `npm run refresh -- --dry-run` fetches sources and prints the proposed additions without writing files. If you set `X_BEARER_TOKEN`, this also calls X.
 - `npm run refresh` requests public pages and updates `src/reports.json`. Run the build again after refreshing to update the offline copy.
 - `npm run preview` serves the last production build.
 
