@@ -1,3 +1,4 @@
+import { createArchive } from './archive.mjs'
 import { readFile, writeFile, rename } from 'node:fs/promises'
 import { setTimeout as sleep } from 'node:timers/promises'
 import leaders from '../src/leaders.json' with { type: 'json' }
@@ -42,7 +43,7 @@ if (process.env.X_BEARER_TOKEN) {
     console.warn('Skipping X discovery:', err.message)
   }
 }
-const initial = reports.length
+const archive = createArchive(reports)
 let matched = 0
 for (const [url, parse, officialLink] of sources) {
   try {
@@ -50,30 +51,27 @@ for (const [url, parse, officialLink] of sources) {
       signal: AbortSignal.timeout(18000),
       redirect: officialLink ? 'error' : 'follow',
       headers: {
-        'User-Agent': new URL(url).hostname === 'www.pmindia.gov.in'
-          ? 'WheresMyLeader/0.1 (public travel archive)'
-          : 'WheresMyLeader/0.1 (https://github.com/iakhil/wheres-my-leader; historical travel archive)',
+        'User-Agent':
+          new URL(url).hostname === 'www.pmindia.gov.in'
+            ? 'WheresMyLeader/0.1 (public travel archive)'
+            : 'WheresMyLeader/0.1 (https://github.com/iakhil/wheres-my-leader; historical travel archive)',
       },
     })
     if (!response.ok) throw Error('HTTP ' + response.status)
     const entries = parse(await response.text())
     if (parse === discover) console.log(url, stories.size, 'candidate articles so far')
     else console.log(url, entries.length, 'reports')
+    archive.addBatch(entries)
     if (entries.length) matched++
-    for (const entry of entries) {
-      if (!reports.some((r) => r.id === entry.id && r.date === entry.date && r.country === entry.country))
-        reports.push(entry)
-    }
   } catch (error) {
     console.warn(url, error.cause?.message || error.message)
   }
   await sleep(1000)
 }
 if (!matched) throw Error('No usable sources. Existing archive preserved.')
-if (reports.length !== initial) {
-  reports.sort((a, b) => b.date.localeCompare(a.date))
+if (archive.additions.length) {
   const temp = new URL('./reports.json.tmp', path)
-  await writeFile(temp, JSON.stringify(reports, null, 2) + '\n')
+  await writeFile(temp, JSON.stringify(archive.merged(), null, 2) + '\n')
   await rename(temp, path)
 }
-console.log(`Added ${reports.length - initial} reports from ${matched} usable sources.`)
+console.log(`Added ${archive.additions.length} reports from ${matched} usable sources.`)
