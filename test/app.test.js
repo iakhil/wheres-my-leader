@@ -135,6 +135,7 @@ for (const [width, height] of [
     assert.ok(!doc.querySelector('aside').textContent.includes('Dec 10, 2026'))
     await click('nav button:last-child')
     assert.ok(one('.activity article'))
+    assert.match(doc.title, /Activity · May 2, 2026/)
     const reportCount = all('.activity article').length
     const foreignCount = Number(one('.activity .filters button:last-child span').textContent)
     await click('.activity .filters button:last-child')
@@ -156,6 +157,7 @@ for (const [width, height] of [
     visit.querySelector('button').click()
     const marker = await waitForElement('.pin.highlight')
     assert.match(one('.recent h2').textContent, /Vatican City/)
+    assert.match(doc.title, /Friedrich Merz · Vatican City · Nov 30, 2026/)
     assert.match(marker.getAttribute('aria-label'), /Vatican City/)
     assert.match(one('.timeline').textContent, /Italy/)
     assert.equal(

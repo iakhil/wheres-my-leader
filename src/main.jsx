@@ -495,6 +495,12 @@ function App() {
     preview || filter === 'all' ? matches : matches.filter((l) => l.latest.abroad === (filter === 'abroad'))
   const selected = leaders.find((l) => l.id === selectedReport?.id)
   useEffect(() => {
+    const label = selected
+      ? [selected.name, locationLabel(selected.latest), dateLabel(selected.latest.date)].join(' · ')
+      : [page === 'activity' ? 'Activity' : 'World map', dateLabel(mapDate)].join(' · ')
+    document.title = label + ' | Where’s My Leader?'
+  }, [page, mapDate, selected?.name, selected?.latest])
+  useEffect(() => {
     function openLink() {
       listPosition.current = null
       const report = readVisit(location.hash)
