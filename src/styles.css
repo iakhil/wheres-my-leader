@@ -1066,6 +1066,19 @@ dialog p {
   align-items: baseline;
   gap: 14px;
 }
+.csv {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand);
+  padding: 8px 12px;
+  background: var(--bg);
+  border-radius: 9px;
+  border: 1px solid var(--line);
+}
+.csv:enabled:hover {
+  background: var(--tint);
+}
 .activity-title span {
   color: var(--muted);
   font-size: 14px;

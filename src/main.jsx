@@ -12,10 +12,9 @@ import {
   Clock3,
   Globe2,
   History,
-  House,
+  Download,
   MapPin,
   Moon,
-  Plane,
   Search,
   Sun,
   X,
@@ -23,6 +22,7 @@ import {
   Check,
   Info,
 } from 'lucide-react'
+import { downloadReports } from './exportReports'
 import useDisclosure from './useDisclosure'
 import CopyVisitLink from './CopyVisitLink'
 import WorldMap from './WorldMap'
@@ -369,6 +369,15 @@ function Activity({ date, setDate, onSelect, previous }) {
           <span role="status">
             {entries.length} {entries.length === 1 ? 'report' : 'reports'}
           </span>
+          <button
+            className="csv"
+            disabled={!entries.length}
+            aria-label="Download filtered reports as CSV"
+            onClick={() => downloadReports(entries, date)}
+          >
+            <Download size={16} />
+            CSV
+          </button>
         </div>
         <div className="activity-actions">
           <SearchBox {...{ query, setQuery }} label="Search leader, place, purpose or source" />
