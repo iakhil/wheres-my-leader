@@ -81,3 +81,16 @@ test('abbreviations and to ranges still require complete, unambiguous dates', ()
   assert.equal(endDate('2 May June 2026'), null)
   assert.equal(endDate('Jan or Feb 2026'), null)
 })
+
+test('a remote or cancelled event is insufficient evidence for a visit', () => {
+  for (const qualifier of ['postponed', 'virtual', 'via video conference', 'called off']) {
+    const event = 'Foundation stone ceremony ' + qualifier
+    assert.deepEqual(
+      parseIndia('<table><tr><td>2 May 2026</td><td>Goa</td><td>' + event + '</td></tr></table>', now),
+      [],
+    )
+    const caption =
+      'President Donald Trump delivers remarks ' + qualifier + ' in Austin, Texas, May 2, 2026.'
+    assert.deepEqual(parseGallery('<img alt="' + caption + '">', now), [])
+  }
+})

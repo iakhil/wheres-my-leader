@@ -99,13 +99,14 @@ export function eligible(date, now = Date.now()) {
   return !!date && date >= '2026-01-01' && Date.parse(date) + 84 * 3600_000 <= now
 }
 
-export function purpose(text) {
-  if (
-    /\b(?:will|plans?|expected|scheduled|upcoming|cancelled|canceled|postponed|invited|proposed|tba|tbd)\b/i.test(
-      text,
-    )
+function excludedEvent(text) {
+  return /\b(?:will|plans?|planned|expected|scheduled|upcoming|cancelled|canceled|postponed|invited|proposed|tba|tbd|virtual(?:ly)?|online|remotely|video[- ]?(?:conference|conferencing|link)|did not attend|called off)\b/i.test(
+    text,
   )
-    return
+}
+
+export function purpose(text) {
+  if (excludedEvent(text)) return
   const topics = [
     [/\bG7\b/i, 'G7 summit'],
     [/\bG20\b/i, 'G20 summit'],
@@ -198,7 +199,7 @@ export function parseIndia(html, now) {
       .children('td')
       .toArray()
       .map((td) => clean($(td).text()))
-    if (!events || /non-official|private|will |planned/i.test(events)) return
+    if (!events || /non-official|private/i.test(events) || excludedEvent(events)) return
     const date = endDate(day)
     const region = indiaStates.find((state) => place === state || place.startsWith(state + ' ('))
     if (!eligible(date, now) || !region) return
@@ -222,6 +223,7 @@ export function parseGallery(html, now) {
   $('img[alt]').each((_, img) => {
     const text = clean($(img).attr('alt'))
     if (!/^President Donald (J\. )?Trump /i.test(text)) return
+    if (excludedEvent(text)) return
     const match = text.match(photoDate)
     if (!match) return
     const date = iso(match[3], match[1], match[2])
