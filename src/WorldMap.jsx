@@ -41,6 +41,26 @@ function defaultView(width, height) {
     .scale(scale)
 }
 
+function useLayerSetting(name) {
+  const key = 'wml-layer-' + name
+  const [enabled, setEnabled] = useState(() => {
+    try {
+      return localStorage.getItem(key) !== 'off'
+    } catch {
+      return true
+    }
+  })
+  function update(value) {
+    setEnabled(value)
+    try {
+      localStorage.setItem(key, value ? 'on' : 'off')
+    } catch {
+      // Keep the current view usable when the browser blocks storage.
+    }
+  }
+  return [enabled, update]
+}
+
 export default function WorldMap({ leaders, selected, hover, onHover, onSelect, preview, children }) {
   const host = useRef(null),
     behavior = useRef(null)
@@ -52,9 +72,9 @@ export default function WorldMap({ leaders, selected, hover, onHover, onSelect, 
   }, [preview])
   const mapAction = collapsed ? 'Show map' : 'Hide map'
   const layers = useDisclosure()
-  const [names, setNames] = useState(true)
-  const [labels, setLabels] = useState(true)
-  const [showGrid, setShowGrid] = useState(true)
+  const [names, setNames] = useLayerSetting('names')
+  const [labels, setLabels] = useLayerSetting('places')
+  const [showGrid, setShowGrid] = useLayerSetting('grid')
   const [width, height] = size
   const compact = width < 660
   const reset = () => select(host.current).call(behavior.current.transform, defaultView(width, height))

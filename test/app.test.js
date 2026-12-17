@@ -65,6 +65,7 @@ for (const [width, height] of [
     assert.ok(one('.graticule'))
     await click('.layer-list button:last-child')
     assert.ok(!one('.graticule'))
+    if (width > 600) assert.equal(dom.window.localStorage.getItem('wml-layer-grid'), 'off')
     await click('[aria-label="Map layers"]')
     const initial = one('.geography g').getAttribute('transform')
     await click('[aria-label="Zoom in"]')
@@ -186,6 +187,7 @@ for (const [width, height] of [
     assert.match(one('.recent h2').textContent, /Vatican City/)
     assert.match(doc.title, /Friedrich Merz · Vatican City · Nov 30, 2026/)
     assert.match(marker.getAttribute('aria-label'), /Vatican City/)
+    if (width > 600) assert.ok(!one('.graticule'))
     assert.match(one('.timeline').textContent, /Italy/)
     assert.equal(
       dom.window.location.hash,
