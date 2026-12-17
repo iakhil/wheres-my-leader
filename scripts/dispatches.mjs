@@ -105,7 +105,17 @@ function newsArticle($) {
 export function parseDispatch(html, url, now = Date.now()) {
   const article = newsArticle(load(html))
   if (!article || typeof article.articleBody !== 'string') return []
-  const time = Date.parse(article.datePublished)
+  // Local timestamp interpretation differs between the scheduled runner and a reader's computer.
+  const published = article.datePublished
+  if (
+    !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/i.test(
+      published,
+    )
+  )
+    return []
+  const calendarDay = published.slice(0, 10)
+  if (!Number.isFinite(Date.parse(calendarDay)) || day(calendarDay) !== calendarDay) return []
+  const time = Date.parse(published)
   if (!Number.isFinite(time) || time > now || time < Date.UTC(2026, 0, 1)) return []
   const lead = clean(article.articleBody).split(/(?<=[.!?])(?:\s+|(?=[A-Z]))/)[0]
   const arrival = lead.match(
@@ -122,5 +132,6 @@ export function parseDispatch(html, url, now = Date.now()) {
   if (!country || !description) return []
   // A publication day is evidence of a report, never a prediction of how long a visit lasts.
   const date = country === 'United States' ? eastern.format(time) : day(time)
+  if (date < '2026-01-01') return []
   return [{ id: leader.id, date, country, region: '', purpose: description + '.', url }]
 }

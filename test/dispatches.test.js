@@ -122,3 +122,20 @@ test('publisher metadata may mix unrelated JSON, arrays and article graphs', () 
   assert.equal(parseDispatch(html, article, now)[0].country, 'Canada')
   assert.deepEqual(parseDispatch(structured([null, {}]), article, now), [])
 })
+
+test('press timestamps need a zone and valid calendar day, including at year boundaries', () => {
+  for (const datePublished of [
+    '2026-03-12',
+    '2026-02-29T04:00:00Z',
+    '2026-03-01T14:30:00',
+    '2026-05-01T24:30Z',
+  ]) {
+    assert.deepEqual(parseDispatch(structured({ ...story, datePublished }), article, now), [])
+  }
+  const us = {
+    ...story,
+    articleBody: story.articleBody.replace('Canada', 'US'),
+    datePublished: '2026-01-01T01:00:00Z',
+  }
+  assert.deepEqual(parseDispatch(structured(us), article, now), [])
+})
