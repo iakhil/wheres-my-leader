@@ -27,3 +27,45 @@ test('bad source batches cannot partially change the archive', () => {
     assert.deepEqual(archive.additions, [])
   }
 })
+
+import { fetchPage } from '../scripts/publisher.mjs'
+test('temporary publisher failures honor short retry delays and keep redirect restrictions', async () => {
+  const delays = []
+  let count = 0
+  const response = await fetchPage(
+    'https://example.org',
+    { redirect: 'error' },
+    async (_, options) => {
+      assert.equal(options.redirect, 'error')
+      count++
+      return count === 1
+        ? new Response('', { status: 503, headers: { 'Retry-After': '2' } })
+        : new Response('ok')
+    },
+    async (ms) => delays.push(ms),
+  )
+  assert.deepEqual(delays, [2000])
+  assert.equal(await response.text(), 'ok')
+})
+test('publisher retries stop on permanent errors and long backoffs', async () => {
+  for (const [status, retry, expected] of [
+    [403, '1', 1],
+    [429, '120', 1],
+    [502, '1', 2],
+  ]) {
+    let count = 0
+    await assert.rejects(
+      fetchPage(
+        'https://example.org',
+        {},
+        async () => {
+          count++
+          return new Response('', { status, headers: { 'Retry-After': retry } })
+        },
+        async () => {},
+      ),
+      /HTTP/,
+    )
+    assert.equal(count, expected)
+  }
+})

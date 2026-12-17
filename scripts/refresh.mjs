@@ -1,3 +1,4 @@
+import { fetchPage } from './publisher.mjs'
 import { createArchive } from './archive.mjs'
 import { parseArgs } from 'node:util'
 import { readFile, writeFile, rename } from 'node:fs/promises'
@@ -50,8 +51,7 @@ const archive = createArchive(reports)
 let matched = 0
 for (const [url, parse, officialLink] of sources) {
   try {
-    const response = await fetch(url, {
-      signal: AbortSignal.timeout(18000),
+    const response = await fetchPage(url, {
       redirect: officialLink ? 'error' : 'follow',
       headers: {
         'User-Agent':
@@ -60,7 +60,6 @@ for (const [url, parse, officialLink] of sources) {
             : 'WheresMyLeader/0.1 (https://github.com/iakhil/wheres-my-leader; historical travel archive)',
       },
     })
-    if (!response.ok) throw Error('HTTP ' + response.status)
     const entries = parse(await response.text())
     if (parse === discover) console.log(url, stories.size, 'candidate articles so far')
     else console.log(url, entries.length, 'reports')
