@@ -109,3 +109,16 @@ test('Newer dated evidence supersedes stale reports without rewriting history', 
   assert.equal(visit('2026-12-13').country, 'United States')
   assert.equal(visit('2026-12-13').abroad, true)
 })
+
+const story = {
+  articleBody: 'Prime Minister Narendra Modi arrived in Canada for an official visit.',
+  datePublished: '2026-12-12T08:30:00Z',
+}
+const structured = (data) => '<script type="application/ld+json">' + JSON.stringify(data) + '</script>'
+test('publisher metadata may mix unrelated JSON, arrays and article graphs', () => {
+  const html =
+    '<script type="application/ld+json">{oops}</script>' +
+    structured([null, { articleBody: {}, datePublished: 'bad' }, { '@graph': [null, story] }])
+  assert.equal(parseDispatch(html, article, now)[0].country, 'Canada')
+  assert.deepEqual(parseDispatch(structured([null, {}]), article, now), [])
+})

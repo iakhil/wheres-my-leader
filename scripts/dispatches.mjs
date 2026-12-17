@@ -83,8 +83,16 @@ function newsArticle($) {
   for (const el of $('script[type="application/ld+json"]')) {
     try {
       const data = JSON.parse($(el).text())
-      const items = data['@graph'] || [data]
-      const article = items.find((item) => item.articleBody && item.datePublished)
+      const blocks = Array.isArray(data) ? data : [data]
+      const items = blocks.flatMap((block) =>
+        Array.isArray(block?.['@graph']) ? block['@graph'] : [block],
+      )
+      const article = items.find(
+        (item) =>
+          typeof item?.articleBody === 'string' &&
+          item.articleBody.trim() &&
+          typeof item.datePublished === 'string',
+      )
       if (article) return article
     } catch {
       /* Ignore unrelated or malformed structured data blocks. */
