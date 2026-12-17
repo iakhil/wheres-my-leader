@@ -107,12 +107,16 @@ for (const [width, height] of [
     assert.ok(all('.row').every((row) => row.textContent.includes('Abroad')))
     await click('.filters button:first-child')
     const input = one('.search input')
+    doc.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: '/', bubbles: true }))
+    assert.equal(doc.activeElement, input)
     const setter = Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value').set
     setter.call(input, 'India')
     input.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
     await wait(30)
     assert.ok(all('.row').some((item) => item.textContent.includes('Modi')))
     await click('[aria-label="Clear search"]')
+    assert.equal(doc.activeElement, input)
+    assert.equal(input.value, '')
     const date = one('select')
     const latest = date.value
     const slider = one('[aria-label="Report timeline"]')

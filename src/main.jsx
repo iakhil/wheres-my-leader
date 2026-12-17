@@ -33,23 +33,55 @@ import { dates, dateLabel, asOf, locationLabel, sourceName, activityThrough, pub
 import { readVisit, visitHash } from './visitLinks'
 import './styles.css'
 
-function SearchBox({ query, setQuery, label = 'Search country or leader' }) {
+function SearchBox({ query, setQuery, label = 'Search country or leader', placeholder = label }) {
+  const input = useRef(null)
+  useEffect(() => {
+    function focusSearch(event) {
+      if (
+        event.key !== '/' ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.isComposing ||
+        event.target.closest?.('input,textarea,select,dialog,[contenteditable]') ||
+        document.querySelector('dialog[open]')
+      )
+        return
+      event.preventDefault()
+      input.current.focus()
+      input.current.select()
+    }
+    document.addEventListener('keydown', focusSearch)
+    return () => document.removeEventListener('keydown', focusSearch)
+  }, [])
+  function clearSearch() {
+    setQuery('')
+    input.current.focus()
+  }
   return (
-    <label className="search">
+    <div className="search" role="search">
       <Search size={18} />
       <input
         type="search"
-        placeholder={label}
+        ref={input}
+        aria-keyshortcuts="/"
+        placeholder={placeholder}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' && query) {
+            e.preventDefault()
+            clearSearch()
+          }
+        }}
         aria-label={label}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
       {query && (
-        <button aria-label="Clear search" onClick={() => setQuery('')}>
+        <button aria-label="Clear search" onClick={clearSearch}>
           <X size={16} />
         </button>
       )}
-    </label>
+    </div>
   )
 }
 function VisitFilters({ filter, setFilter, total, abroad }) {
@@ -380,7 +412,11 @@ function Activity({ date, setDate, onSelect, previous }) {
           </button>
         </div>
         <div className="activity-actions">
-          <SearchBox {...{ query, setQuery }} label="Search leader, place, purpose or source" />
+          <SearchBox
+            {...{ query, setQuery }}
+            label="Search leader, place, purpose or source"
+            placeholder="Search reports"
+          />
           <DateMenu date={date} setDate={changeEnd} />
         </div>
         <div className="activity-refine">
@@ -496,7 +532,7 @@ function About({ close }) {
         <p>
           Activity searches places, leaders, purposes and source names together. Try “Modi Florida summit”.
           Select a leader in the results to open that visit. If a day has multiple reports, you can choose
-          another destination from the profile.
+          another destination from the profile. Press / to focus search and Escape to clear it.
         </p>
         <h2>How recent is the information?</h2>
         <p>
