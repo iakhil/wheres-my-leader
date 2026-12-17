@@ -118,6 +118,26 @@ export default function WorldMap({ leaders, selected, hover, onHover, onSelect, 
     )
   }, [selected?.id, selected?.latest.country, width, height])
   const zoomBy = (factor) => select(host.current).call(behavior.current.scaleBy, factor)
+  function handleMapKey(event) {
+    if (
+      event.target !== event.currentTarget ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.altKey ||
+      !behavior.current
+    )
+      return
+    const pan = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }
+    if (Object.hasOwn(pan, event.key)) {
+      const [x, y] = pan[event.key]
+      const step = (event.shiftKey ? 140 : 56) / transform.k
+      select(host.current).call(behavior.current.translateBy, x * step, y * step)
+    } else if (event.key === '+' || event.key === '=') zoomBy(1.5)
+    else if (event.key === '-') zoomBy(1 / 1.5)
+    else if (event.key === 'Home') reset()
+    else return
+    event.preventDefault()
+  }
   const scale = transform.k / defaultView(width, height).k
   const focused = leaders.find((l) => l.id === hover) || selected
   const pins = width ? markers(leaders, transform, width, height, compact) : []
@@ -156,6 +176,10 @@ export default function WorldMap({ leaders, selected, hover, onHover, onSelect, 
       <div
         className="surface"
         id="world-surface"
+        role="group"
+        tabIndex={0}
+        aria-label="Interactive map. Arrow keys move the view, plus and minus zoom, and Home resets."
+        onKeyDown={handleMapKey}
         ref={host}
         onClick={() => {
           layers.setOpen(false)

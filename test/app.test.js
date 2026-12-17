@@ -68,6 +68,17 @@ for (const [width, height] of [
     if (width > 600) assert.equal(dom.window.localStorage.getItem('wml-layer-grid'), 'off')
     await click('[aria-label="Map layers"]')
     const initial = one('.geography g').getAttribute('transform')
+    async function mapKey(key, selector = '.surface') {
+      one(selector).dispatchEvent(new dom.window.KeyboardEvent('keydown', { key, bubbles: true }))
+      await wait(25)
+      return one('.geography g').getAttribute('transform')
+    }
+    const zoomed = await mapKey('+')
+    assert.notEqual(zoomed, initial)
+    const panned = await mapKey('ArrowRight')
+    assert.notEqual(panned, zoomed)
+    assert.equal(await mapKey('ArrowLeft', '.pin'), panned)
+    assert.equal(await mapKey('Home'), initial)
     await click('[aria-label="Zoom in"]')
     assert.notEqual(one('.geography g').getAttribute('transform'), initial)
     await click('[aria-label="Reset map"]')

@@ -563,6 +563,7 @@ function About({ close }) {
         <p>
           Each portrait marks the country of the latest reported visit through the selected date. The small
           flag shows the leader’s home country. Select a portrait to see the region, purpose and source.
+          With the map focused, use arrow keys to pan, + and − to zoom, and Home to reset.
         </p>
         <h2>How do I find a past visit?</h2>
         <p>
