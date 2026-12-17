@@ -48,6 +48,14 @@
     "url": "https://www.pm.gov.au/media/press-conference-whyalla-0"
   },
   {
+    "id": "us",
+    "date": "2026-12-10",
+    "country": "United States",
+    "region": "Virginia",
+    "purpose": "Public address.",
+    "url": "https://www.whitehouse.gov/gallery/"
+  },
+  {
     "id": "ca",
     "date": "2026-12-09",
     "country": "Canada",
@@ -792,6 +800,14 @@
     "url": "https://www.pm.gov.au/media/press-conference-sydney-35"
   },
   {
+    "id": "in",
+    "date": "2026-06-18",
+    "country": "France",
+    "region": "",
+    "purpose": "G7 summit.",
+    "url": "https://en.wikipedia.org/wiki/List_of_international_prime_ministerial_trips_made_by_Narendra_Modi#2026"
+  },
+  {
     "id": "fr",
     "date": "2026-06-17",
     "country": "France",
@@ -990,6 +1006,14 @@
     "region": "",
     "purpose": "Bilateral talks.",
     "url": "https://en.wikipedia.org/wiki/List_of_international_prime_ministerial_trips_made_by_Sanae_Takaichi#2026"
+  },
+  {
+    "id": "in",
+    "date": "2026-05-20",
+    "country": "Italy",
+    "region": "",
+    "purpose": "Official visit.",
+    "url": "https://en.wikipedia.org/wiki/List_of_international_prime_ministerial_trips_made_by_Narendra_Modi#2026"
   },
   {
     "id": "in",
