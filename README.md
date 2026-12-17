@@ -43,7 +43,7 @@ The archive is append-only by leader, day and destination country. An import can
 
 ## Automated updates
 
-The included GitHub Actions workflow runs every six hours at 25 minutes past the hour UTC and supports manual runs. Once it is on the default branch with Actions enabled, it fetches sources, tests the build, commits changed reports, and saves the standalone site as an artifact. The repository must permit the workflow to write to the default branch. A total source failure leaves the archive intact and fails the refresh. Partial failures are logged. The workflow does not publish a public site by default.
+The included GitHub Actions workflow runs every six hours at 25 minutes past the hour UTC and supports manual runs. Once it is on the default branch with Actions enabled, it fetches sources, tests the build, commits changed reports, and saves the standalone site as an artifact. The repository must permit the workflow to write to the default branch. A total source failure leaves the archive intact and fails the refresh. The Actions job summary separates failed pages from pages that returned no matching visits. The log lists each publisher URL so you can investigate a partial failure. The workflow does not publish a public site by default.
 
 To host the refreshed build on GitHub Pages, choose GitHub Actions as the Pages source and set the repository variable `PUBLISH_PAGES` to `true`. Then run the refresh workflow. The optional deployment job uses the tested build directly.
 

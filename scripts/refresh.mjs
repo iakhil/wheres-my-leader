@@ -1,7 +1,7 @@
 import { fetchPage } from './publisher.mjs'
 import { createArchive } from './archive.mjs'
 import { parseArgs } from 'node:util'
-import { readFile, writeFile, rename } from 'node:fs/promises'
+import { appendFile, readFile, writeFile, rename } from 'node:fs/promises'
 import { setTimeout as sleep } from 'node:timers/promises'
 import leaders from '../src/leaders.json' with { type: 'json' }
 import { indiaURL, usURL, wikiURL, parseTrips, parseGallery, parseIndia } from './sources.mjs'
@@ -49,6 +49,8 @@ if (process.env.X_BEARER_TOKEN) {
 }
 const archive = createArchive(reports)
 let matched = 0
+let failed = 0
+let empty = 0
 for (const [url, parse, officialLink] of sources) {
   try {
     const response = await fetchPage(url, {
@@ -65,11 +67,24 @@ for (const [url, parse, officialLink] of sources) {
     else console.log(url, entries.length, 'reports')
     archive.addBatch(entries)
     if (entries.length) matched++
+    else if (parse !== discover) empty++
   } catch (error) {
+    failed++
     console.warn(url, error.cause?.message || error.message)
   }
   await sleep(1000)
 }
+const summary = [
+  '### Visit report refresh',
+  '',
+  '- Pages requested: ' + sources.length,
+  '- Pages with reports: ' + matched,
+  '- Report pages with no matches: ' + empty,
+  '- Failed requests or parsing errors: ' + failed,
+  '- New reports found: ' + archive.additions.length,
+].join('\n')
+console.log(summary)
+if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, summary + '\n')
 if (!matched) throw Error('No usable sources. Existing archive preserved.')
 if (preview) {
   console.log('Preview only. Archive unchanged.')
