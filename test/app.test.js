@@ -136,6 +136,14 @@ for (const [width, height] of [
     await click('nav button:last-child')
     assert.ok(one('.activity article'))
     assert.match(doc.title, /Activity · May 2, 2026/)
+    const sourceChoice = one('.refinements select')
+    sourceChoice.value = 'en.wikipedia.org'
+    sourceChoice.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+    await wait(30)
+    assert.ok(all('.activity article a').every((a) => a.hostname === 'en.wikipedia.org'))
+    sourceChoice.value = ''
+    sourceChoice.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+    await wait(30)
     const reportCount = all('.activity article').length
     const foreignCount = Number(one('.activity .filters button:last-child span').textContent)
     await click('.activity .filters button:last-child')

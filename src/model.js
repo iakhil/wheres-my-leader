@@ -10,6 +10,7 @@ const formattedDate = new Intl.DateTimeFormat('en-US', {
 export const dateLabel = (date) => formattedDate.format(new Date(date))
 export const locationLabel = (report) => [report.region, report.country].filter(Boolean).join(', ')
 export const sourceName = (report) => new URL(report.url).hostname.replace(/^www\./, '')
+export const publishers = [...new Set(reports.map(sourceName))].sort()
 export const dates = [...new Set(reports.map((r) => r.date))].sort().reverse()
 export const archive = leaders.map((leader) => ({
   ...leader,
@@ -63,12 +64,13 @@ export function searchMatch(leader, report, query) {
     .every((term) => text.includes(term))
 }
 
-export function activityThrough(date, query = '') {
+export function activityThrough(date, query = '', { publisher } = {}) {
   const terms = normalize(query).split(/\s+/).filter(Boolean)
   return asOf(date)
     .flatMap((leader) =>
       leader.reports
         .filter((report) => {
+          if (publisher && sourceName(report) !== publisher) return false
           if (!terms.length) return true
           const text = normalize(
             [searchFields(leader, report), report.purpose, sourceName(report)].join(' '),

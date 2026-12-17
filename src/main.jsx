@@ -29,7 +29,7 @@ import WorldMap from './WorldMap'
 import ReportTimeline from './ReportTimeline'
 import Portrait, { PortraitCredits } from './Portrait'
 import mark from './mark.svg?inline'
-import { dates, dateLabel, asOf, locationLabel, sourceName, activityThrough } from './model'
+import { dates, dateLabel, asOf, locationLabel, sourceName, activityThrough, publishers } from './model'
 import { readVisit, visitHash } from './visitLinks'
 import './styles.css'
 
@@ -344,6 +344,7 @@ function DateMenu({ date, setDate, timeline = false }) {
 function Activity({ date, setDate, onSelect, previous }) {
   const [query, setQuery] = useState(previous?.query ?? '')
   const [filter, setFilter] = useState(previous?.filter ?? 'all')
+  const [publisher, setPublisher] = useState(previous?.publisher ?? '')
   const feed = useRef(null)
   const lastButton = useRef(null)
   useLayoutEffect(() => {
@@ -351,7 +352,7 @@ function Activity({ date, setDate, onSelect, previous }) {
     feed.current.scrollTop = previous.scrollTop
     lastButton.current?.focus({ preventScroll: true })
   }, [previous])
-  const matches = activityThrough(date, query)
+  const matches = activityThrough(date, query, { publisher })
   const abroad = matches.filter(({ report }) => report.abroad).length
   const entries =
     filter === 'all' ? matches : matches.filter(({ report }) => report.abroad === (filter === 'abroad'))
@@ -368,12 +369,26 @@ function Activity({ date, setDate, onSelect, previous }) {
           <SearchBox {...{ query, setQuery }} label="Search leader, place, purpose or source" />
           <DateMenu {...{ date, setDate }} />
         </div>
-        <VisitFilters {...{ filter, setFilter, abroad }} total={matches.length} />
+        <div className="activity-refine">
+          <VisitFilters {...{ filter, setFilter, abroad }} total={matches.length} />
+          <div className="refinements">
+            <label>
+              Source
+              <select value={publisher} onChange={(event) => setPublisher(event.target.value)}>
+                <option value="">All sources</option>
+                {publishers.map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </div>
         {!entries.length && (
           <Empty
             clear={() => {
               setQuery('')
               setFilter('all')
+              setPublisher('')
               setDate(dates[0])
             }}
           />
@@ -385,7 +400,9 @@ function Activity({ date, setDate, onSelect, previous }) {
               <button
                 ref={report === previous?.report ? lastButton : null}
                 aria-label={`Show ${leader.name} in ${locationLabel(report)} on the map, ${dateLabel(report.date)}`}
-                onClick={() => onSelect({ report, date, query, filter, scrollTop: feed.current.scrollTop })}
+                onClick={() =>
+                  onSelect({ report, date, query, filter, publisher, scrollTop: feed.current.scrollTop })
+                }
               >
                 <Portrait id={leader.id} />
                 <span className="identity">

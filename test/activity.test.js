@@ -25,3 +25,10 @@ test('map search matches destination aliases independently of the leader’s hom
   assert.equal(asOf('2026-12-11', 'modi USA').length, 0)
   assert.ok(activityThrough('2026-12-13', 'Modi USA Florida').length)
 })
+
+test('publisher filtering uses the source hostname rather than mentions in a report', () => {
+  const results = activityThrough('2026-12-13', 'Canada', { publisher: 'pm.gc.ca' })
+  assert.ok(results.length >= 2)
+  assert.ok(results.every(({ report }) => new URL(report.url).hostname === 'www.pm.gc.ca'))
+  assert.deepEqual(activityThrough(dates[0], '', { publisher: 'gc.ca' }), [])
+})
