@@ -1613,3 +1613,23 @@ dialog .credits {
     display: block;
   }
 }
+
+.static-reports {
+  max-width: 46rem;
+  margin: auto;
+  padding: 24px;
+  color: #172337;
+}
+.static-reports article {
+  border-top: 1px solid #ddd;
+  padding: 18px 0;
+}
+.static-reports p {
+  margin: 10px 0;
+}
+.static-reports time {
+  color: #43536a;
+}
+.static-reports a {
+  color: #164597;
+}

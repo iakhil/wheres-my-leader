@@ -1,8 +1,42 @@
 import { readFile, writeFile } from 'node:fs/promises'
 
+import { asOf, dateLabel, dates, locationLabel, sourceName } from '../src/model.js'
+
+function escapeHTML(value) {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+}
+
+function staticReports() {
+  return asOf(dates[0])
+    .sort((a, b) => b.latest.date.localeCompare(a.latest.date))
+    .map(({ name, country, latest }) => {
+      const url = new URL(latest.url)
+      if (url.protocol !== 'https:' || url.username || url.password) throw Error('Invalid report URL')
+      return `<article>
+      <h2>${escapeHTML(name)} · ${escapeHTML(country)}</h2>
+      <time datetime="${escapeHTML(latest.date)}">${dateLabel(latest.date)}</time> · ${escapeHTML(locationLabel(latest))}
+      <p>${escapeHTML(latest.purpose)}</p>
+      <a href="${escapeHTML(url.href)}">${escapeHTML(sourceName(latest))}</a>
+    </article>`
+    })
+    .join('\n')
+}
+
 const dist = new URL('../dist/', import.meta.url)
 const read = (path) => readFile(new URL(path, dist), 'utf8')
 let page = await read('index.html')
+page = page.replace(
+  '<main class="static-reports">',
+  () => `<main class="static-reports">
+  <h1>Where’s My Leader?</h1>
+  <p>One published visit per leader through ${dateLabel(dates[0])}. Dates vary by leader. These records describe past visits.</p>
+  ${staticReports()}
+`,
+)
 const script = page.match(/<script type="module" crossorigin src="([^"]+)"><\/script>/)
 const style = page.match(/<link rel="stylesheet" crossorigin href="([^"]+)">/)
 if (!script || !style) throw Error('Cannot locate the Vite entry script and stylesheet for inlining')
