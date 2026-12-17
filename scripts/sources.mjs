@@ -220,8 +220,9 @@ export function parseGallery(html, now) {
     'Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming'.split(
       '|',
     )
-  $('img[alt]').each((_, img) => {
-    const text = clean($(img).attr('alt'))
+  $('img').each((_, img) => {
+    const text =
+      clean($(img).attr('alt') || '') || clean($(img).closest('figure').children('figcaption').text())
     if (!/^President Donald (J\. )?Trump /i.test(text)) return
     if (excludedEvent(text)) return
     const match = text.match(photoDate)
@@ -241,14 +242,14 @@ export function parseGallery(html, now) {
     ].find(([p]) => p.test(text))
     if (!type) return
     const href = $(img).closest('a').attr('href')
-    const url = href ? new URL(href, usURL) : new URL(usURL)
+    const url = URL.parse(href || '', usURL)
     out.push({
       id: 'us',
       date,
       country: 'United States',
       region,
       purpose: type[1] + '.',
-      url: url.href.startsWith(usURL) ? url.href : usURL,
+      url: url?.href.startsWith(usURL) ? url.href : usURL,
     })
   })
   return out

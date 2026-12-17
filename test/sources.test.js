@@ -94,3 +94,18 @@ test('a remote or cancelled event is insufficient evidence for a visit', () => {
     assert.deepEqual(parseGallery('<img alt="' + caption + '">', now), [])
   }
 })
+
+test('gallery recovers a missing alt from its own figure and isolates broken links', () => {
+  const caption = 'President Donald Trump delivers remarks in Austin, Texas, May 2, 2026.'
+  const html =
+    '<a href="http://["><img alt="' +
+    caption +
+    '"></a>' +
+    '<figure><a href="/gallery/remarks/"><img alt=""></a><figcaption>' +
+    caption.replace('May 2', 'May 3') +
+    '</figcaption></figure>'
+  assert.deepEqual(
+    parseGallery(html, now).map((r) => r.url),
+    ['https://www.whitehouse.gov/gallery/', 'https://www.whitehouse.gov/gallery/remarks/'],
+  )
+})
