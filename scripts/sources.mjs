@@ -3,6 +3,9 @@ import { anchors } from '../src/geography.js'
 
 const months =
   'January February March April May June July August September October November December'.split(' ')
+const abbreviations = new Map(months.map((name) => [name.slice(0, 3).toLowerCase(), name]))
+abbreviations.set('sept', 'September')
+const shortMonth = new RegExp('\\b(' + [...abbreviations.keys()].join('|') + ')\\b\\.?', 'gi')
 const monthPattern = months.join('|')
 const month = '(?:' + monthPattern + ')'
 const datePattern = new RegExp(
@@ -72,13 +75,20 @@ function iso(year, month, day) {
 
 // Use the last calendar day of a visit. Reject ambiguous and incomplete dates.
 export function endDate(value, year) {
-  const text = clean(value.replace(/(\d)(?:st|nd|rd|th)\b/g, '$1').replaceAll(',', ' '))
+  const text = clean(
+    value
+      .replace(/(\d)(?:st|nd|rd|th)\b/gi, '$1')
+      .replaceAll(',', ' ')
+      .replace(shortMonth, (_, name) => abbreviations.get(name.toLowerCase()))
+      .replace(/\s+to\s+/gi, '–'),
+  )
   const explicit = text.match(/\b(20\d\d)$/)?.[1]
   if (explicit && year && +year !== +explicit) return null
   const rest = explicit ? text.slice(0, -4).trim() : text
   if (!datePattern.test(rest)) return null
   const names = rest.match(/[a-z]+/gi)
   const days = rest.match(/\d+/g)
+  if (names.length > days.length) return null
   const start = iso(explicit || year, names[0], days[0])
   const end = iso(explicit || year, names.at(-1), days.at(-1))
   return start && end && start <= end ? end : null

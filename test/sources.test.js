@@ -74,3 +74,10 @@ test('both ends of a range must be real dates in chronological order', () => {
   }
   assert.equal(endDate('February 29–March 2', 2028), '2028-03-02')
 })
+
+test('abbreviations and to ranges still require complete, unambiguous dates', () => {
+  assert.equal(endDate('Sept. 29 to Oct. 2, 2026'), '2026-10-02')
+  assert.equal(endDate('1ST to 3rd JAN 2026'), '2026-01-03')
+  assert.equal(endDate('2 May June 2026'), null)
+  assert.equal(endDate('Jan or Feb 2026'), null)
+})
