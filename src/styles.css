@@ -1087,8 +1087,18 @@ dialog p {
 .activity h1 {
   font-size: 30px;
 }
+.activity-order {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+}
 .activity h3 {
-  margin: 32px 0 10px;
+  margin: 26px 0 10px;
+}
+.activity-order + h3 {
+  margin-top: 2px;
 }
 .activity-actions {
   justify-content: space-between;

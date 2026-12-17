@@ -378,6 +378,7 @@ function Activity({ date, setDate, onSelect, previous }) {
   const [filter, setFilter] = useState(previous?.filter ?? 'all')
   const [publisher, setPublisher] = useState(previous?.publisher ?? '')
   const [from, setFrom] = useState(previous?.from ?? '')
+  const [oldest, setOldest] = useState(previous?.oldest ?? false)
   function changeEnd(next) {
     if (from > next) setFrom(next)
     setDate(next)
@@ -391,8 +392,11 @@ function Activity({ date, setDate, onSelect, previous }) {
   }, [previous])
   const matches = activityThrough(date, query, { publisher, from })
   const abroad = matches.filter(({ report }) => report.abroad).length
-  const entries =
+  const filtered =
     filter === 'all' ? matches : matches.filter(({ report }) => report.abroad === (filter === 'abroad'))
+  const entries = oldest
+    ? [...filtered].sort((a, b) => a.report.date.localeCompare(b.report.date))
+    : filtered
   return (
     <main className="activity" ref={feed}>
       <div>
@@ -450,6 +454,12 @@ function Activity({ date, setDate, onSelect, previous }) {
             </label>
           </div>
         </div>
+        <div className="activity-order">
+          <button className="sort-button" aria-pressed={oldest} onClick={() => setOldest(!oldest)}>
+            <ArrowUpDown size={14} />
+            {oldest ? 'Oldest first' : 'Newest first'}
+          </button>
+        </div>
         {!entries.length && (
           <Empty
             clear={() => {
@@ -476,6 +486,7 @@ function Activity({ date, setDate, onSelect, previous }) {
                     filter,
                     publisher,
                     from,
+                    oldest,
                     scrollTop: feed.current.scrollTop,
                   })
                 }

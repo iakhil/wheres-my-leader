@@ -140,6 +140,11 @@ for (const [width, height] of [
     await click('nav button:last-child')
     assert.ok(one('.activity article'))
     assert.match(doc.title, /Activity · May 2, 2026/)
+    const latestHeading = one('.activity > div > h3').textContent
+    await click('.activity-order .sort-button')
+    assert.equal(all('.activity > div > h3').at(-1).textContent, latestHeading)
+    assert.notEqual(one('.activity > div > h3').textContent, latestHeading)
+    await click('.activity-order .sort-button')
     const fromChoice = one('[aria-label="Reports from"]')
     fromChoice.value = '2026-05-02'
     fromChoice.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
