@@ -145,18 +145,23 @@ export function parseTrips(html, leader, now) {
       return
     }
     if (!year || +year < 2026) return
+    if (el.parents('table').length) return
+    el.find('table').remove()
     const rows = el.find('tr')
-    const headings = rows
-      .first()
-      .children('th,td')
-      .toArray()
-      .map((h) => clean($(h).text()).toLowerCase())
-    const countryIndex = headings.findIndex((h) => /^(country|destination)\b/.test(h))
-    const dateIndex = headings.findIndex((h) => /^date/.test(h))
-    const detailsIndex = headings.findIndex((h) => /^(purpose|details|notes|description)/.test(h))
-    if (Math.min(countryIndex, dateIndex, detailsIndex) < 0) return
+    let countryIndex, dateIndex, detailsIndex
+    const header = rows.toArray().findIndex((row) => {
+      const headings = $(row)
+        .children('th,td')
+        .toArray()
+        .map((h) => clean($(h).text()).toLowerCase())
+      countryIndex = headings.findIndex((h) => /^(country|destination|countries)\b/.test(h))
+      dateIndex = headings.findIndex((h) => /^(dates?|duration)\b/.test(h))
+      detailsIndex = headings.findIndex((h) => /^(purpose|details|notes|description|remarks)/.test(h))
+      return Math.min(countryIndex, dateIndex, detailsIndex) >= 0
+    })
+    if (header < 0) return
     const spans = new Map()
-    rows.slice(1).each((_, tr) => {
+    rows.slice(header + 1).each((_, tr) => {
       const cells = []
       for (const [index, item] of spans) {
         cells[index] = item.value

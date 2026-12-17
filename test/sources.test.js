@@ -109,3 +109,20 @@ test('gallery recovers a missing alt from its own figure and isolates broken lin
     ['https://www.whitehouse.gov/gallery/', 'https://www.whitehouse.gov/gallery/remarks/'],
   )
 })
+
+test('trip tables can have introductory rows and nested layout tables', () => {
+  const header =
+    '<tr><th colspan="3">Itinerary</th></tr><tr><th>Country</th><th>Dates</th><th>Remarks</th></tr>'
+  const row = '<tr><td>Germany</td><td>June 6</td><td>Official visit</td></tr>'
+  const html =
+    '<h2>2026</h2><table class="wikitable">' +
+    header +
+    row +
+    '<tr><td><table>' +
+    row +
+    '</table></td></tr></table>'
+  assert.deepEqual(
+    parseTrips(html, archive[0], now).map((r) => r.country),
+    ['Germany'],
+  )
+})
