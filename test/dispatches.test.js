@@ -139,3 +139,15 @@ test('press timestamps need a zone and valid calendar day, including at year bou
   }
   assert.deepEqual(parseDispatch(structured(us), article, now), [])
 })
+
+test('official release paragraphs retain word boundaries and override teaser metadata', () => {
+  const teaser =
+    '<meta name="description" content="Narendra Modi paid a state visit to Brazil on 1 May 2026.">'
+  const body =
+    '<div id="printable"><p>Narendra Modi paid an official visit</p><p>to Canada from 1 to 2 Dec. 2026.</p></div>'
+  assert.deepEqual(
+    parseOfficialPage(teaser + body, release, now).map((r) => [r.date, r.country]),
+    [['2026-12-02', 'Canada']],
+  )
+  assert.deepEqual(parseOfficialPage(teaser + body.replace('paid', 'will pay'), release, now), [])
+})

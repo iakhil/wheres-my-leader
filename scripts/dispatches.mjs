@@ -35,7 +35,7 @@ export function officialReleaseUrl(href) {
 function officialVisit(summary, url, now) {
   if (!url) return []
   const match = clean(summary).match(
-    /\bNarendra Modi(?:, Prime Minister of (?:the Republic of )?India,)? paid (?:an? )?(official|state|working) visit to (?:the )?(.+?) (?:on|from) ([\d,a-z –—-]+?20\d\d)\b/i,
+    /\bNarendra Modi(?:, Prime Minister of (?:the Republic of )?India,)? paid (?:an? )?(official|state|working) visit to (?:the )?(.+?) (?:on|from) ([\d,a-z. –—-]+?20\d\d)\b/i,
   )
   if (!match) return []
   const country = destination(match[2])
@@ -59,7 +59,12 @@ export function parseStatements(html, now = Date.now()) {
 export function parseOfficialPage(html, href, now = Date.now()) {
   const $ = load(html)
   const url = officialReleaseUrl(href)
-  const summary = $('#printable p').text() || $('meta[name="description"]').attr('content') || ''
+  const body = $('#printable p')
+    .map((_, p) => clean($(p).text()))
+    .get()
+    .join(' ')
+    .trim()
+  const summary = body || $('meta[name="description"]').attr('content') || ''
   return officialVisit(summary.slice(0, 600), url, now)
 }
 
