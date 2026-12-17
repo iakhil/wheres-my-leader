@@ -2,6 +2,7 @@ import React, { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowLeft,
+  ArrowUp,
   ArrowUpRight,
   CalendarDays,
   ChevronLeft,
@@ -385,6 +386,20 @@ function Activity({ date, setDate, onSelect, previous }) {
   }
   const feed = useRef(null)
   const lastButton = useRef(null)
+  const [scrolled, setScrolled] = useState(false)
+  const dirty = query || filter !== 'all' || publisher || from || date !== dates[0]
+  function focusFilters() {
+    feed.current.scrollTop = 0
+    feed.current.querySelector('input[type=search]').focus({ preventScroll: true })
+  }
+  function resetFilters() {
+    setQuery('')
+    setFilter('all')
+    setPublisher('')
+    setFrom('')
+    setDate(dates[0])
+    focusFilters()
+  }
   useLayoutEffect(() => {
     if (!previous) return
     feed.current.scrollTop = previous.scrollTop
@@ -398,7 +413,11 @@ function Activity({ date, setDate, onSelect, previous }) {
     ? [...filtered].sort((a, b) => a.report.date.localeCompare(b.report.date))
     : filtered
   return (
-    <main className="activity" ref={feed}>
+    <main
+      className="activity"
+      ref={feed}
+      onScroll={(e) => setScrolled(e.currentTarget.scrollTop > e.currentTarget.clientHeight)}
+    >
       <div>
         <div className="activity-title">
           <h1>Activity</h1>
@@ -455,21 +474,27 @@ function Activity({ date, setDate, onSelect, previous }) {
           </div>
         </div>
         <div className="activity-order">
+          {dirty && entries.length > 0 && (
+            <button className="back" onClick={resetFilters}>
+              <X size={14} />
+              Clear filters
+            </button>
+          )}
           <button className="sort-button" aria-pressed={oldest} onClick={() => setOldest(!oldest)}>
             <ArrowUpDown size={14} />
             {oldest ? 'Oldest first' : 'Newest first'}
           </button>
         </div>
-        {!entries.length && (
-          <Empty
-            clear={() => {
-              setQuery('')
-              setFilter('all')
-              setPublisher('')
-              setFrom('')
-              setDate(dates[0])
-            }}
-          />
+        {!entries.length && <Empty clear={resetFilters} />}
+        {scrolled && (
+          <button
+            className="top-link pop"
+            onClick={focusFilters}
+            aria-label="Return to report filters"
+            title="Return to report filters"
+          >
+            <ArrowUp size={19} />
+          </button>
         )}
         {entries.map(({ leader, report }, i) => (
           <React.Fragment key={leader.id + report.date + report.country}>
