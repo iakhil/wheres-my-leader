@@ -18,3 +18,10 @@ test('Activity orders reports by date and accepts unaccented names', () => {
   const days = entries.map(({ report }) => report.date)
   assert.deepEqual(days, [...days].sort().reverse())
 })
+
+test('map search matches destination aliases independently of the leader’s home country', () => {
+  assert.equal(asOf('2026-12-13', 'USA   Modi')[0].id, 'in')
+  assert.equal(asOf('2026-12-11', 'modi Czech Republic')[0].id, 'in')
+  assert.equal(asOf('2026-12-11', 'modi USA').length, 0)
+  assert.ok(activityThrough('2026-12-13', 'Modi USA Florida').length)
+})

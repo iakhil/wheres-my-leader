@@ -37,18 +37,30 @@ export function asOf(date, query = '', filter = 'all', selectedReport) {
   })
 }
 
+const aliases = {
+  'United States': 'US USA America',
+  'United Kingdom': 'UK Britain GB',
+  'United Arab Emirates': 'UAE',
+  'South Korea': 'Republic of Korea',
+  Czechia: 'Czech Republic',
+  Turkey: 'Türkiye',
+}
 function searchFields(leader, report) {
   return [
     leader.country,
     leader.name,
     leader.id,
     locationLabel(report),
-    leader.id === 'gb' ? 'UK Britain' : leader.id === 'us' ? 'USA America' : '',
+    aliases[leader.country],
+    aliases[report.country],
   ].join(' ')
 }
 
 export function searchMatch(leader, report, query) {
-  return normalize(searchFields(leader, report)).includes(normalize(query))
+  const text = normalize(searchFields(leader, report))
+  return normalize(query)
+    .split(/\s+/)
+    .every((term) => text.includes(term))
 }
 
 export function activityThrough(date, query = '') {
