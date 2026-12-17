@@ -69,3 +69,13 @@ test('publisher retries stop on permanent errors and long backoffs', async () =>
     assert.equal(count, expected)
   }
 })
+
+test('an adjacent date change in an existing travel table is held for review', () => {
+  const old = { ...reports[0], url: 'https://en.wikipedia.org/wiki/example#2026', date: '2026-05-01' }
+  const revised = { ...old, date: '2026-04-30' }
+  const unrelated = { ...old, date: '2026-05-02', purpose: 'Official visit elsewhere.' }
+  const archive = createArchive([old])
+  archive.addBatch([revised, unrelated, revised])
+  assert.deepEqual(archive.review, [{ existing: old, report: revised }])
+  assert.deepEqual(archive.additions, [unrelated])
+})

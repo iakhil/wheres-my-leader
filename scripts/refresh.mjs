@@ -74,6 +74,17 @@ for (const [url, parse, officialLink] of sources) {
   }
   await sleep(1000)
 }
+for (const { existing, report } of archive.review) {
+  console.warn(
+    'Check possible date change:',
+    report.id,
+    report.country,
+    existing.date,
+    '=>',
+    report.date,
+    report.url,
+  )
+}
 const summary = [
   '### Visit report refresh',
   '',
@@ -81,6 +92,7 @@ const summary = [
   '- Pages with reports: ' + matched,
   '- Report pages with no matches: ' + empty,
   '- Failed requests or parsing errors: ' + failed,
+  '- Possible date corrections held for review: ' + archive.review.length,
   '- New reports found: ' + archive.additions.length,
 ].join('\n')
 console.log(summary)

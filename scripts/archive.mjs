@@ -27,6 +27,18 @@ export function createArchive(records) {
     seen.add(key(report))
   }
   const additions = []
+  const review = []
+  // A revised end date in the same travel table can otherwise create a second visit.
+  const previous = new Map(records.map((report) => [key(report), report]))
+  function possibleCorrection(report) {
+    if (new URL(report.url).hostname !== 'en.wikipedia.org') return
+    for (const offset of [-1, 1]) {
+      const date = new Date(Date.parse(report.date) + offset * 86400000).toISOString().slice(0, 10)
+      const other = previous.get(key({ ...report, date }))
+      if (other?.url === report.url && other.purpose === report.purpose && other.region === report.region)
+        return other
+    }
+  }
   function addBatch(entries) {
     // Reject malformed batches before accepting any of their records.
     entries.forEach(validateReport)
@@ -34,9 +46,11 @@ export function createArchive(records) {
       const id = key(report)
       if (seen.has(id)) continue
       seen.add(id)
-      additions.push(report)
+      const existing = possibleCorrection(report)
+      if (existing) review.push({ existing, report })
+      else additions.push(report)
     }
   }
   const merged = () => [...records, ...additions].sort((a, b) => b.date.localeCompare(a.date))
-  return { additions, addBatch, merged }
+  return { additions, review, addBatch, merged }
 }
