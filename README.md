@@ -11,10 +11,10 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. To get a portable offline copy, run `npm run build` and open **dist/index.html** directly. The file embeds its map, portraits, flags, JavaScript, fonts and styles. Following a source link still requires an internet connection.
+Open the URL printed by Vite. To get a portable offline copy, run `npm run build` and open **dist/index.html** directly. The file embeds its map, portraits, flags, JavaScript, fonts and styles. When JavaScript is disabled, the production file still shows one dated report per leader with its source. Following a source link requires an internet connection.
 
 - `npm test` builds the site, exercises the offline app in jsdom at two map widths, and checks the report parsers and archive.
-- `npm run refresh -- --dry-run` fetches sources and prints the proposed additions without writing files. If you set `X_BEARER_TOKEN`, this also calls X.
+- `npm run refresh -- --dry-run` fetches sources and prints the proposed additions without changing the archive. If you set `X_BEARER_TOKEN`, this also calls X.
 - `npm run refresh` requests public pages and updates `src/reports.json`. Run the build again after refreshing to update the offline copy.
 - `npm run preview` serves the last production build.
 
@@ -25,11 +25,34 @@ Open the URL printed by Vite. To get a portable offline copy, run `npm run build
 - **View on map** opens an earlier visit from a profile. **Original report** returns to the visit you started from. **View latest** appears when a newer report exists for that leader. If two stops share a date, choose the specific visit in Activity or the profile.
 - **Back to Activity** restores the previous search, filters and scroll position. Press Escape to close a menu or leave a profile. On phones, **Hide map** gives the visit history more space.
 
+### Compare and export reports
+
+1. Open **Activity** and choose **Reports through**. Set **From** to the earliest day to include. Moving the end date before the start moves both to that day.
+2. Choose a **Source** to limit the results to a publisher. Search terms and the **At home** and **Abroad** filters apply within that selection.
+3. Select **Newest first** to switch to chronological order. **CSV** downloads all matching reports in the displayed order. The file includes the dates, leader names and roles, home and destination countries, regions where available, visit types, purposes and source URLs.
+4. Use **Clear filters** to restore the full archive. The arrow at the bottom of a long list returns to the search field.
+
+For a paper copy, open a profile or filter Activity and use the browser’s Print or Save as PDF command. The print layout expands the full list and includes the source URLs.
+
+### Keyboard controls
+
+| Key | Action |
+| --- | --- |
+| / | Focus the search field on the map or Activity page |
+| Escape | Clear the focused search, dismiss a menu or leave a profile |
+| Tab | Move between controls, including the map and portraits |
+| Arrow keys | Pan the focused map or step through the focused timeline |
+| Shift + arrow key | Pan the map farther |
+| + or − | Zoom the focused map |
+| Home | Reset the focused map |
+
+The browser remembers your theme and map layer choices when local storage is available.
+
 ### Share a visit
 
 On the hosted site, **Copy link** creates a URL for the report. The link includes the leader ID, date and destination country. It omits search terms and URL query parameters. If the clipboard is unavailable, the app selects the URL for manual copying. Local HTML copies hide the copy button. A link opened on a development server only works for people with access to that server.
 
-The URL fragment looks like `#visit=de&date=2026-11-30&country=Vatican+City`. The app opens a report only when all three fields match an archive entry. A link to a missing report opens the default map.
+The URL fragment looks like `#visit=de&date=2026-11-30&country=Vatican+City`. The app opens a report only when all three fields match an archive entry. A link to a missing report opens the default map with a notice.
 
 ## Data coverage
 
