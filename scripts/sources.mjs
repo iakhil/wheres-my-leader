@@ -77,9 +77,11 @@ export function endDate(value, year) {
   if (explicit && year && +year !== +explicit) return null
   const rest = explicit ? text.slice(0, -4).trim() : text
   if (!datePattern.test(rest)) return null
-  const month = rest.match(/[a-z]+/gi)?.at(-1)
-  const day = rest.match(/\d+/g)?.at(-1)
-  return month ? iso(explicit || year, month, day) : null
+  const names = rest.match(/[a-z]+/gi)
+  const days = rest.match(/\d+/g)
+  const start = iso(explicit || year, names[0], days[0])
+  const end = iso(explicit || year, names.at(-1), days.at(-1))
+  return start && end && start <= end ? end : null
 }
 
 export function eligible(date, now = Date.now()) {

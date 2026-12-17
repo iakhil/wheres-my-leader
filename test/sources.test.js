@@ -67,3 +67,10 @@ test('archive has valid source links, country anchors, and historical filters', 
   assert.equal(asOf('2026-06-05', 'modi', 'abroad').length, 0)
   assert.ok(asOf('2026-05-02', 'VIETNAM').some((l) => l.id === 'jp'))
 })
+
+test('both ends of a range must be real dates in chronological order', () => {
+  for (const text of ['April 31–May 1', '31 February – 3 March', 'May 17–12', 'June 1–May 30', 'May 0–3']) {
+    assert.equal(endDate(text, 2026), null, text)
+  }
+  assert.equal(endDate('February 29–March 2', 2028), '2028-03-02')
+})
