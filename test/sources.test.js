@@ -2,7 +2,14 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { asOf, dates, archive } from '../src/model.js'
 import { anchors } from '../src/geography.js'
-import { endDate, eligible, parseIndia, parseGallery, parseTrips } from '../scripts/sources.mjs'
+import {
+  destination,
+  endDate,
+  eligible,
+  parseIndia,
+  parseGallery,
+  parseTrips,
+} from '../scripts/sources.mjs'
 
 const now = Date.parse('2026-12-13T12:00:00Z')
 test('published dates support both word orders and cross-month spans', () => {
@@ -125,4 +132,13 @@ test('trip tables can have introductory rows and nested layout tables', () => {
     parseTrips(html, archive[0], now).map((r) => r.country),
     ['Germany'],
   )
+})
+
+test('country normalization remains an exact lookup without inferring a city', () => {
+  assert.equal(destination(' the United States of America '), 'United States')
+  assert.equal(destination('U.S.A.'), 'United States')
+  assert.equal(destination("People's Republic of China"), 'China')
+  assert.equal(destination('U.K.'), 'United Kingdom')
+  assert.equal(destination('Paris, France'), undefined)
+  assert.equal(destination('New York'), undefined)
 })

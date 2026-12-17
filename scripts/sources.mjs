@@ -23,6 +23,13 @@ const datePattern = new RegExp(
 )
 const clean = (text) => text.replace(/\s+/g, ' ').trim()
 const aliases = {
+  'Republic of India': 'India',
+  'Republic of South Africa': 'South Africa',
+  'Federal Republic of Germany': 'Germany',
+  'French Republic': 'France',
+  'People’s Republic of China': 'China',
+  'Republic of Türkiye': 'Turkey',
+  'Commonwealth of Australia': 'Australia',
   USA: 'United States',
   US: 'United States',
   UK: 'United Kingdom',
@@ -43,7 +50,12 @@ const destinations = new Map(
   ]),
 )
 export function destination(name) {
-  return destinations.get(name?.toLowerCase())
+  if (!name) return
+  const normalized = clean(name)
+    .replaceAll("'", '’')
+    .replace(/^(?:the )(?=United |Republic |People)/i, '')
+  const key = /^(?:[a-z]\.){1,2}[a-z]\.?$/i.test(normalized) ? normalized.replaceAll('.', '') : normalized
+  return destinations.get(key.toLowerCase())
 }
 const indiaStates =
   'Andhra Pradesh|Arunachal Pradesh|Assam|Bihar|Chhattisgarh|Delhi|Goa|Gujarat|Haryana|Himachal Pradesh|Jharkhand|Karnataka|Kerala|Madhya Pradesh|Maharashtra|Manipur|Meghalaya|Mizoram|Nagaland|Odisha|Punjab|Rajasthan|Sikkim|Tamil Nadu|Telangana|Tripura|Uttar Pradesh|Uttarakhand|West Bengal|Jammu and Kashmir|Ladakh|Chandigarh|Puducherry'.split(
