@@ -434,6 +434,17 @@ function Activity({ date, setDate, onSelect, previous }) {
             CSV
           </button>
         </div>
+        <p className="print-note">
+          {[
+            from && 'From ' + dateLabel(from),
+            'Through ' + dateLabel(date),
+            query && 'Search “' + query + '”',
+            publisher,
+            filter === 'home' ? 'At home' : filter === 'abroad' ? 'Abroad' : '',
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
         <div className="activity-actions">
           <SearchBox
             {...{ query, setQuery }}
@@ -744,6 +755,7 @@ function App() {
       {page === 'map' ? (
         <main className="explorer">
           <aside>
+            <p className="print-note">Reports through {dateLabel(mapDate)}</p>
             {selected ? (
               <Details
                 leader={selected}

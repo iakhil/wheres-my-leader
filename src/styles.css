@@ -1506,3 +1506,110 @@ dialog .credits {
     display: none;
   }
 }
+
+.print-note {
+  display: none;
+}
+@media print {
+  .app,
+  .app.dark {
+    color-scheme: light;
+    --text: #142034;
+    --muted: #394758;
+    --sub: #273747;
+    --brand: #164597;
+    --bg: #fff;
+    --soft: #fff;
+    --line: #ccd2dc;
+    --home-ink: #006246;
+    --home-bg: #fff;
+    --tint: #fff;
+  }
+  .app,
+  .explorer,
+  aside,
+  .scroll,
+  .activity {
+    display: block;
+    height: auto;
+    min-height: 0;
+    width: 100%;
+    overflow: visible;
+    box-shadow: none;
+    border: none;
+  }
+  header {
+    display: block;
+    padding: 0 0 10px;
+    height: auto;
+  }
+  nav,
+  .more,
+  .map,
+  .list-head,
+  .profile-nav,
+  .recent button,
+  .copy-field,
+  .show-visit,
+  .activity-actions,
+  .activity-refine,
+  .activity-order,
+  .top-link,
+  .csv,
+  .empty button,
+  .notice,
+  .portrait,
+  .missing-visit {
+    display: none;
+  }
+  .activity > div,
+  .details,
+  .recent,
+  .row {
+    padding: 8px 0;
+  }
+  .print-note {
+    display: block;
+    color: var(--sub);
+    margin: 10px 0;
+    font-size: 10pt;
+  }
+  .activity article,
+  .timeline article,
+  .recent,
+  .row,
+  .profile {
+    break-inside: avoid;
+  }
+  .activity h3,
+  .timeline h3,
+  .profile {
+    break-after: avoid;
+  }
+  .activity article {
+    display: block;
+    padding: 12px;
+  }
+  .activity .identity {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .activity a,
+  .details a {
+    display: block;
+    overflow-wrap: anywhere;
+    color: var(--text);
+  }
+  .activity a::after,
+  .details a::after {
+    content: attr(href);
+    display: block;
+    font-size: 9pt;
+    font-weight: 400;
+  }
+  .report-actions {
+    display: block;
+  }
+}
