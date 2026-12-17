@@ -136,7 +136,17 @@ for (const [width, height] of [
     await click('nav button:last-child')
     assert.ok(one('.activity article'))
     assert.match(doc.title, /Activity · May 2, 2026/)
-    const sourceChoice = one('.refinements select')
+    const fromChoice = one('[aria-label="Reports from"]')
+    fromChoice.value = '2026-05-02'
+    fromChoice.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+    await wait(30)
+    assert.equal(all('.activity > div > h3').length, 1)
+    await click('[aria-label="Previous report date"]')
+    assert.equal(fromChoice.value, one('select').value)
+    await click('[aria-label="Next report date"]')
+    fromChoice.value = ''
+    fromChoice.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+    const sourceChoice = one('.refinements label:last-child select')
     sourceChoice.value = 'en.wikipedia.org'
     sourceChoice.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
     await wait(30)

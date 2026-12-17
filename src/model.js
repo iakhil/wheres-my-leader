@@ -64,12 +64,13 @@ export function searchMatch(leader, report, query) {
     .every((term) => text.includes(term))
 }
 
-export function activityThrough(date, query = '', { publisher } = {}) {
+export function activityThrough(date, query = '', { publisher, from } = {}) {
   const terms = normalize(query).split(/\s+/).filter(Boolean)
   return asOf(date)
     .flatMap((leader) =>
       leader.reports
         .filter((report) => {
+          if (from && report.date < from) return false
           if (publisher && sourceName(report) !== publisher) return false
           if (!terms.length) return true
           const text = normalize(

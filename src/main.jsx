@@ -345,6 +345,11 @@ function Activity({ date, setDate, onSelect, previous }) {
   const [query, setQuery] = useState(previous?.query ?? '')
   const [filter, setFilter] = useState(previous?.filter ?? 'all')
   const [publisher, setPublisher] = useState(previous?.publisher ?? '')
+  const [from, setFrom] = useState(previous?.from ?? '')
+  function changeEnd(next) {
+    if (from > next) setFrom(next)
+    setDate(next)
+  }
   const feed = useRef(null)
   const lastButton = useRef(null)
   useLayoutEffect(() => {
@@ -352,7 +357,7 @@ function Activity({ date, setDate, onSelect, previous }) {
     feed.current.scrollTop = previous.scrollTop
     lastButton.current?.focus({ preventScroll: true })
   }, [previous])
-  const matches = activityThrough(date, query, { publisher })
+  const matches = activityThrough(date, query, { publisher, from })
   const abroad = matches.filter(({ report }) => report.abroad).length
   const entries =
     filter === 'all' ? matches : matches.filter(({ report }) => report.abroad === (filter === 'abroad'))
@@ -367,11 +372,28 @@ function Activity({ date, setDate, onSelect, previous }) {
         </div>
         <div className="activity-actions">
           <SearchBox {...{ query, setQuery }} label="Search leader, place, purpose or source" />
-          <DateMenu {...{ date, setDate }} />
+          <DateMenu date={date} setDate={changeEnd} />
         </div>
         <div className="activity-refine">
           <VisitFilters {...{ filter, setFilter, abroad }} total={matches.length} />
           <div className="refinements">
+            <label>
+              From
+              <select
+                aria-label="Reports from"
+                value={from}
+                onChange={(event) => setFrom(event.target.value)}
+              >
+                <option value="">Beginning</option>
+                {dates
+                  .filter((d) => d <= date)
+                  .map((d) => (
+                    <option key={d} value={d}>
+                      {dateLabel(d)}
+                    </option>
+                  ))}
+              </select>
+            </label>
             <label>
               Source
               <select value={publisher} onChange={(event) => setPublisher(event.target.value)}>
@@ -389,6 +411,7 @@ function Activity({ date, setDate, onSelect, previous }) {
               setQuery('')
               setFilter('all')
               setPublisher('')
+              setFrom('')
               setDate(dates[0])
             }}
           />
@@ -401,7 +424,15 @@ function Activity({ date, setDate, onSelect, previous }) {
                 ref={report === previous?.report ? lastButton : null}
                 aria-label={`Show ${leader.name} in ${locationLabel(report)} on the map, ${dateLabel(report.date)}`}
                 onClick={() =>
-                  onSelect({ report, date, query, filter, publisher, scrollTop: feed.current.scrollTop })
+                  onSelect({
+                    report,
+                    date,
+                    query,
+                    filter,
+                    publisher,
+                    from,
+                    scrollTop: feed.current.scrollTop,
+                  })
                 }
               >
                 <Portrait id={leader.id} />

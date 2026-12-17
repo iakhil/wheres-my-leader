@@ -32,3 +32,12 @@ test('publisher filtering uses the source hostname rather than mentions in a rep
   assert.ok(results.every(({ report }) => new URL(report.url).hostname === 'www.pm.gc.ca'))
   assert.deepEqual(activityThrough(dates[0], '', { publisher: 'gc.ca' }), [])
 })
+
+test('date range includes both boundary dates and combines with source filters', () => {
+  const rows = activityThrough('2026-12-12', '', { from: '2026-12-11' })
+  assert.deepEqual([...new Set(rows.map(({ report }) => report.date))], ['2026-12-12', '2026-12-11'])
+  assert.equal(
+    activityThrough('2026-12-12', '', { from: '2026-12-11', publisher: 'tribuneindia.com' }).length,
+    0,
+  )
+})
