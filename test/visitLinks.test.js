@@ -19,3 +19,7 @@ test('Partial or unknown visit links never substitute a different report', () =>
     assert.equal(readVisit(hash), undefined)
   }
 })
+
+test('conflicting query fields never open an arbitrary destination', () => {
+  assert.equal(readVisit('#visit=de&date=2026-11-30&country=Italy&country=Vatican+City'), undefined)
+})

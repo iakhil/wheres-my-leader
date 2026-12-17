@@ -195,6 +195,17 @@ nav button[aria-pressed='true']::after {
 .more button + button svg {
   width: 20px;
 }
+.missing-visit {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:8px 16px;
+  background:var(--tint);
+  color:var(--text);
+  font-size:13px;
+}
+.missing-visit button {padding:6px;}
 .explorer {
   display: flex;
   min-height: 0;

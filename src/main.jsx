@@ -480,6 +480,9 @@ function App() {
   const [filter, setFilter] = useState('all')
   const [sort, setSort] = useState('Latest')
   const [selectedReport, setSelectedReport] = useState(() => readVisit(location.hash))
+  const [missingVisit, setMissingVisit] = useState(
+    () => location.hash.startsWith('#visit=') && !selectedReport,
+  )
   const [date, setDate] = useState(selectedReport?.date ?? dates[0])
   const [hover, onHover] = useState(null)
   const listPosition = useRef(null)
@@ -495,6 +498,7 @@ function App() {
     function openLink() {
       listPosition.current = null
       const report = readVisit(location.hash)
+      setMissingVisit(location.hash.startsWith('#visit=') && !report)
       setPage('map')
       setActivityReturn(null)
       setPreview(null)
@@ -527,6 +531,7 @@ function App() {
     onHover(null)
   }
   function onSelect(leader) {
+    setMissingVisit(false)
     if (preview && leader) {
       listPosition.current = null
       setQuery('')
@@ -543,6 +548,7 @@ function App() {
     else onSelect(null)
   }
   function navigate(next) {
+    setMissingVisit(false)
     listPosition.current = null
     setPreview(null)
     if (next === 'activity' && selectedReport && activityReturn) setDate(activityReturn.date)
@@ -591,6 +597,14 @@ function App() {
           </button>
         </div>
       </header>
+      {missingVisit && (
+        <div className="missing-visit" role="status">
+          <Info size={16} /> This visit isn’t in this archive. Showing the latest reports.
+          <button onClick={() => setMissingVisit(false)} aria-label="Dismiss missing visit notice">
+            <X size={16} />
+          </button>
+        </div>
+      )}
       {page === 'map' ? (
         <main className="explorer">
           <aside>

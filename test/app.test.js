@@ -217,6 +217,11 @@ for (const [width, height] of [
     assert.ok(one('dialog').open)
     await click('[aria-label="Close"]')
     assert.equal(dom.window.location.hash, '')
+    dom.window.location.hash = '#visit=missing'
+    await waitForElement('.missing-visit')
+    assert.ok(!one('.profile'))
+    await click('.missing-visit button')
+    assert.ok(!one('.missing-visit'))
     dom.window.location.hash = '#visit=de&date=2026-11-30&country=Vatican+City'
     await waitForElement('.recent h2')
     assert.match(one('.recent h2').textContent, /Vatican City/)
