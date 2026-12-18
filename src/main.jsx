@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
+  ChartColumn,
   ArrowLeft,
   ArrowUp,
   ArrowUpRight,
@@ -24,6 +25,7 @@ import {
   Info,
 } from 'lucide-react'
 import { downloadReports } from './exportReports'
+import ActivitySummary from './ActivitySummary'
 import useDisclosure from './useDisclosure'
 import CopyVisitLink from './CopyVisitLink'
 import WorldMap from './WorldMap'
@@ -391,6 +393,7 @@ function Activity({ date, setDate, onSelect, previous }) {
   const [destination, setDestination] = useState(previous?.destination ?? '')
   const [publisher, setPublisher] = useState(previous?.publisher ?? '')
   const [from, setFrom] = useState(previous?.from ?? '')
+  const [summary, setSummary] = useState(previous?.summary ?? false)
   const [oldest, setOldest] = useState(previous?.oldest ?? false)
   function changeEnd(next) {
     if (from > next) setFrom(next)
@@ -532,6 +535,15 @@ function Activity({ date, setDate, onSelect, previous }) {
           </div>
         </div>
         <div className="activity-order">
+          <button
+            className="summary-toggle"
+            aria-expanded={summary && entries.length > 0}
+            disabled={!entries.length}
+            onClick={() => setSummary(!summary)}
+          >
+            <ChartColumn size={16} />
+            Summary
+          </button>
           {dirty && entries.length > 0 && (
             <button className="back" onClick={resetFilters}>
               <X size={14} />
@@ -543,6 +555,7 @@ function Activity({ date, setDate, onSelect, previous }) {
             {oldest ? 'Oldest first' : 'Newest first'}
           </button>
         </div>
+        {summary && entries.length > 0 && <ActivitySummary entries={entries} />}
         {!entries.length && <Empty clear={resetFilters} />}
         {scrolled && (
           <button
@@ -572,6 +585,7 @@ function Activity({ date, setDate, onSelect, previous }) {
                     destination,
                     from,
                     oldest,
+                    summary,
                     scrollTop: feed.current.scrollTop,
                   })
                 }

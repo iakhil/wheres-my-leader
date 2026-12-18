@@ -152,6 +152,11 @@ for (const [width, height] of [
     await click('nav button:last-child')
     assert.ok(one('.activity article'))
     assert.match(doc.title, /Activity · May 2, 2026/)
+    await click('.summary-toggle')
+    assert.equal(all('.coverage dd').length, 4)
+    assert.equal(Number(all('.coverage dd')[2].textContent), all('.activity > div > h3').length)
+    await click('.summary-toggle')
+    assert.ok(!one('.coverage'))
     const latestHeading = one('.activity > div > h3').textContent
     await click('.activity-order .sort-button')
     assert.equal(all('.activity > div > h3').at(-1).textContent, latestHeading)
