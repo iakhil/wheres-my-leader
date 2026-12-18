@@ -3,7 +3,7 @@ import React from 'react'
 import { sourceName } from './model'
 import './summary.css'
 
-export default function ActivitySummary({ entries }) {
+export default function ActivitySummary({ entries, onMonth }) {
   const months = monthlyCoverage(entries)
   const peak = Math.max(...months.map((m) => m.total))
   const stats = [
@@ -37,15 +37,22 @@ export default function ActivitySummary({ entries }) {
         {months.map(({ key, label, year, home, abroad, total }, index) => {
           const description = label + ' ' + year + ' · ' + home + ' at home · ' + abroad + ' abroad'
           return (
-            <div key={key} className="month" role="img" aria-label={description} title={description}>
-              <div className="plot">
+            <button
+              key={key}
+              className="month"
+              disabled={!total}
+              aria-label={'Show reports for ' + description}
+              title={description}
+              onClick={() => onMonth(key)}
+            >
+              <span className="plot">
                 <strong>{total}</strong>
                 <span style={{ height: (abroad / peak) * 100 + '%' }} />
                 <span style={{ height: (home / peak) * 100 + '%' }} />
-              </div>
+              </span>
               {label}
               <small>{index === 0 || label === 'Jan' ? year : ''}</small>
-            </div>
+            </button>
           )
         })}
       </div>

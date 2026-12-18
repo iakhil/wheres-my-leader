@@ -155,8 +155,15 @@ for (const [width, height] of [
     await click('.summary-toggle')
     assert.equal(all('.coverage dd').length, 4)
     assert.equal(Number(all('.coverage dd')[2].textContent), all('.activity > div > h3').length)
-    await click('.summary-toggle')
+    const lastMonthCount = Number(one('.month:last-child strong').textContent)
+    await click('.month:last-child')
     assert.ok(!one('.coverage'))
+    assert.equal(all('.activity article').length, lastMonthCount)
+    assert.equal(doc.activeElement, one('.summary-toggle'))
+    const start = one('[aria-label="Reports from"]')
+    start.value = ''
+    start.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+    await wait(30)
     const latestHeading = one('.activity > div > h3').textContent
     await click('.activity-order .sort-button')
     assert.equal(all('.activity > div > h3').at(-1).textContent, latestHeading)

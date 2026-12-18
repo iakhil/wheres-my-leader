@@ -400,6 +400,17 @@ function Activity({ date, setDate, onSelect, previous }) {
     setDate(next)
   }
   const feed = useRef(null)
+  const summaryButton = useRef(null)
+  function showReports() {
+    setSummary(false)
+    summaryButton.current.focus()
+  }
+  function showMonth(key) {
+    const days = dates.filter((day) => day.startsWith(key) && day <= date && day >= from)
+    setFrom(days.at(-1))
+    setDate(days[0])
+    showReports()
+  }
   const lastButton = useRef(null)
   const [scrolled, setScrolled] = useState(false)
   const dirty =
@@ -536,6 +547,7 @@ function Activity({ date, setDate, onSelect, previous }) {
         </div>
         <div className="activity-order">
           <button
+            ref={summaryButton}
             className="summary-toggle"
             aria-expanded={summary && entries.length > 0}
             disabled={!entries.length}
@@ -555,7 +567,7 @@ function Activity({ date, setDate, onSelect, previous }) {
             {oldest ? 'Oldest first' : 'Newest first'}
           </button>
         </div>
-        {summary && entries.length > 0 && <ActivitySummary entries={entries} />}
+        {summary && entries.length > 0 && <ActivitySummary entries={entries} onMonth={showMonth} />}
         {!entries.length && <Empty clear={resetFilters} />}
         {scrolled && (
           <button

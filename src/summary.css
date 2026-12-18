@@ -94,11 +94,18 @@
   padding: 24px 0 4px;
 }
 .month {
+  display: block;
+  border-radius: 6px;
   flex: 1;
   min-width: 32px;
   text-align: center;
   color: var(--sub);
   font-size: 12px;
+}
+.month:enabled:hover,
+.month:focus-visible {
+  background: var(--tint);
+  color: var(--brand);
 }
 .month small {
   display: block;
