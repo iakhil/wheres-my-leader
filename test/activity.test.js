@@ -61,3 +61,18 @@ test('quoted terms keep words adjacent and accept smart quotes', () => {
   assert.equal(asOf(date, '"Narendra Modi"').length, 1)
   assert.equal(asOf(date, '"Modi Narendra"').length, 0)
 })
+
+test('exact destination and leader filters separate host and visitor reports', () => {
+  const rows = activityThrough('2026-12-12', '', { leaderId: 'in', destination: 'Canada' })
+  assert.ok(rows.length > 0)
+  assert.ok(rows.every(({ leader, report }) => leader.id === 'in' && report.country === 'Canada'))
+  assert.equal(
+    activityThrough('2026-12-12', '', {
+      leaderId: 'in',
+      destination: 'Canada',
+      from: '2026-12-12',
+      publisher: 'en.wikipedia.org',
+    }).length,
+    0,
+  )
+})

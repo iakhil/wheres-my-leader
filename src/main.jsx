@@ -30,7 +30,17 @@ import WorldMap from './WorldMap'
 import ReportTimeline from './ReportTimeline'
 import Portrait, { PortraitCredits } from './Portrait'
 import mark from './mark.svg?inline'
-import { dates, dateLabel, asOf, locationLabel, sourceName, activityThrough, publishers } from './model'
+import {
+  dates,
+  dateLabel,
+  asOf,
+  locationLabel,
+  sourceName,
+  activityThrough,
+  publishers,
+  archive,
+  destinations,
+} from './model'
 import { readVisit, visitHash } from './visitLinks'
 import './styles.css'
 
@@ -377,6 +387,8 @@ function DateMenu({ date, setDate, timeline = false }) {
 function Activity({ date, setDate, onSelect, previous }) {
   const [query, setQuery] = useState(previous?.query ?? '')
   const [filter, setFilter] = useState(previous?.filter ?? 'all')
+  const [leaderId, setLeaderId] = useState(previous?.leaderId ?? '')
+  const [destination, setDestination] = useState(previous?.destination ?? '')
   const [publisher, setPublisher] = useState(previous?.publisher ?? '')
   const [from, setFrom] = useState(previous?.from ?? '')
   const [oldest, setOldest] = useState(previous?.oldest ?? false)
@@ -387,7 +399,8 @@ function Activity({ date, setDate, onSelect, previous }) {
   const feed = useRef(null)
   const lastButton = useRef(null)
   const [scrolled, setScrolled] = useState(false)
-  const dirty = query || filter !== 'all' || publisher || from || date !== dates[0]
+  const dirty =
+    leaderId || destination || query || filter !== 'all' || publisher || from || date !== dates[0]
   function focusFilters() {
     feed.current.scrollTop = 0
     feed.current.querySelector('input[type=search]').focus({ preventScroll: true })
@@ -396,6 +409,8 @@ function Activity({ date, setDate, onSelect, previous }) {
     setQuery('')
     setFilter('all')
     setPublisher('')
+    setLeaderId('')
+    setDestination('')
     setFrom('')
     setDate(dates[0])
     focusFilters()
@@ -405,7 +420,7 @@ function Activity({ date, setDate, onSelect, previous }) {
     feed.current.scrollTop = previous.scrollTop
     lastButton.current?.focus({ preventScroll: true })
   }, [previous])
-  const matches = activityThrough(date, query, { publisher, from })
+  const matches = activityThrough(date, query, { publisher, from, leaderId, destination })
   const abroad = matches.filter(({ report }) => report.abroad).length
   const filtered =
     filter === 'all' ? matches : matches.filter(({ report }) => report.abroad === (filter === 'abroad'))
@@ -438,6 +453,8 @@ function Activity({ date, setDate, onSelect, previous }) {
           {[
             from && 'From ' + dateLabel(from),
             'Through ' + dateLabel(date),
+            archive.find((l) => l.id === leaderId)?.name,
+            destination,
             query && 'Search “' + query + '”',
             publisher,
             filter === 'home' ? 'At home' : filter === 'abroad' ? 'Abroad' : '',
@@ -456,6 +473,36 @@ function Activity({ date, setDate, onSelect, previous }) {
         <div className="activity-refine">
           <VisitFilters {...{ filter, setFilter, abroad }} total={matches.length} />
           <div className="refinements">
+            <label>
+              Leader
+              <select
+                value={leaderId}
+                aria-label="Filter by leader"
+                onChange={(e) => setLeaderId(e.target.value)}
+              >
+                <option value="">All leaders</option>
+                {[...archive]
+                  .sort((a, b) => a.name.localeCompare(b.name))
+                  .map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <label>
+              Destination
+              <select
+                value={destination}
+                aria-label="Filter by destination"
+                onChange={(e) => setDestination(e.target.value)}
+              >
+                <option value="">All countries</option>
+                {destinations.map((country) => (
+                  <option key={country}>{country}</option>
+                ))}
+              </select>
+            </label>
             <label>
               From
               <select
@@ -521,6 +568,8 @@ function Activity({ date, setDate, onSelect, previous }) {
                     query,
                     filter,
                     publisher,
+                    leaderId,
+                    destination,
                     from,
                     oldest,
                     scrollTop: feed.current.scrollTop,
