@@ -50,11 +50,13 @@ export default function ActivitySummary({ entries, onMonth, onGroup }) {
             >
               <span className="plot">
                 <strong>{total}</strong>
-                <span style={{ height: (abroad / peak) * 100 + '%' }} />
-                <span style={{ height: (home / peak) * 100 + '%' }} />
+                <span style={{ '--share': (abroad / peak) * 100 + '%' }} />
+                <span style={{ '--share': (home / peak) * 100 + '%' }} />
               </span>
-              {label}
-              <small>{index === 0 || label === 'Jan' ? year : ''}</small>
+              <span className="month-name">
+                {label}
+                <small>{index === 0 || label === 'Jan' ? year : ''}</small>
+              </span>
             </button>
           )
         })}

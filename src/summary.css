@@ -126,6 +126,7 @@
   color: var(--text);
 }
 .plot span {
+  height: var(--share);
   width: 70%;
   max-width: 46px;
   background: var(--blue);
@@ -219,5 +220,53 @@
   }
   .more-groups {
     display: none;
+  }
+}
+
+@media screen and (max-width: 560px) {
+  .months {
+    display: grid;
+    gap: 3px;
+    padding-top: 12px;
+  }
+  .months .month {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 33px;
+    padding: 0 5px;
+  }
+  .month-name {
+    order: -1;
+    flex: 0 0 61px;
+    text-align: left;
+  }
+  .month-name small {
+    display: inline;
+    margin-left: 4px;
+    color: var(--muted);
+  }
+  .month .plot {
+    flex-direction: row-reverse;
+    align-items: center;
+    height: 14px;
+    justify-content: flex-end;
+    flex: 1;
+    margin: 0 28px 0 0;
+    border: 0;
+    position: relative;
+  }
+  .month .plot span {
+    width: var(--share);
+    height: 100%;
+    max-width: none;
+  }
+  .month .plot span:first-of-type {
+    border-radius: 0 3px 3px 0;
+  }
+  .month .plot strong {
+    position: absolute;
+    right: -28px;
+    margin: 0;
   }
 }
