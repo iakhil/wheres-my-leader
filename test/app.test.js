@@ -83,6 +83,14 @@ for (const [width, height] of [
     assert.notEqual(one('.geography g').getAttribute('transform'), initial)
     await click('[aria-label="Reset map"]')
     assert.equal(one('.geography g').getAttribute('transform'), initial)
+    if (width > 600) {
+      one('.pin').focus()
+      const card = await waitForElement('.map-preview')
+      assert.ok(card.querySelector('time').dateTime)
+      assert.ok(one('.pin').getAttribute('aria-label').includes(card.querySelector('p').textContent))
+      await escapeFrom('.pin')
+      assert.ok(!one('.map-preview'))
+    }
     await click('.pin')
     assert.ok(one('.profile'))
     async function escapeFrom(selector) {

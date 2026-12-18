@@ -141,6 +141,13 @@ export default function WorldMap({ leaders, selected, hover, onHover, onSelect, 
   const scale = transform.k / defaultView(width, height).k
   const focused = leaders.find((l) => l.id === hover) || selected
   const pins = width ? markers(leaders, transform, width, height, compact) : []
+  const previewPin =
+    !compact &&
+    height >= 460 &&
+    hover &&
+    !selected &&
+    !layers.open &&
+    pins.find((p) => p.leader.id === hover)
   const showNames = names && (!compact || scale > 1.6)
   const labelSet =
     scale > 2 ? paths.map(({ name }) => [name, ...projection.invert(anchors.get(name))]) : landLabels
@@ -224,8 +231,8 @@ export default function WorldMap({ leaders, selected, hover, onHover, onSelect, 
           return (
             <button
               key={id}
-              aria-label={description}
-              title={description}
+              aria-label={description + ' • ' + latest.purpose}
+              title={compact || height < 460 || selected ? description : undefined}
               className={'pin ' + (latest.abroad ? 'away ' : '') + (focused?.id === id ? 'highlight' : '')}
               style={{ left: x, top: y }}
               onClick={(e) => {
@@ -243,6 +250,23 @@ export default function WorldMap({ leaders, selected, hover, onHover, onSelect, 
             </button>
           )
         })}
+        {previewPin && (
+          <div
+            className="map-preview pop"
+            aria-hidden="true"
+            style={{
+              top: Math.max(178, Math.min(previewPin.y - 26, height - 210)),
+              ...(previewPin.x < width / 2
+                ? { left: previewPin.x + 48 }
+                : { right: width - previewPin.x + 48 }),
+            }}
+          >
+            <strong>{previewPin.leader.name}</strong>
+            <span>{locationLabel(previewPin.leader.latest)}</span>
+            <time dateTime={previewPin.leader.latest.date}>{dateLabel(previewPin.leader.latest.date)}</time>
+            <p>{previewPin.leader.latest.purpose}</p>
+          </div>
+        )}
       </div>
       {children}
       <div className="map-options" {...layers.container}>

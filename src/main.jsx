@@ -867,7 +867,10 @@ function App() {
     <div
       className={'app ' + (dark ? 'dark' : '')}
       onKeyDown={(e) => {
-        if (e.key === 'Escape' && !about && selected) closeProfile()
+        if (e.key === 'Escape' && !about) {
+          if (selected) closeProfile()
+          else onHover(null)
+        }
       }}
     >
       <header>
