@@ -67,3 +67,82 @@
     order: 1;
   }
 }
+.chart-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+  padding: 18px 0 4px;
+}
+.chart-heading h2 {
+  font-size: 15px;
+  margin-right: auto;
+}
+.chart-heading span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  color: var(--sub);
+  font-size: 12px;
+}
+.months {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 24px 0 4px;
+}
+.month {
+  flex: 1;
+  min-width: 32px;
+  text-align: center;
+  color: var(--sub);
+  font-size: 12px;
+}
+.month small {
+  display: block;
+  min-height: 15px;
+}
+.plot {
+  height: 105px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 7px;
+}
+.plot strong {
+  font-size: 11px;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.plot span {
+  width: 70%;
+  max-width: 46px;
+  background: var(--blue);
+  flex-shrink: 0;
+}
+.plot span:last-child {
+  background: var(--green);
+}
+.plot span:first-of-type {
+  border-radius: 4px 4px 0 0;
+}
+@media (max-width: 540px) {
+  .chart-heading h2 {
+    flex-basis: 100%;
+  }
+}
+@media print {
+  .plot span {
+    print-color-adjust: exact;
+  }
+  .months {
+    overflow: visible;
+  }
+  .month {
+    min-width: 0;
+  }
+}
