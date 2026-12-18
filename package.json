@@ -9,6 +9,8 @@
   "scripts": {
     "dev": "vite",
     "start": "vite",
+    "validate": "node scripts/validate.mjs",
+    "prebuild": "npm run validate",
     "build": "vite build && node scripts/standalone.mjs",
     "preview": "vite preview",
     "refresh": "node scripts/refresh.mjs",
