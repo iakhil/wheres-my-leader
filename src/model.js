@@ -57,11 +57,17 @@ function searchFields(leader, report) {
   ].join(' ')
 }
 
+const codes = new Set([...leaders.map((l) => l.id), 'uk', 'usa', 'uae'])
+function matchesTerm(text, term) {
+  if (!codes.has(term)) return text.includes(term)
+  return text.split(/[^a-z0-9]+/).includes(term)
+}
+
 export function searchMatch(leader, report, query) {
   const text = normalize(searchFields(leader, report))
   return normalize(query)
     .split(/\s+/)
-    .every((term) => text.includes(term))
+    .every((term) => matchesTerm(text, term))
 }
 
 export function activityThrough(date, query = '', { publisher, from } = {}) {
@@ -76,7 +82,7 @@ export function activityThrough(date, query = '', { publisher, from } = {}) {
           const text = normalize(
             [searchFields(leader, report), report.purpose, sourceName(report)].join(' '),
           )
-          return terms.every((term) => text.includes(term))
+          return terms.every((term) => matchesTerm(text, term))
         })
         .map((report) => ({ leader, report })),
     )

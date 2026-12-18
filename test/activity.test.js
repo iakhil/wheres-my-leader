@@ -41,3 +41,11 @@ test('date range includes both boundary dates and combines with source filters',
     0,
   )
 })
+
+test('two-letter country codes avoid accidental substring matches', () => {
+  const results = asOf('2026-12-13', 'us')
+  assert.ok(results.some((l) => l.id === 'us'))
+  assert.ok(results.some((l) => l.id === 'in'))
+  assert.ok(!results.some((l) => l.id === 'au'))
+  assert.ok(!asOf('2026-12-13', 'ca').some((l) => l.id === 'za'))
+})
