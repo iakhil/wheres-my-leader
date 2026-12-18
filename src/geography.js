@@ -115,20 +115,22 @@ export function markers(leaders, transform, width, height, compact) {
   return placed
 }
 
-// Match the desktop preview width and reserve space for a multi-line purpose.
-export function previewPosition(pin, pins, width, height) {
+// Measure wrapped content in the browser and reserve space until it is rendered.
+export function previewPosition(pin, pins, width, height, cardHeight = 196) {
   const cardWidth = 246
-  const halfHeight = 98
+  const halfHeight = cardHeight / 2
   const center = pin.y - 26
   const bounds = (value, min, max) => Math.max(min, Math.min(value, max))
   let best
   for (const x of [pin.x + 48, pin.x - cardWidth - 48, pin.x - cardWidth / 2]) {
     for (const y of [
       center,
+      center + halfHeight + 54,
       center + halfHeight + 65,
       center - halfHeight - 46,
       76 + halfHeight,
       height - 110 - halfHeight,
+      ...pins.flatMap((p) => [p.y + 28 + halfHeight, p.y - 66 - halfHeight]),
     ]) {
       const left = bounds(x, 12, width - 78 - cardWidth)
       const top = bounds(y, 76 + halfHeight, height - 110 - halfHeight)

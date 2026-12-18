@@ -21,7 +21,12 @@ test('preview uses a free part of the map and stays within the controls', () => 
   const pin = { x: 150, y: 289 }
   const other = { x: 340, y: 300 }
   const card = previewPosition(pin, [pin, other], 794, 688)
-  assert.ok(card.top - 98 > other.y + 24 || card.top + 98 < other.y - 62)
+  assert.ok(
+    card.left + 246 < other.x - 40 ||
+      card.left > other.x + 40 ||
+      card.top - 98 > other.y + 24 ||
+      card.top + 98 < other.y - 62,
+  )
   for (const point of [
     { x: 40, y: 70 },
     { x: 615, y: 410 },
@@ -30,4 +35,11 @@ test('preview uses a free part of the map and stays within the controls', () => 
     assert.ok(left >= 12 && left + 246 <= 660 - 78)
     assert.ok(top >= 174 && top + 98 <= 460 - 110)
   }
+})
+
+test('a compact preview can fit between two occupied rows', () => {
+  const pin = { x: 153, y: 289 }
+  const lower = { x: 219, y: 486 }
+  const card = previewPosition(pin, [pin, lower, { x: 351, y: 303 }, { x: 95, y: 215 }], 794, 688, 104)
+  assert.ok(card.top - 52 > pin.y + 24 && card.top + 52 < lower.y - 62)
 })

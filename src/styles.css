@@ -1789,21 +1789,27 @@ dialog .credits {
   z-index: 3;
   display: grid;
   width: 246px;
-  padding: 15px 17px;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  padding: 12px 14px;
   font-size: 13px;
+  line-height: 1.35;
   gap: 4px;
 }
+.map-preview time {
+  grid-area: 1 / 2;
+  font-size: 11px;
+}
 .map-preview strong {
-  font-size: 15px;
+  font-size: 14px;
   letter-spacing: -0.3px;
 }
 .map-preview span {
+  grid-column: 1/-1;
   font-weight: 600;
   color: var(--brand);
 }
 .map-preview p {
-  margin-top: 5px;
-  border-top: 1px solid var(--line);
-  padding-top: 10px;
+  grid-column: 1/-1;
   color: var(--sub);
 }

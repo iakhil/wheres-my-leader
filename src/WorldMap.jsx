@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useRef, useState } from 'react'
+import React, { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { select } from 'd3-selection'
 import { zoom, zoomIdentity } from 'd3-zoom'
 import { Plus, Minus, Maximize, Layers, Check, RotateCcw, PanelTopClose, PanelTopOpen } from 'lucide-react'
@@ -148,6 +148,11 @@ export default function WorldMap({ leaders, selected, hover, onHover, onSelect, 
     !selected &&
     !layers.open &&
     pins.find((p) => p.leader.id === hover)
+  const card = useRef(null)
+  const [cardHeight, setCardHeight] = useState(196)
+  useLayoutEffect(() => {
+    if (card.current?.offsetHeight) setCardHeight(card.current.offsetHeight)
+  }, [previewPin?.leader?.latest])
   const showNames = names && (!compact || scale > 1.6)
   const labelSet =
     scale > 2 ? paths.map(({ name }) => [name, ...projection.invert(anchors.get(name))]) : landLabels
@@ -252,9 +257,10 @@ export default function WorldMap({ leaders, selected, hover, onHover, onSelect, 
         })}
         {previewPin && (
           <div
+            ref={card}
             className="map-preview pop"
             aria-hidden="true"
-            style={previewPosition(previewPin, pins, width, height)}
+            style={previewPosition(previewPin, pins, width, height, cardHeight)}
           >
             <strong>{previewPin.leader.name}</strong>
             <span>{locationLabel(previewPin.leader.latest)}</span>
