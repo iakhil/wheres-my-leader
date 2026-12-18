@@ -58,6 +58,14 @@ function searchFields(leader, report) {
 }
 
 const codes = new Set([...leaders.map((l) => l.id), 'uk', 'usa', 'uae'])
+function termsFor(query) {
+  return Array.from(
+    normalize(query)
+      .replace(/[“”]/g, '"')
+      .matchAll(/"([^"]+)"|([^\s"]+)/g),
+    ([, phrase, word]) => (phrase || word).trim().replace(/\s+/g, ' '),
+  ).filter(Boolean)
+}
 function matchesTerm(text, term) {
   if (!codes.has(term)) return text.includes(term)
   return text.split(/[^a-z0-9]+/).includes(term)
@@ -65,13 +73,11 @@ function matchesTerm(text, term) {
 
 export function searchMatch(leader, report, query) {
   const text = normalize(searchFields(leader, report))
-  return normalize(query)
-    .split(/\s+/)
-    .every((term) => matchesTerm(text, term))
+  return termsFor(query).every((term) => matchesTerm(text, term))
 }
 
 export function activityThrough(date, query = '', { publisher, from } = {}) {
-  const terms = normalize(query).split(/\s+/).filter(Boolean)
+  const terms = termsFor(query)
   return asOf(date)
     .flatMap((leader) =>
       leader.reports

@@ -49,3 +49,15 @@ test('two-letter country codes avoid accidental substring matches', () => {
   assert.ok(!results.some((l) => l.id === 'au'))
   assert.ok(!asOf('2026-12-13', 'ca').some((l) => l.id === 'za'))
 })
+
+test('quoted terms keep words adjacent and accept smart quotes', () => {
+  const date = '2026-12-13'
+  assert.equal(
+    activityThrough(date, 'Modi “strategic partnership”').some((e) => e.report.date === '2026-12-12'),
+    true,
+  )
+  assert.ok(activityThrough(date, 'Florida summit').length)
+  assert.equal(activityThrough(date, '"Florida summit"').length, 0)
+  assert.equal(asOf(date, '"Narendra Modi"').length, 1)
+  assert.equal(asOf(date, '"Modi Narendra"').length, 0)
+})
