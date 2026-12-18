@@ -1,4 +1,4 @@
-import { archive } from './model.js'
+import { archive, dates, destinations, publishers } from './model.js'
 
 // The archive keys visits by leader, day and country. A date alone can be ambiguous.
 export function visitHash({ id, date, country }) {
@@ -12,4 +12,55 @@ export function readVisit(hash) {
   return leader?.reports.find(
     ({ date, country }) => date === params.get('date') && country === params.get('country'),
   )
+}
+
+export function activityHash({ date, from, leaderId, destination, publisher, filter, oldest, summary }) {
+  const params = new URLSearchParams({ activity: date })
+  for (const [name, value] of Object.entries({
+    from,
+    leaderId,
+    destination,
+    publisher,
+    filter: filter === 'all' ? '' : filter,
+    oldest,
+    summary,
+  })) {
+    if (value) params.set(name, String(value))
+  }
+  return '#' + params
+}
+
+export function readActivity(hash) {
+  if (!hash.startsWith('#activity=')) return
+  const params = new URLSearchParams(hash.slice(1))
+  const date = params.get('activity')
+  if (!dates.includes(date)) return
+  const result = { date }
+  const choices = {
+    from: dates.filter((d) => d <= date),
+    leaderId: archive.map((l) => l.id),
+    destination: destinations,
+    publisher: publishers,
+    filter: ['abroad', 'home'],
+    summary: ['true'],
+    oldest: ['true'],
+  }
+  for (const [key, value] of params) {
+    if (params.getAll(key).length > 1) return
+    if (key === 'activity') continue
+    if (!Object.hasOwn(choices, key) || !choices[key].includes(value)) return
+    result[key] = key === 'summary' || key === 'oldest' ? true : value
+  }
+  return result
+}
+
+export function replaceFragment(hash) {
+  if (location.protocol === 'file:' || location.hash === hash) return
+  const url = new URL(location.href)
+  url.hash = hash
+  try {
+    history.replaceState(history.state, '', url)
+  } catch {
+    // Embedded previews can disallow history changes.
+  }
 }

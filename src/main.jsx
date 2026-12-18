@@ -43,7 +43,7 @@ import {
   archive,
   destinations,
 } from './model'
-import { readVisit, visitHash } from './visitLinks'
+import { readVisit, visitHash, activityHash, readActivity, replaceFragment } from './visitLinks'
 import './styles.css'
 
 function SearchBox({ query, setQuery, label = 'Search country or leader', placeholder = label }) {
@@ -406,6 +406,8 @@ function Activity({ date, setDate, onSelect, previous }) {
   const [from, setFrom] = useState(previous?.from ?? '')
   const [summary, setSummary] = useState(previous?.summary ?? false)
   const [oldest, setOldest] = useState(previous?.oldest ?? false)
+  const fragment = activityHash({ date, from, leaderId, destination, publisher, filter, oldest, summary })
+  useEffect(() => replaceFragment(fragment), [fragment])
   function changeEnd(next) {
     if (from > next) setFrom(next)
     setDate(next)
@@ -447,7 +449,7 @@ function Activity({ date, setDate, onSelect, previous }) {
   }
   useLayoutEffect(() => {
     if (!previous) return
-    feed.current.scrollTop = previous.scrollTop
+    feed.current.scrollTop = previous.scrollTop ?? 0
     lastButton.current?.focus({ preventScroll: true })
   }, [previous])
   const matches = activityThrough(date, query, { publisher, from, leaderId, destination })
@@ -693,7 +695,9 @@ function About({ close }) {
   )
 }
 function App() {
-  const [page, setPage] = useState('map')
+  const [activityReturn, setActivityReturn] = useState(() => readActivity(location.hash))
+  const [activityKey, setActivityKey] = useState(0)
+  const [page, setPage] = useState(activityReturn ? 'activity' : 'map')
   const [dark, setDark] = useState(() => {
     try {
       return localStorage.getItem('wml-theme') === 'dark'
@@ -717,10 +721,9 @@ function App() {
   const [missingVisit, setMissingVisit] = useState(
     () => location.hash.startsWith('#visit=') && !selectedReport,
   )
-  const [date, setDate] = useState(selectedReport?.date ?? dates[0])
+  const [date, setDate] = useState(activityReturn?.date ?? selectedReport?.date ?? dates[0])
   const [hover, onHover] = useState(null)
   const listPosition = useRef(null)
-  const [activityReturn, setActivityReturn] = useState(null)
   // A historical visit may fall outside the original search and visit filter.
   const [preview, setPreview] = useState(null)
   const mapDate = preview?.date ?? date
@@ -739,31 +742,25 @@ function App() {
       listPosition.current = null
       const report = readVisit(location.hash)
       setMissingVisit(location.hash.startsWith('#visit=') && !report)
-      setPage('map')
-      setActivityReturn(null)
+      const activity = readActivity(location.hash)
+      setPage(activity ? 'activity' : 'map')
+      setActivityReturn(activity)
+      setActivityKey((key) => key + 1)
       setPreview(null)
       setQuery('')
       setFilter('all')
       onHover(null)
       setSelectedReport(report)
-      setDate(report?.date ?? dates[0])
+      setDate(activity?.date ?? report?.date ?? dates[0])
     }
     window.addEventListener('hashchange', openLink)
     return () => window.removeEventListener('hashchange', openLink)
   }, [])
   useEffect(() => {
-    // A local file URL can't be shared and may expose the user's filesystem path.
-    if (location.protocol === 'file:') return
-    const hash = selected ? visitHash(selected.latest) : ''
-    if (hash === location.hash || (!hash && !location.hash.startsWith('#visit='))) return
-    const url = new URL(location.href)
-    url.hash = hash
-    try {
-      history.replaceState(history.state, '', url)
-    } catch {
-      // Embedded previews may disallow history changes.
-    }
-  }, [selected?.latest])
+    if (page !== 'map') return
+    if (selected || /^#(visit|activity)=/.test(location.hash))
+      replaceFragment(selected ? visitHash(selected.latest) : '')
+  }, [selected?.latest, page])
   function clear() {
     setQuery('')
     setFilter('all')
@@ -896,6 +893,7 @@ function App() {
         </main>
       ) : (
         <Activity
+          key={activityKey}
           {...{ date, setDate }}
           previous={activityReturn}
           onSelect={(selection) => {

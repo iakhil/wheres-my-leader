@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { archive } from '../src/model.js'
-import { readVisit, visitHash } from '../src/visitLinks.js'
+import { readActivity, activityHash, readVisit, visitHash } from '../src/visitLinks.js'
 
 test('Each report has an unambiguous link, including multiple visits on one day', () => {
   for (const { reports } of archive) {
@@ -22,4 +22,26 @@ test('Partial or unknown visit links never substitute a different report', () =>
 
 test('conflicting query fields never open an arbitrary destination', () => {
   assert.equal(readVisit('#visit=de&date=2026-11-30&country=Italy&country=Vatican+City'), undefined)
+})
+
+test('activity bookmarks preserve filters and omit typed searches', () => {
+  const filters = {
+    date: '2026-12-13',
+    from: '2026-12-11',
+    leaderId: 'in',
+    destination: 'United States',
+    oldest: true,
+    summary: true,
+    filter: 'abroad',
+  }
+  const hash = activityHash({ ...filters, query: 'private' })
+  assert.ok(!hash.includes('private'))
+  assert.deepEqual(readActivity(hash), filters)
+  for (const invalid of [
+    '#activity=2026-12-11&from=2026-12-12',
+    hash + '&leaderId=ca',
+    hash + '&source=bad',
+    hash + '&visit=ca',
+  ])
+    assert.equal(readActivity(invalid), undefined)
 })

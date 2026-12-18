@@ -287,7 +287,13 @@ for (const [width, height] of [
     await click('[aria-label="How it works"]')
     assert.ok(one('dialog').open)
     await click('[aria-label="Close"]')
-    assert.equal(dom.window.location.hash, '')
+    if (width > 600) assert.equal(dom.window.location.hash, '#activity=' + latest)
+    else assert.equal(dom.window.location.hash, '')
+    dom.window.location.hash = '#activity=2026-12-12&leaderId=in&destination=Canada&summary=true'
+    await waitForElement('.coverage')
+    assert.equal(one('[aria-label="Filter by leader"]').value, 'in')
+    assert.equal(one('[aria-label="Filter by destination"]').value, 'Canada')
+    assert.equal(one('select').value, '2026-12-12')
     dom.window.location.hash = '#visit=missing'
     await waitForElement('.missing-visit')
     assert.ok(!one('.profile'))
