@@ -1,3 +1,4 @@
+import { sourceName } from './model.js'
 const monthFormatter = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' })
 
 export function monthlyCoverage(entries) {
@@ -25,4 +26,16 @@ export function monthlyCoverage(entries) {
     cursor.setUTCMonth(cursor.getUTCMonth() + 1)
   }
   return result
+}
+
+export function groupReports(entries, field) {
+  const groups = new Map()
+  for (const { report, leader } of entries) {
+    const key =
+      field === 'leaderId' ? leader.id : field === 'publisher' ? sourceName(report) : report.country
+    const label = field === 'leaderId' ? leader.name : key
+    if (!groups.has(key)) groups.set(key, { key, label, count: 0 })
+    groups.get(key).count++
+  }
+  return [...groups.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'en'))
 }

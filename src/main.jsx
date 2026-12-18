@@ -405,6 +405,11 @@ function Activity({ date, setDate, onSelect, previous }) {
     setSummary(false)
     summaryButton.current.focus()
   }
+  function showGroup(field, key) {
+    const update = { leaderId: setLeaderId, publisher: setPublisher, destination: setDestination }
+    update[field](key)
+    showReports()
+  }
   function showMonth(key) {
     const days = dates.filter((day) => day.startsWith(key) && day <= date && day >= from)
     setFrom(days.at(-1))
@@ -567,7 +572,9 @@ function Activity({ date, setDate, onSelect, previous }) {
             {oldest ? 'Oldest first' : 'Newest first'}
           </button>
         </div>
-        {summary && entries.length > 0 && <ActivitySummary entries={entries} onMonth={showMonth} />}
+        {summary && entries.length > 0 && (
+          <ActivitySummary entries={entries} onMonth={showMonth} onGroup={showGroup} />
+        )}
         {!entries.length && <Empty clear={resetFilters} />}
         {scrolled && (
           <button
