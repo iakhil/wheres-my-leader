@@ -151,3 +151,17 @@ test('official release paragraphs retain word boundaries and override teaser met
   )
   assert.deepEqual(parseOfficialPage(teaser + body.replace('paid', 'will pay'), release, now), [])
 })
+
+test('denials and unconfirmed leads cannot create visits', () => {
+  for (const prefix of ['Officials denied that ', 'Unconfirmed reports claim ', 'It is not true that ']) {
+    const html =
+      '<div id="printable"><p>' +
+      prefix +
+      'Narendra Modi paid an official visit to Canada on 2 May 2026.</p></div>'
+    assert.deepEqual(parseOfficialPage(html, release, now), [])
+    assert.deepEqual(
+      parseDispatch(structured({ ...story, articleBody: prefix + story.articleBody }), article, now),
+      [],
+    )
+  }
+})

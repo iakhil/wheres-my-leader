@@ -32,12 +32,19 @@ export function officialReleaseUrl(href) {
 
 // Accept completed visits with an explicit date in the PMO's summary. A headline
 // alone may describe a planned trip, or a visitor coming to India.
+function speculative(text) {
+  return /\b(?:if|denie[ds]|denying|whether|rumou?rs?|expected|will|would|may have|could|false|incorrect|untrue|disputed|unconfirmed|hoax|no evidence|not true|refuted|unverified|might)\b/i.test(
+    text,
+  )
+}
+
 function officialVisit(summary, url, now) {
   if (!url) return []
-  const match = clean(summary).match(
+  const text = clean(summary)
+  const match = text.match(
     /\bNarendra Modi(?:, Prime Minister of (?:the Republic of )?India,)? paid (?:an? )?(official|state|working) visit to (?:the )?(.+?) (?:on|from) ([\d,a-z. –—-]+?20\d\d)\b/i,
   )
-  if (!match) return []
+  if (!match || speculative(text.slice(0, match.index).split(/[.!?]/).at(-1))) return []
   const country = destination(match[2])
   const date = endDate(match[3])
   if (!country || country === 'India' || !date || date < '2026-01-01' || date > day(now)) return []
@@ -129,8 +136,7 @@ export function parseDispatch(html, url, now = Date.now()) {
   if (!arrival) return []
   const subject = lead.slice(0, arrival.index).trim()
   const leader = leaders.find((l) => subject.endsWith(l.name))
-  if (!leader || /\b(?:if|denied|whether|rumou?rs?|expected|will|would|may|could)\b/i.test(subject))
-    return []
+  if (!leader || speculative(subject)) return []
   const parts = arrival[1].replace(/,$/, '').split(', ')
   const country = destination(parts.at(-1))
   const description = purpose(arrival[2])
