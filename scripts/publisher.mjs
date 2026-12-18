@@ -12,6 +12,10 @@ export async function fetchPage(url, options, request = fetch, wait = sleep) {
       await wait(1000)
       continue
     }
+    if (response.url && new URL(response.url).origin !== new URL(url).origin) {
+      await response.body?.cancel()
+      throw Error('Unexpected publisher redirect')
+    }
     if (response.ok) return response
     await response.body?.cancel()
     const retry = response.headers.get('retry-after')

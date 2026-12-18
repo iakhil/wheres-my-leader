@@ -84,3 +84,10 @@ test('an adjacent date change in an existing travel table is held for review', (
   assert.deepEqual(archive.review, [{ existing: old, report: revised }])
   assert.deepEqual(archive.additions, [unrelated])
 })
+
+test('redirected source content must belong to the original publisher', async () => {
+  const request = async () =>
+    Object.defineProperty(new Response('data'), 'url', { value: 'https://example.org/new' })
+  await assert.rejects(fetchPage('https://example.net/page', {}, request), /publisher redirect/)
+  assert.equal(await (await fetchPage('https://example.org/page', {}, request)).text(), 'data')
+})
