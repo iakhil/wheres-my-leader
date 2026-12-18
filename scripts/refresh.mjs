@@ -85,6 +85,17 @@ for (const { existing, report } of archive.review) {
     report.url,
   )
 }
+for (const { existing, report } of archive.conflicts) {
+  console.warn(
+    'Check conflicting regions:',
+    report.id,
+    report.date,
+    report.country,
+    existing.region,
+    report.region,
+    report.url,
+  )
+}
 const summary = [
   '### Visit report refresh',
   '',
@@ -93,6 +104,7 @@ const summary = [
   '- Report pages with no matches: ' + empty,
   '- Failed requests or parsing errors: ' + failed,
   '- Possible date corrections held for review: ' + archive.review.length,
+  '- Region conflicts for review: ' + archive.conflicts.length,
   '- New reports found: ' + archive.additions.length,
 ].join('\n')
 console.log(summary)

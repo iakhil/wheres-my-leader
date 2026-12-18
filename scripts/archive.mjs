@@ -27,14 +27,15 @@ export function validateReport(r) {
 }
 
 export function createArchive(records) {
-  const seen = new Set()
+  const seen = new Map()
   for (const report of records) {
     validateReport(report)
     if (seen.has(key(report))) throw Error('Duplicate report: ' + key(report))
-    seen.add(key(report))
+    seen.set(key(report), report)
   }
   const additions = []
   const review = []
+  const conflicts = []
   // A revised end date in the same travel table can otherwise create a second visit.
   const previous = new Map(records.map((report) => [key(report), report]))
   function possibleCorrection(report) {
@@ -51,13 +52,18 @@ export function createArchive(records) {
     entries.forEach(validateReport)
     for (const report of entries) {
       const id = key(report)
-      if (seen.has(id)) continue
-      seen.add(id)
+      const known = seen.get(id)
+      if (known) {
+        if (known.region && report.region && known.region !== report.region)
+          conflicts.push({ existing: known, report })
+        continue
+      }
+      seen.set(id, report)
       const existing = possibleCorrection(report)
       if (existing) review.push({ existing, report })
       else additions.push(report)
     }
   }
   const merged = () => [...records, ...additions].sort((a, b) => b.date.localeCompare(a.date))
-  return { additions, review, addBatch, merged }
+  return { additions, review, conflicts, addBatch, merged }
 }

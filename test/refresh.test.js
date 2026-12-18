@@ -99,3 +99,12 @@ test('publisher body limits count bytes even without a content length', async ()
   await assert.rejects(readPage(Response.json({})), /HTML/)
   await assert.rejects(readPage(new Response(null)), /No page body/)
 })
+
+test('overlapping reports flag different named regions but ignore missing details', () => {
+  const original = { ...reports[0], region: 'First region' }
+  const other = { ...original, region: 'Second region' }
+  const archive = createArchive([])
+  archive.addBatch([original, other, { ...original, region: '' }])
+  assert.deepEqual(archive.conflicts, [{ existing: original, report: other }])
+  assert.deepEqual(archive.merged(), [original])
+})
