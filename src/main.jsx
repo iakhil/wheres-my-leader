@@ -412,9 +412,20 @@ function Activity({ date, setDate, onSelect, previous }) {
     from && 'From ' + dateLabel(from),
     publisher,
   ].filter(Boolean)
+  const [group, setGroup] = useState(previous?.group ?? 'destination')
   const [summary, setSummary] = useState(previous?.summary ?? false)
   const [oldest, setOldest] = useState(previous?.oldest ?? false)
-  const fragment = activityHash({ date, from, leaderId, destination, publisher, filter, oldest, summary })
+  const fragment = activityHash({
+    date,
+    from,
+    leaderId,
+    destination,
+    publisher,
+    filter,
+    oldest,
+    summary,
+    group,
+  })
   useEffect(() => replaceFragment(fragment), [fragment])
   function changeEnd(next) {
     if (from > next) setFrom(next)
@@ -615,7 +626,13 @@ function Activity({ date, setDate, onSelect, previous }) {
           </button>
         </div>
         {summary && entries.length > 0 && (
-          <ActivitySummary entries={entries} onMonth={showMonth} onGroup={showGroup} />
+          <ActivitySummary
+            field={group}
+            setField={setGroup}
+            entries={entries}
+            onMonth={showMonth}
+            onGroup={showGroup}
+          />
         )}
         {!entries.length && <Empty clear={resetFilters} />}
         {scrolled && (
@@ -648,6 +665,7 @@ function Activity({ date, setDate, onSelect, previous }) {
                     oldest,
                     expanded,
                     summary,
+                    group,
                     scrollTop: feed.current.scrollTop,
                   })
                 }

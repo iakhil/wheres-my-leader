@@ -51,3 +51,10 @@ test('a link cannot combine report selection with an Activity view', () => {
   assert.equal(readActivity(mixed), undefined)
   assert.equal(readVisit(mixed), undefined)
 })
+
+test('only supported summary groupings round-trip in Activity links', () => {
+  const options = { date: '2026-12-13', summary: true, group: 'leaderId' }
+  assert.deepEqual(readActivity(activityHash(options)), options)
+  assert.equal(readActivity(activityHash({ ...options, group: 'unknown' })), undefined)
+  assert.equal(activityHash({ ...options, summary: false }), '#activity=2026-12-13')
+})

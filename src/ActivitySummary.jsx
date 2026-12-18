@@ -3,8 +3,7 @@ import React, { useState } from 'react'
 import { sourceName } from './model'
 import './summary.css'
 
-export default function ActivitySummary({ entries, onMonth, onGroup }) {
-  const [field, setField] = useState('destination')
+export default function ActivitySummary({ entries, onMonth, onGroup, field, setField }) {
   const [expanded, setExpanded] = useState(false)
   const groups = groupReports(entries, field)
   const months = monthlyCoverage(entries)

@@ -15,7 +15,17 @@ export function readVisit(hash) {
   )
 }
 
-export function activityHash({ date, from, leaderId, destination, publisher, filter, oldest, summary }) {
+export function activityHash({
+  date,
+  from,
+  leaderId,
+  destination,
+  publisher,
+  filter,
+  oldest,
+  summary,
+  group,
+}) {
   const params = new URLSearchParams({ activity: date })
   for (const [name, value] of Object.entries({
     from,
@@ -25,6 +35,7 @@ export function activityHash({ date, from, leaderId, destination, publisher, fil
     filter: filter === 'all' ? '' : filter,
     oldest,
     summary,
+    group: summary && group !== 'destination' ? group : undefined,
   })) {
     if (value) params.set(name, String(value))
   }
@@ -44,6 +55,7 @@ export function readActivity(hash) {
     publisher: publishers,
     filter: ['abroad', 'home'],
     summary: ['true'],
+    group: ['leaderId', 'publisher', 'destination'],
     oldest: ['true'],
   }
   for (const [key, value] of params) {
