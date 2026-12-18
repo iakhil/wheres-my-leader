@@ -4,6 +4,13 @@ import { anchors } from '../src/geography.js'
 const ids = new Set(leaders.map((l) => l.id))
 const key = (r) => JSON.stringify([r.id, r.date, r.country])
 export function validateReport(r) {
+  const fields = ['id', 'date', 'country', 'region', 'purpose', 'url']
+  if (
+    !r ||
+    fields.some((field) => typeof r[field] !== 'string') ||
+    Object.keys(r).some((field) => !fields.includes(field))
+  )
+    throw Error('Unexpected report fields')
   if (!ids.has(r.id)) throw Error('Unknown leader')
   if (!anchors.has(r.country)) throw Error('Unknown destination')
   if (
@@ -13,7 +20,7 @@ export function validateReport(r) {
     new Date(r.date).toISOString().slice(0, 10) !== r.date
   )
     throw Error('Invalid report date')
-  if (typeof r.region !== 'string' || typeof r.purpose !== 'string' || !r.purpose.trim())
+  if (r.region !== r.region.trim() || !r.purpose.trim() || /[\r\n\0]/.test(r.region + r.purpose))
     throw Error('Invalid report details')
   const url = URL.parse(r.url)
   if (url?.protocol !== 'https:' || url.username || url.password) throw Error('Invalid source URL')

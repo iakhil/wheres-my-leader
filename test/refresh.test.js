@@ -17,6 +17,11 @@ test('bad source batches cannot partially change the archive', () => {
   const archive = createArchive([])
   for (const invalid of [
     { id: '??' },
+    { date: ['2026-04-03'] },
+    { url: ['https://example.org'] },
+    { region: ' ' },
+    { coordinates: [0, 0] },
+    { venue: 'Additional detail' },
     { country: 'Unknown' },
     { date: '2026-02-30' },
     { purpose: ' ' },
