@@ -1774,3 +1774,10 @@ dialog .credits {
   font-size: 12px;
   margin: 9px 0;
 }
+
+.lag-days {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}

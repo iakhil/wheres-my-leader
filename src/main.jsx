@@ -136,6 +136,7 @@ function List({
   sort,
   setSort,
   listPosition,
+  cutoff,
 }) {
   const list = useRef(null)
   useLayoutEffect(() => {
@@ -150,7 +151,12 @@ function List({
   const rows = [...leaders]
   if (sort === 'Country') rows.sort((a, b) => a.country.localeCompare(b.country))
   if (sort === 'Name') rows.sort((a, b) => a.name.localeCompare(b.name))
-  if (sort === 'Latest') rows.sort((a, b) => b.latest.date.localeCompare(a.latest.date))
+  if (sort === 'Latest' || sort === 'Oldest') {
+    rows.sort((a, b) => {
+      const order = a.latest.date.localeCompare(b.latest.date)
+      return (sort === 'Latest' ? -order : order) || a.name.localeCompare(b.name)
+    })
+  }
   return (
     <>
       <div className="list-head">
@@ -172,7 +178,7 @@ function List({
             </button>
             {menu.open && (
               <div className="sort-menu pop">
-                {['Latest', 'Name', 'Country'].map((value) => (
+                {['Latest', 'Oldest', 'Name', 'Country'].map((value) => (
                   <button
                     key={value}
                     aria-pressed={value === sort}
@@ -224,6 +230,11 @@ function List({
               <span className="row-info">
                 <VisitBadge abroad={latest.abroad} />
                 <time dateTime={latest.date}>{dateLabel(latest.date)}</time>
+                {sort === 'Oldest' && latest.date < cutoff && (
+                  <small className="lag-days">
+                    {(Date.parse(cutoff) - Date.parse(latest.date)) / 86400000}d gap
+                  </small>
+                )}
               </span>
             </button>
           )
@@ -918,6 +929,7 @@ function App() {
               />
             ) : (
               <List
+                cutoff={mapDate}
                 {...{
                   leaders,
                   matches,
