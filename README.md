@@ -13,6 +13,7 @@ npm run dev
 
 Open the URL printed by Vite. To get a portable offline copy, run `npm run build` and open **dist/index.html** directly. The file embeds its map, portraits, flags, JavaScript, fonts and styles. When JavaScript is disabled, the production file still shows one dated report per leader with its source. Following a source link requires an internet connection.
 
+- `npm run validate` checks reports, leader IDs and portrait credits. This check also runs before each build.
 - `npm test` builds the site, exercises the offline app in jsdom at two map widths, and checks the report parsers and archive.
 - `npm run refresh -- --dry-run` fetches sources and prints the proposed additions without changing the archive. If you set `X_BEARER_TOKEN`, this also calls X.
 - `npm run refresh -- --leader in --dry-run` previews one leader. Use an ID from `src/leaders.json`. Omit `--dry-run` to save new entries for that leader.
@@ -26,10 +27,21 @@ Open the URL printed by Vite. To get a portable offline copy, run `npm run build
 - **View on map** opens an earlier visit from a profile. **Original report** returns to the visit you started from. **View latest** appears when a newer report exists for that leader. If two stops share a date, choose the specific visit in Activity or the profile.
 - **Back to Activity** restores the previous search, filters and scroll position. Press Escape to close a menu or leave a profile. On phones, **Hide map** gives the visit history more space.
 
+### Read the Activity summary
+
+Open **Activity** and select **Summary**. The counts cover the filtered set of reports. A report date counts once even if several leaders appeared that day. Two reports for one leader can refer to the same trip.
+
+- Select a month to see its reports. The green portion shows reports at home and the blue portion shows reports abroad. Months with no matches between the first and last results show zero.
+- Use **Reports by** to group by destination, leader or source. Select a row to filter to that group. **Show all** expands the five largest groups.
+- Select the report count in a leader’s profile to open a summary for that person through the map date.
+- On the map, choose **Oldest** to see which leaders have the largest gaps between the selected date and their most recent report. Hover over a portrait or focus it with the keyboard on a large screen to preview the report.
+
+The archive measures published coverage. A gap can mean a publisher has no relevant report or that the importer could not verify a visit.
+
 ### Compare and export reports
 
 1. Open **Activity** and choose **Reports through**. Set **From** to the earliest day to include. Moving the end date before the start moves both to that day.
-2. Choose a **Source** to limit the results to a publisher. Search terms and the **At home** and **Abroad** filters apply within that selection.
+2. On phones, open **Filters**. Choose a **Leader** or **Destination** to match those fields exactly. Choose a **Source** to limit the results to a publisher. Use quotation marks around phrases such as `"official visit"` in search. Search terms and the **At home** and **Abroad** filters apply within that selection.
 3. Select **Newest first** to switch to chronological order. **CSV** downloads all matching reports in the displayed order. The file includes the dates, leader names and roles, home and destination countries, regions where available, visit types, purposes and source URLs.
 4. Use **Clear filters** to restore the full archive. The arrow at the bottom of a long list returns to the search field.
 
@@ -49,6 +61,10 @@ For a paper copy, open a profile or filter Activity and use the browser’s Prin
 
 The browser remembers your theme and map layer choices when local storage is available.
 
+### Share a filtered view
+
+On the hosted site, **Copy filters** shares your Activity date range, leader, destination, publisher, visit type, sort order and summary grouping. Free-text search stays out of the link. For an exact snapshot that includes your search, download the filtered CSV. Local HTML copies hide the copy controls.
+
 ### Share a visit
 
 On the hosted site, **Copy link** creates a URL for the report. The link includes the leader ID, date and destination country. It omits search terms and URL query parameters. If the clipboard is unavailable, the app selects the URL for manual copying. Local HTML copies hide the copy button. A link opened on a development server only works for people with access to that server.
@@ -67,7 +83,9 @@ The archive is append-only by leader, day and destination country. An import can
 
 ## Automated updates
 
-The included GitHub Actions workflow runs every six hours at 25 minutes past the hour UTC and supports manual runs. Once it is on the default branch with Actions enabled, it fetches sources, tests the build, commits changed reports, and saves the standalone site as an artifact. The repository must permit the workflow to write to the default branch. A total source failure leaves the archive intact and fails the refresh. The Actions job summary separates failed pages from pages that returned no matching visits. The log lists each publisher URL so you can investigate a partial failure. The workflow does not publish a public site by default.
+The included GitHub Actions workflow runs every six hours at 25 minutes past the hour UTC and supports manual runs. Once it is on the default branch with Actions enabled, it fetches sources, tests the build, commits changed reports, and saves the standalone site as an artifact. The repository must permit the workflow to write to the default branch. A total source failure leaves the archive intact and fails the refresh. The importer logs a conflict if two sources name different regions for the same leader, date and country. It preserves the first entry. If the archive changes on disk during a refresh, the importer stops before replacing it. Review the changes and run the refresh again.
+
+The Actions job summary separates failed pages from pages that returned no matching visits. The log lists each publisher URL so you can investigate a partial failure. The workflow does not publish a public site by default.
 
 To host the refreshed build on GitHub Pages, choose GitHub Actions as the Pages source and set the repository variable `PUBLISH_PAGES` to `true`. Then run the refresh workflow. The optional deployment job uses the tested build directly.
 
