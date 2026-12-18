@@ -297,6 +297,12 @@ for (const [width, height] of [
     await waitForElement('.recent h2')
     assert.match(one('.recent h2').textContent, /Vatican City/)
     assert.equal(one('select').value, '2026-11-30')
+    await click('.profile-history')
+    await waitForElement('.coverage')
+    assert.equal(one('[aria-label="Filter by leader"]').value, 'de')
+    assert.equal(one('select').value, '2026-11-30')
+    assert.equal(one('.coverage dd').textContent, '1')
+    assert.ok(all('.activity article').every((el) => el.textContent.includes('Friedrich Merz')))
     assert.deepEqual(errors, [])
   })
 }

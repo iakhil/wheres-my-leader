@@ -1630,3 +1630,27 @@ dialog .credits {
 .static-reports a {
   color: #164597;
 }
+
+.profile-history {
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  background: var(--tint);
+  color: var(--brand);
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.profile-history svg:last-child {
+  margin-left: auto;
+}
+.profile-history:hover {
+  text-decoration: underline;
+}
+@media print {
+  .profile-history {
+    display: none;
+  }
+}

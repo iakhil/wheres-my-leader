@@ -251,7 +251,7 @@ function Source({ report }) {
     </a>
   )
 }
-function Details({ leader, close, fromActivity, preview, setPreview }) {
+function Details({ leader, close, fromActivity, preview, setPreview, openHistory }) {
   const { id, name, role, country, latest, reports, newest } = leader
   const historical = latest.date < newest.date
   const ref = useRef(null)
@@ -317,6 +317,17 @@ function Details({ leader, close, fromActivity, preview, setPreview }) {
         <Info size={16} />
         The report describes a past visit. The leader’s current location is unknown.
       </p>
+      <button
+        className="profile-history"
+        onClick={openHistory}
+        aria-label={'View report summary for ' + name}
+      >
+        <ChartColumn size={18} />
+        {reports.length} {reports.length === 1 ? 'report' : 'reports'} ·{' '}
+        {new Set(reports.map((r) => r.country)).size}{' '}
+        {new Set(reports.map((r) => r.country)).size === 1 ? 'country' : 'countries'}
+        <ArrowRight size={16} />
+      </button>
       {reports.length > 1 && (
         <div className="timeline">
           <h3>{reports[1]?.date === latest.date ? 'Other reports' : 'Previous reports'}</h3>
@@ -841,6 +852,11 @@ function App() {
             {selected ? (
               <Details
                 leader={selected}
+                openHistory={() => {
+                  navigate('activity')
+                  setDate(mapDate)
+                  setActivityReturn({ leaderId: selected.id, summary: true, scrollTop: 0 })
+                }}
                 close={closeProfile}
                 fromActivity={!!activityReturn}
                 preview={preview}
