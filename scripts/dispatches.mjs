@@ -89,7 +89,7 @@ function pressArticle(href, base) {
   return url.origin + url.pathname
 }
 
-export function articleLinks(html) {
+export function articleLinks(html, roster = leaders) {
   const $ = load(html)
   const urls = new Set()
   $('a[href]').each((_, el) => {
@@ -98,7 +98,7 @@ export function articleLinks(html) {
     const url = new URL(href)
     if (!/-(?:lands|arrives|reaches|landed|arrived|reached)-/.test(url.pathname)) return
     const words = url.pathname.split('-')
-    if (leaders.some((l) => words.includes(l.label.toLowerCase()))) urls.add(href)
+    if (roster.some((l) => words.includes(l.label.toLowerCase()))) urls.add(href)
   })
   return [...urls].slice(0, 5)
 }

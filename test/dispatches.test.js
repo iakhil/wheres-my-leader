@@ -187,3 +187,9 @@ test('country abbreviations stay inside the lead but later sentences are exclude
     )
   }
 })
+
+test('focused discovery ignores headlines for other leaders', () => {
+  const html = '<a href="' + article + '">news</a>'
+  assert.deepEqual(articleLinks(html, [{ label: 'Carney' }]), [])
+  assert.deepEqual(articleLinks(html, [{ label: 'Modi' }]), [article])
+})

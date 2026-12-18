@@ -15,6 +15,7 @@ Open the URL printed by Vite. To get a portable offline copy, run `npm run build
 
 - `npm test` builds the site, exercises the offline app in jsdom at two map widths, and checks the report parsers and archive.
 - `npm run refresh -- --dry-run` fetches sources and prints the proposed additions without changing the archive. If you set `X_BEARER_TOKEN`, this also calls X.
+- `npm run refresh -- --leader in --dry-run` previews one leader. Use an ID from `src/leaders.json`. Omit `--dry-run` to save new entries for that leader.
 - `npm run refresh` requests public pages and updates `src/reports.json`. Run the build again after refreshing to update the offline copy.
 - `npm run preview` serves the last production build.
 

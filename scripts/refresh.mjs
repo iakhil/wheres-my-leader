@@ -16,14 +16,19 @@ import {
   press,
 } from './dispatches.mjs'
 
-const { values } = parseArgs({ options: { 'dry-run': { type: 'boolean', default: false } } })
+const { values } = parseArgs({
+  options: { 'dry-run': { type: 'boolean', default: false }, leader: { type: 'string' } },
+})
+const selected = leaders.filter((l) => values.leader === undefined || values.leader === l.id)
+if (!selected.length) throw Error('Choose a leader ID from: ' + leaders.map((l) => l.id).join(', '))
+const include = (id) => selected.some((l) => l.id === id)
 const preview = values['dry-run']
 const path = new URL('../src/reports.json', import.meta.url)
 const snapshot = await readFile(path, 'utf8')
 const reports = JSON.parse(snapshot)
 const stories = new Set()
 function discover(html) {
-  for (const url of articleLinks(html)) {
+  for (const url of articleLinks(html, selected)) {
     if (stories.has(url)) continue
     stories.add(url)
     sources.push([url, (html) => parseDispatch(html, url)])
@@ -31,15 +36,19 @@ function discover(html) {
   return []
 }
 const sources = [
-  [indiaNews, parseStatements],
-  [indiaNews + 'page/2/', parseStatements],
+  ...(include('in')
+    ? [
+        [indiaNews, parseStatements],
+        [indiaNews + 'page/2/', parseStatements],
+      ]
+    : []),
   [press, discover],
   [new URL('../world/', press).href, discover],
-  [indiaURL, parseIndia],
-  [usURL, parseGallery],
-  ...leaders.map((leader) => [wikiURL(leader), (html) => parseTrips(html, leader)]),
+  ...(include('in') ? [[indiaURL, parseIndia]] : []),
+  ...(include('us') ? [[usURL, parseGallery]] : []),
+  ...selected.map((leader) => [wikiURL(leader), (html) => parseTrips(html, leader)]),
 ]
-if (process.env.X_BEARER_TOKEN) {
+if (include('in') && process.env.X_BEARER_TOKEN) {
   try {
     const links = await discoverReleases(process.env.X_BEARER_TOKEN)
     console.log('X discovered', links.length, 'official release links')
@@ -63,7 +72,7 @@ for (const [url, parse, officialLink] of sources) {
             : 'WheresMyLeader/0.1 (https://github.com/iakhil/wheres-my-leader; historical travel archive)',
       },
     })
-    const entries = parse(await readPage(response))
+    const entries = parse(await readPage(response)).filter((report) => include(report.id))
     if (parse === discover) console.log(url, stories.size, 'candidate articles so far')
     else console.log(url, entries.length, 'reports')
     archive.addBatch(entries)
