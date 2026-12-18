@@ -723,7 +723,7 @@ function App() {
   const [sort, setSort] = useState('Latest')
   const [selectedReport, setSelectedReport] = useState(() => readVisit(location.hash))
   const [missingVisit, setMissingVisit] = useState(
-    () => location.hash.startsWith('#visit=') && !selectedReport,
+    () => /^#(visit|activity)=/.test(location.hash) && !selectedReport && !activityReturn,
   )
   const [date, setDate] = useState(activityReturn?.date ?? selectedReport?.date ?? dates[0])
   const [hover, onHover] = useState(null)
@@ -745,8 +745,8 @@ function App() {
     function openLink() {
       listPosition.current = null
       const report = readVisit(location.hash)
-      setMissingVisit(location.hash.startsWith('#visit=') && !report)
       const activity = readActivity(location.hash)
+      setMissingVisit(/^#(visit|activity)=/.test(location.hash) && !report && !activity)
       setPage(activity ? 'activity' : 'map')
       setActivityReturn(activity)
       setActivityKey((key) => key + 1)
@@ -764,7 +764,7 @@ function App() {
     if (page !== 'map') return
     if (selected || /^#(visit|activity)=/.test(location.hash))
       replaceFragment(selected ? visitHash(selected.latest) : '')
-  }, [selected?.latest, page])
+  }, [selected?.latest, page, activityKey])
   function clear() {
     setQuery('')
     setFilter('all')
@@ -840,8 +840,8 @@ function App() {
       </header>
       {missingVisit && (
         <div className="missing-visit" role="status">
-          <Info size={16} /> This visit isn’t in this archive. Showing the latest reports.
-          <button onClick={() => setMissingVisit(false)} aria-label="Dismiss missing visit notice">
+          <Info size={16} /> This link doesn’t match the archive. Showing the latest reports.
+          <button onClick={() => setMissingVisit(false)} aria-label="Dismiss unavailable link notice">
             <X size={16} />
           </button>
         </div>

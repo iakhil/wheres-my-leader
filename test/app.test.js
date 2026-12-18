@@ -301,6 +301,10 @@ for (const [width, height] of [
     assert.equal(one('[aria-label="Filter by leader"]').value, 'in')
     assert.equal(one('[aria-label="Filter by destination"]').value, 'Canada')
     assert.equal(one('select').value, '2026-12-12')
+    dom.window.location.hash = '#activity=2026-12-12&leaderId=invalid'
+    await waitForElement('.missing-visit')
+    assert.ok(!one('.activity'))
+    await click('.missing-visit button')
     dom.window.location.hash = '#visit=missing'
     await waitForElement('.missing-visit')
     assert.ok(!one('.profile'))

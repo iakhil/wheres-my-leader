@@ -45,3 +45,9 @@ test('activity bookmarks preserve filters and omit typed searches', () => {
   ])
     assert.equal(readActivity(invalid), undefined)
 })
+
+test('a link cannot combine report selection with an Activity view', () => {
+  const mixed = '#activity=2026-11-30&visit=de&date=2026-11-30&country=Italy'
+  assert.equal(readActivity(mixed), undefined)
+  assert.equal(readVisit(mixed), undefined)
+})
