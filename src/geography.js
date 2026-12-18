@@ -114,3 +114,38 @@ export function markers(leaders, transform, width, height, compact) {
   }
   return placed
 }
+
+// Match the desktop preview width and reserve space for a multi-line purpose.
+export function previewPosition(pin, pins, width, height) {
+  const cardWidth = 246
+  const halfHeight = 98
+  const center = pin.y - 26
+  const bounds = (value, min, max) => Math.max(min, Math.min(value, max))
+  let best
+  for (const x of [pin.x + 48, pin.x - cardWidth - 48, pin.x - cardWidth / 2]) {
+    for (const y of [
+      center,
+      center + halfHeight + 65,
+      center - halfHeight - 46,
+      76 + halfHeight,
+      height - 110 - halfHeight,
+    ]) {
+      const left = bounds(x, 12, width - 78 - cardWidth)
+      const top = bounds(y, 76 + halfHeight, height - 110 - halfHeight)
+      const distance = Math.hypot(left + cardWidth / 2 - pin.x, top - center)
+      let score = distance
+      for (const other of pins) {
+        if (
+          other.x + 40 < left ||
+          other.x - 40 > left + cardWidth ||
+          other.y + 24 < top - halfHeight ||
+          other.y - 62 > top + halfHeight
+        )
+          continue
+        score += other === pin ? 100000 : 1000
+      }
+      if (!best || score < best.score) best = { left, top, score }
+    }
+  }
+  return { left: best.left, top: best.top }
+}

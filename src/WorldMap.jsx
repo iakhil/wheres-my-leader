@@ -2,7 +2,7 @@ import React, { memo, useEffect, useRef, useState } from 'react'
 import { select } from 'd3-selection'
 import { zoom, zoomIdentity } from 'd3-zoom'
 import { Plus, Minus, Maximize, Layers, Check, RotateCcw, PanelTopClose, PanelTopOpen } from 'lucide-react'
-import { anchors, paths, projection, markers, grid, coast } from './geography'
+import { anchors, paths, projection, markers, grid, coast, previewPosition } from './geography'
 import useDisclosure from './useDisclosure'
 import Portrait from './Portrait'
 import { locationLabel, dateLabel } from './model'
@@ -254,12 +254,7 @@ export default function WorldMap({ leaders, selected, hover, onHover, onSelect, 
           <div
             className="map-preview pop"
             aria-hidden="true"
-            style={{
-              top: Math.max(178, Math.min(previewPin.y - 26, height - 210)),
-              ...(previewPin.x < width / 2
-                ? { left: previewPin.x + 48 }
-                : { right: width - previewPin.x + 48 }),
-            }}
+            style={previewPosition(previewPin, pins, width, height)}
           >
             <strong>{previewPin.leader.name}</strong>
             <span>{locationLabel(previewPin.leader.latest)}</span>
