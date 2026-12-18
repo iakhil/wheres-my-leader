@@ -1,6 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createArchive } from '../scripts/archive.mjs'
+import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { createArchive, saveArchive } from '../scripts/archive.mjs'
 import reports from '../src/reports.json' with { type: 'json' }
 
 test('reviewed entries win and new visits are deduplicated across batches', () => {
@@ -107,4 +111,18 @@ test('overlapping reports flag different named regions but ignore missing detail
   archive.addBatch([original, other, { ...original, region: '' }])
   assert.deepEqual(archive.conflicts, [{ existing: original, report: other }])
   assert.deepEqual(archive.merged(), [original])
+})
+
+test('save detects an intervening edit and preserves a concurrent writer’s file', async (t) => {
+  const folder = await mkdtemp(join(tmpdir(), 'archive-'))
+  t.after(() => rm(folder, { recursive: true, force: true }))
+  const path = pathToFileURL(join(folder, 'reports.json'))
+  await writeFile(path, 'edited')
+  await assert.rejects(saveArchive(path, 'before', []), /changed/)
+  assert.equal(await readFile(path, 'utf8'), 'edited')
+  await saveArchive(path, 'edited', [])
+  const temp = new URL('./reports.json.tmp', path)
+  await writeFile(temp, 'busy')
+  await assert.rejects(saveArchive(path, '[]\n', []), { code: 'EEXIST' })
+  assert.equal(await readFile(temp, 'utf8'), 'busy')
 })

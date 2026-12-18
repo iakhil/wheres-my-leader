@@ -1,3 +1,4 @@
+import { readFile, writeFile, rename, rm } from 'node:fs/promises'
 import leaders from '../src/leaders.json' with { type: 'json' }
 import { anchors } from '../src/geography.js'
 
@@ -66,4 +67,17 @@ export function createArchive(records) {
   }
   const merged = () => [...records, ...additions].sort((a, b) => b.date.localeCompare(a.date))
   return { additions, review, conflicts, addBatch, merged }
+}
+
+export async function saveArchive(path, snapshot, records) {
+  const temp = new URL('./reports.json.tmp', path)
+  await writeFile(temp, JSON.stringify(records, null, 2) + '\n', { flag: 'wx' })
+  try {
+    if ((await readFile(path, 'utf8')) !== snapshot)
+      throw Error('Archive changed during refresh. Run the refresh again.')
+    await rename(temp, path)
+  } catch (error) {
+    await rm(temp, { force: true })
+    throw error
+  }
 }

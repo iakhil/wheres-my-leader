@@ -1,7 +1,7 @@
 import { fetchPage, readPage } from './publisher.mjs'
-import { createArchive } from './archive.mjs'
+import { createArchive, saveArchive } from './archive.mjs'
 import { parseArgs } from 'node:util'
-import { appendFile, readFile, writeFile, rename } from 'node:fs/promises'
+import { appendFile, readFile } from 'node:fs/promises'
 import { setTimeout as sleep } from 'node:timers/promises'
 import leaders from '../src/leaders.json' with { type: 'json' }
 import { indiaURL, usURL, wikiURL, parseTrips, parseGallery, parseIndia } from './sources.mjs'
@@ -19,7 +19,8 @@ import {
 const { values } = parseArgs({ options: { 'dry-run': { type: 'boolean', default: false } } })
 const preview = values['dry-run']
 const path = new URL('../src/reports.json', import.meta.url)
-const reports = JSON.parse(await readFile(path, 'utf8'))
+const snapshot = await readFile(path, 'utf8')
+const reports = JSON.parse(snapshot)
 const stories = new Set()
 function discover(html) {
   for (const url of articleLinks(html)) {
@@ -114,9 +115,7 @@ if (preview) {
   console.log('Preview only. Archive unchanged.')
   console.log(JSON.stringify(archive.additions, null, 2))
 } else if (archive.additions.length) {
-  const temp = new URL('./reports.json.tmp', path)
-  await writeFile(temp, JSON.stringify(archive.merged(), null, 2) + '\n')
-  await rename(temp, path)
+  await saveArchive(path, snapshot, archive.merged())
 }
 console.log(
   `${preview ? 'Would add' : 'Added'} ${archive.additions.length} reports from ${matched} usable sources.`,
