@@ -26,3 +26,21 @@ export async function fetchPage(url, options, request = fetch, wait = sleep) {
     await wait(Math.max(1000, delay))
   }
 }
+
+export async function readPage(response, limit = 8 * 1024 * 1024) {
+  const mime = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase()
+  if (mime && !['text/html', 'application/xhtml+xml'].includes(mime)) {
+    await response.body?.cancel()
+    throw Error('Expected an HTML page')
+  }
+  if (!response.body) throw Error('No page body')
+  let bytes = 0
+  const decoder = new TextDecoder()
+  let html = ''
+  for await (const chunk of response.body) {
+    bytes += chunk.byteLength
+    if (bytes > limit) throw Error('Page size limit exceeded')
+    html += decoder.decode(chunk, { stream: true })
+  }
+  return html + decoder.decode()
+}

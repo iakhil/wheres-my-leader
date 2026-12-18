@@ -1,4 +1,4 @@
-import { fetchPage } from './publisher.mjs'
+import { fetchPage, readPage } from './publisher.mjs'
 import { createArchive } from './archive.mjs'
 import { parseArgs } from 'node:util'
 import { appendFile, readFile, writeFile, rename } from 'node:fs/promises'
@@ -62,7 +62,7 @@ for (const [url, parse, officialLink] of sources) {
             : 'WheresMyLeader/0.1 (https://github.com/iakhil/wheres-my-leader; historical travel archive)',
       },
     })
-    const entries = parse(await response.text())
+    const entries = parse(await readPage(response))
     if (parse === discover) console.log(url, stories.size, 'candidate articles so far')
     else console.log(url, entries.length, 'reports')
     archive.addBatch(entries)

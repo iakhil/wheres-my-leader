@@ -33,7 +33,7 @@ test('bad source batches cannot partially change the archive', () => {
   }
 })
 
-import { fetchPage } from '../scripts/publisher.mjs'
+import { fetchPage, readPage } from '../scripts/publisher.mjs'
 test('temporary publisher failures honor short retry delays and keep redirect restrictions', async () => {
   const delays = []
   let count = 0
@@ -90,4 +90,12 @@ test('redirected source content must belong to the original publisher', async ()
     Object.defineProperty(new Response('data'), 'url', { value: 'https://example.org/new' })
   await assert.rejects(fetchPage('https://example.net/page', {}, request), /publisher redirect/)
   assert.equal(await (await fetchPage('https://example.org/page', {}, request)).text(), 'data')
+})
+
+test('publisher body limits count bytes even without a content length', async () => {
+  const response = () => new Response('éé', { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+  assert.equal(await readPage(response(), 4), 'éé')
+  await assert.rejects(readPage(response(), 3), /size limit/)
+  await assert.rejects(readPage(Response.json({})), /HTML/)
+  await assert.rejects(readPage(new Response(null)), /No page body/)
 })
