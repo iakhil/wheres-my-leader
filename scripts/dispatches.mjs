@@ -143,7 +143,13 @@ export function parseDispatch(html, href, now = Date.now()) {
   if (!Number.isFinite(Date.parse(calendarDay)) || day(calendarDay) !== calendarDay) return []
   const time = Date.parse(published)
   if (!Number.isFinite(time) || time > now || time < Date.UTC(2026, 0, 1)) return []
-  const lead = clean(article.articleBody).split(/(?<=[.!?])(?:\s+|(?=[A-Z]))/)[0]
+  const lead = clean(article.articleBody)
+    .replace(
+      /\b(?:U\.S\.A|U\.S|U\.K|U\.A\.E)\.(?=,|\s+(?:for|on|to|President|Prime Minister)\b)/gi,
+      (abbr) => abbr.replaceAll('.', ''),
+    )
+    .replace(/\b(Mr|Mrs|Ms|Dr)\.\s+/g, '$1 ')
+    .split(/(?<=[.!?])(?:\s+|(?=[A-Z]))/)[0]
   const arrival = lead.match(
     /\b(?:has )?(?:landed in|arrived in|reached) (.+?) (?:for|to attend|to participate in|on) (.+)/i,
   )
@@ -152,7 +158,7 @@ export function parseDispatch(html, href, now = Date.now()) {
   const leader = leaders.find((l) => subject.endsWith(l.name))
   if (!leader || speculative(subject)) return []
   const parts = arrival[1].replace(/,$/, '').split(', ')
-  const country = destination(parts.at(-1))
+  const country = destination(parts.at(-1).replace(/^the /i, ''))
   const description = purpose(arrival[2])
   if (!country || !description) return []
   // A publication day is evidence of a report, never a prediction of how long a visit lasts.

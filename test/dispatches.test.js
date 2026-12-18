@@ -176,3 +176,14 @@ test('press parser also validates direct calls and drops tracking and fragment d
   }
   assert.equal(parseDispatch(structured(story), article + '?ref=mail#extra', now)[0].url, article)
 })
+
+test('country abbreviations stay inside the lead but later sentences are excluded', () => {
+  for (const place of ['U.S.', 'U.S.A.', 'U.K.', 'U.A.E.']) {
+    const articleBody = 'Mr. Narendra Modi arrived in the ' + place + ' for the G20 summit.'
+    assert.equal(parseDispatch(structured({ ...story, articleBody }), article, now).length, 1, place)
+    assert.deepEqual(
+      parseDispatch(structured({ ...story, articleBody: 'A correction. ' + articleBody }), article, now),
+      [],
+    )
+  }
+})
