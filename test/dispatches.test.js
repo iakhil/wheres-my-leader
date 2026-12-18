@@ -165,3 +165,14 @@ test('denials and unconfirmed leads cannot create visits', () => {
     )
   }
 })
+
+test('press parser also validates direct calls and drops tracking and fragment data', () => {
+  for (const url of [
+    'https://example.org/news/india/story/',
+    article.replace('https://', 'https://name@'),
+    article.replace('https:', 'http:'),
+  ]) {
+    assert.deepEqual(parseDispatch(structured(story), url, now), [])
+  }
+  assert.equal(parseDispatch(structured(story), article + '?ref=mail#extra', now)[0].url, article)
+})

@@ -77,16 +77,28 @@ export function parseOfficialPage(html, href, now = Date.now()) {
 
 // Only follow article URLs on the publisher's own site. Search results and
 // headlines can nominate a story but cannot create a report.
+function pressArticle(href, base) {
+  const url = URL.parse(href, base)
+  if (
+    url?.origin !== new URL(press).origin ||
+    url.username ||
+    url.password ||
+    !/^\/news\/[a-z-]+\/[a-z0-9-]+\/?$/.test(url.pathname)
+  )
+    return
+  return url.origin + url.pathname
+}
+
 export function articleLinks(html) {
   const $ = load(html)
   const urls = new Set()
   $('a[href]').each((_, el) => {
-    const url = URL.parse($(el).attr('href'), press)
-    if (url?.origin !== new URL(press).origin || !/^\/news\/[a-z-]+\/[a-z0-9-]+\/?$/.test(url.pathname))
-      return
+    const href = pressArticle($(el).attr('href'), press)
+    if (!href) return
+    const url = new URL(href)
     if (!/-(?:lands|arrives|reaches|landed|arrived|reached)-/.test(url.pathname)) return
     const words = url.pathname.split('-')
-    if (leaders.some((l) => words.includes(l.label.toLowerCase()))) urls.add(url.origin + url.pathname)
+    if (leaders.some((l) => words.includes(l.label.toLowerCase()))) urls.add(href)
   })
   return [...urls].slice(0, 5)
 }
@@ -114,7 +126,9 @@ function newsArticle($) {
 
 // Require the named leader as the subject, a past-tense arrival, an explicit
 // country and purpose, and a publication timestamp. Retain no article text.
-export function parseDispatch(html, url, now = Date.now()) {
+export function parseDispatch(html, href, now = Date.now()) {
+  const url = pressArticle(href)
+  if (!url) return []
   const article = newsArticle(load(html))
   if (!article || typeof article.articleBody !== 'string') return []
   // Local timestamp interpretation differs between the scheduled runner and a reader's computer.
