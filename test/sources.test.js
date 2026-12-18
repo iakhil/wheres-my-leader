@@ -142,3 +142,10 @@ test('country normalization remains an exact lookup without inferring a city', (
   assert.equal(destination('Paris, France'), undefined)
   assert.equal(destination('New York'), undefined)
 })
+
+test('archive delays reject rolled-over dates and non-calendar timestamps', () => {
+  for (const date of ['2026-02-29', '2026-04-31', '2026-02-01T00:00:00Z', '2026-2-1', null]) {
+    assert.equal(eligible(date, now), false)
+  }
+  assert.equal(eligible('2028-02-29', Date.parse('2028-03-03T12:00:00Z')), true)
+})

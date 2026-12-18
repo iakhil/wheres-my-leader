@@ -108,7 +108,13 @@ export function endDate(value, year) {
 
 export function eligible(date, now = Date.now()) {
   // Wait 48 hours after the end of the reported day, allowing for UTC−12.
-  return !!date && date >= '2026-01-01' && Date.parse(date) + 84 * 3600_000 <= now
+  if (typeof date !== 'string' || !/^20\d{2}-\d{2}-\d{2}$/.test(date) || date < '2026-01-01') return false
+  const start = Date.parse(date)
+  return (
+    Number.isFinite(start) &&
+    new Date(start).toISOString().slice(0, 10) === date &&
+    start + 84 * 3600_000 <= now
+  )
 }
 
 function excludedEvent(text) {
