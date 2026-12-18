@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Check, Link2 } from 'lucide-react'
 import { visitHash } from './visitLinks'
 
-export default function CopyVisitLink({ report }) {
+export default function CopyVisitLink({ report, fragment, label = 'Copy link' }) {
   const [status, setStatus] = useState('idle')
   const field = useRef(null)
   useEffect(() => {
@@ -15,7 +15,7 @@ export default function CopyVisitLink({ report }) {
 
   if (!['http:', 'https:'].includes(location.protocol)) return null
   const url = new URL(location.pathname, location.origin)
-  url.hash = visitHash(report)
+  url.hash = fragment ?? visitHash(report)
   async function copy() {
     try {
       await navigator.clipboard.writeText(url.href)
@@ -36,7 +36,7 @@ export default function CopyVisitLink({ report }) {
         ) : (
           <>
             <Link2 size={15} />
-            Copy link
+            {label}
           </>
         )}
       </button>

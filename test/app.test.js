@@ -172,6 +172,13 @@ for (const [width, height] of [
     start.value = ''
     start.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
     await wait(30)
+    if (width > 600) {
+      await click('.activity-share .copy-link')
+      assert.equal(
+        one('.activity-share input').value,
+        'https://example.test/wheres-my-leader/#activity=2026-05-02',
+      )
+    } else assert.ok(!one('.activity-share button'))
     const latestHeading = one('.activity > div > h3').textContent
     await click('.activity-order .sort-button')
     assert.equal(all('.activity > div > h3').at(-1).textContent, latestHeading)

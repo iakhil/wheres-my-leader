@@ -1066,8 +1066,57 @@ dialog p {
   align-items: baseline;
   gap: 14px;
 }
-.csv {
+.activity-share {
   margin-left: auto;
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  position: relative;
+}
+.activity-share small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.activity-share .copy-field {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 5;
+  width: min(290px, 70vw);
+  background: var(--bg);
+  padding: 12px;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+@media (max-width: 540px) {
+  .activity-title {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .activity-share {
+    order: 2;
+    flex-basis: 100%;
+    align-items: center;
+    flex-direction: row;
+    gap: 10px;
+  }
+  .activity-share:empty {
+    display: none;
+  }
+  .activity-share .copy-field {
+    left: 0;
+    right: auto;
+  }
+  .activity-title .csv {
+    margin-left: auto;
+  }
+}
+@media print {
+  .activity-share {
+    display: none;
+  }
+}
+.csv {
   font-size: 13px;
   font-weight: 600;
   color: var(--brand);

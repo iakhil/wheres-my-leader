@@ -471,6 +471,10 @@ function Activity({ date, setDate, onSelect, previous }) {
           <span role="status">
             {entries.length} {entries.length === 1 ? 'report' : 'reports'}
           </span>
+          <div className="activity-share">
+            <CopyVisitLink key={fragment} fragment={fragment} label="Copy filters" />
+            {query && location.protocol !== 'file:' && <small>Search text excluded</small>}
+          </div>
           <button
             className="csv"
             disabled={!entries.length}
