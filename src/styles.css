@@ -1765,3 +1765,12 @@ dialog .credits {
     display: none;
   }
 }
+
+.report-lag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sub);
+  font-size: 12px;
+  margin: 9px 0;
+}

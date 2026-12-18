@@ -8,6 +8,10 @@ const formattedDate = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 })
 export const dateLabel = (date) => formattedDate.format(new Date(date))
+export function reportLag(date, cutoff) {
+  const days = (Date.parse(cutoff) - Date.parse(date)) / 86400000
+  return days > 0 ? days + (days === 1 ? ' day' : ' days') + ' before ' + dateLabel(cutoff) : ''
+}
 export const locationLabel = (report) => [report.region, report.country].filter(Boolean).join(', ')
 export const sourceName = (report) => new URL(report.url).hostname.replace(/^www\./, '')
 export const destinations = [...new Set(reports.map((r) => r.country))].sort()

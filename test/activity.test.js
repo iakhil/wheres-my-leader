@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { activityThrough, dates, asOf } from '../src/model.js'
+import { activityThrough, dates, asOf, reportLag } from '../src/model.js'
 
 test('Activity combines terms across fields and respects the archive date', () => {
   const query = '  SUMMIT  modi Florida   tribuneindia.com '
@@ -75,4 +75,10 @@ test('exact destination and leader filters separate host and visitor reports', (
     }).length,
     0,
   )
+})
+
+test('report lag uses calendar days across leap years and time changes', () => {
+  assert.equal(reportLag('2028-02-28', '2028-03-01'), '2 days before Mar 1, 2028')
+  assert.equal(reportLag('2026-03-08', '2026-03-09'), '1 day before Mar 9, 2026')
+  assert.equal(reportLag('2026-12-01', '2026-12-01'), '')
 })

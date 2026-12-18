@@ -40,6 +40,7 @@ import {
   locationLabel,
   sourceName,
   activityThrough,
+  reportLag,
   publishers,
   archive,
   destinations,
@@ -252,9 +253,11 @@ function Source({ report }) {
     </a>
   )
 }
-function Details({ leader, close, fromActivity, preview, setPreview, openHistory }) {
+function Details({ leader, close, fromActivity, preview, setPreview, openHistory, cutoff }) {
   const { id, name, role, country, latest, reports, newest } = leader
   const historical = latest.date < newest.date
+  const lag = reportLag(latest.date, cutoff)
+  const countries = new Set(reports.map((r) => r.country)).size
   const ref = useRef(null)
   useEffect(() => {
     ref.current.focus({ preventScroll: true })
@@ -305,9 +308,15 @@ function Details({ leader, close, fromActivity, preview, setPreview, openHistory
           {locationLabel(latest)}
         </h2>
         <div className="meta">
-          {dateLabel(latest.date)}
+          <time dateTime={latest.date}>{dateLabel(latest.date)}</time>
           <VisitBadge abroad={latest.abroad} />
         </div>
+        {lag && (
+          <div className="report-lag">
+            <Clock3 size={14} />
+            {lag}
+          </div>
+        )}
         <p>{latest.purpose}</p>
         <div className="report-actions">
           <Source report={latest} />
@@ -324,9 +333,8 @@ function Details({ leader, close, fromActivity, preview, setPreview, openHistory
         aria-label={'View report summary for ' + name}
       >
         <ChartColumn size={18} />
-        {reports.length} {reports.length === 1 ? 'report' : 'reports'} ·{' '}
-        {new Set(reports.map((r) => r.country)).size}{' '}
-        {new Set(reports.map((r) => r.country)).size === 1 ? 'country' : 'countries'}
+        {reports.length} {reports.length === 1 ? 'report' : 'reports'} · {countries}{' '}
+        {countries === 1 ? 'country' : 'countries'}
         <ArrowRight size={16} />
       </button>
       {reports.length > 1 && (
@@ -897,6 +905,7 @@ function App() {
             {selected ? (
               <Details
                 leader={selected}
+                cutoff={mapDate}
                 openHistory={() => {
                   navigate('activity')
                   setDate(mapDate)
