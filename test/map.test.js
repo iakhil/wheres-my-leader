@@ -43,3 +43,18 @@ test('a compact preview can fit between two occupied rows', () => {
   const card = previewPosition(pin, [pin, lower, { x: 351, y: 303 }, { x: 95, y: 215 }], 794, 688, 104)
   assert.ok(card.top - 52 > pin.y + 24 && card.top + 52 < lower.y - 62)
 })
+
+test('surrounded portrait leaves all faces visible in the 794 by 688 map', () => {
+  const pin = { x: 153, y: 289 }
+  const pins = [
+    pin,
+    { x: 77, y: 289 },
+    { x: 95, y: 212 },
+    { x: 223, y: 480 },
+    { x: 350, y: 307 },
+    { x: 357, y: 230 },
+  ]
+  const { left, top } = previewPosition(pin, pins, 794, 688, 104)
+  for (const p of pins)
+    assert.ok(p.x + 27 < left || p.x - 27 > left + 246 || p.y < top - 52 || p.y - 54 > top + 52)
+})

@@ -137,14 +137,10 @@ export function previewPosition(pin, pins, width, height, cardHeight = 196) {
       const distance = Math.hypot(left + cardWidth / 2 - pin.x, top - center)
       let score = distance
       for (const other of pins) {
-        if (
-          other.x + 40 < left ||
-          other.x - 40 > left + cardWidth ||
-          other.y + 24 < top - halfHeight ||
-          other.y - 62 > top + halfHeight
-        )
-          continue
-        score += other === pin ? 100000 : 1000
+        // A few pixels of shadow overlap cost less than covering a face.
+        const overlapX = Math.min(left + cardWidth, other.x + 40) - Math.max(left, other.x - 40)
+        const overlapY = Math.min(top + halfHeight, other.y + 24) - Math.max(top - halfHeight, other.y - 62)
+        if (overlapX > 0 && overlapY > 0) score += other === pin ? 100000 : 1000 + overlapX * overlapY
       }
       if (!best || score < best.score) best = { left, top, score }
     }
