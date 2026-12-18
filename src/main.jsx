@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
+  SlidersHorizontal,
   ChartColumn,
   ArrowLeft,
   ArrowUp,
@@ -404,6 +405,13 @@ function Activity({ date, setDate, onSelect, previous }) {
   const [destination, setDestination] = useState(previous?.destination ?? '')
   const [publisher, setPublisher] = useState(previous?.publisher ?? '')
   const [from, setFrom] = useState(previous?.from ?? '')
+  const [expanded, setExpanded] = useState(previous?.expanded ?? false)
+  const selections = [
+    archive.find((l) => l.id === leaderId)?.name,
+    destination,
+    from && 'From ' + dateLabel(from),
+    publisher,
+  ].filter(Boolean)
   const [summary, setSummary] = useState(previous?.summary ?? false)
   const [oldest, setOldest] = useState(previous?.oldest ?? false)
   const fragment = activityHash({ date, from, leaderId, destination, publisher, filter, oldest, summary })
@@ -504,11 +512,28 @@ function Activity({ date, setDate, onSelect, previous }) {
             label="Search leader, place, purpose or source"
             placeholder="Search reports"
           />
-          <DateMenu date={date} setDate={changeEnd} />
+          <div className="activity-dates">
+            <DateMenu date={date} setDate={changeEnd} />
+            <button
+              className="toggle-refine"
+              aria-controls="refinements"
+              aria-label="Report filters"
+              aria-expanded={expanded}
+              onClick={() => setExpanded(!expanded)}
+            >
+              <SlidersHorizontal size={16} />
+              <span>Filters</span>
+            </button>
+          </div>
         </div>
         <div className="activity-refine">
           <VisitFilters {...{ filter, setFilter, abroad }} total={matches.length} />
-          <div className="refinements">
+          {!expanded && selections.length > 0 && (
+            <button className="selections" onClick={() => setExpanded(true)}>
+              {selections.join(' · ')}
+            </button>
+          )}
+          <div id="refinements" className={'refinements' + (expanded ? ' expanded' : '')}>
             <label>
               Leader
               <select
@@ -621,6 +646,7 @@ function Activity({ date, setDate, onSelect, previous }) {
                     destination,
                     from,
                     oldest,
+                    expanded,
                     summary,
                     scrollTop: feed.current.scrollTop,
                   })

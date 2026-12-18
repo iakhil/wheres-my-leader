@@ -1703,3 +1703,65 @@ dialog .credits {
     display: none;
   }
 }
+
+.activity-dates {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.toggle-refine,
+.selections {
+  display: none;
+}
+@media screen and (max-width: 760px) {
+  .activity-dates {
+    width: 100%;
+  }
+  .activity-dates .date {
+    height: 42px;
+    padding: 0 9px;
+    gap: 6px;
+  }
+  .activity-dates .date-steps button {
+    width: 30px;
+  }
+  .activity-dates .date-steps {
+    padding: 0 2px;
+  }
+  .toggle-refine,
+  .selections {
+    display: flex;
+    color: var(--brand);
+    font-size: 13px;
+    font-weight: 600;
+    gap: 6px;
+  }
+  .toggle-refine {
+    border-radius: 10px;
+    padding: 10px;
+    min-width: 40px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+  }
+  .toggle-refine[aria-expanded='true'] {
+    background: var(--tint);
+    border-color: var(--brand);
+  }
+  .selections {
+    justify-content: start;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .refinements:not(.expanded) {
+    display: none;
+  }
+  .activity-refine {
+    gap: 10px;
+  }
+}
+@media (max-width: 359px) {
+  .toggle-refine span {
+    display: none;
+  }
+}
