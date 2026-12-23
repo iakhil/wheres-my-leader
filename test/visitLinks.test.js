@@ -58,3 +58,11 @@ test('only supported summary groupings round-trip in Activity links', () => {
   assert.equal(readActivity(activityHash({ ...options, group: 'unknown' })), undefined)
   assert.equal(activityHash({ ...options, summary: false }), '#activity=2026-12-13')
 })
+
+test('rolling windows cannot be combined with a fixed start or invalid duration', () => {
+  const options = { date: '2026-12-13', days: 30, summary: true }
+  const link = activityHash({ ...options, from: '2026-12-11' })
+  assert.deepEqual(readActivity(link), options)
+  assert.equal(readActivity(link + '&from=2026-12-11'), undefined)
+  assert.equal(readActivity('#activity=2026-12-13&days=31'), undefined)
+})

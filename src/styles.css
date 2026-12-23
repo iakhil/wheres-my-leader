@@ -1813,3 +1813,48 @@ dialog .credits {
   grid-column: 1/-1;
   color: var(--sub);
 }
+
+.activity-limits {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.periods {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.periods button {
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 9px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  white-space: nowrap;
+}
+.periods button:hover {
+  color: var(--brand);
+}
+.periods button[aria-pressed='true'] {
+  background: var(--bg);
+  color: var(--brand);
+  border-color: var(--line);
+  box-shadow: 0 1px 3px #1834520c;
+}
+@media screen and (max-width: 760px) {
+  .activity-limits {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .periods {
+    width: 100%;
+  }
+  .periods button {
+    flex: 1;
+    padding: 9px 3px;
+  }
+}

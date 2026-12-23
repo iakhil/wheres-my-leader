@@ -25,6 +25,7 @@ import {
   Check,
   Info,
 } from 'lucide-react'
+import { periods, reportWindow } from './periods'
 import { downloadReports } from './exportReports'
 import ActivitySummary from './ActivitySummary'
 import useDisclosure from './useDisclosure'
@@ -423,7 +424,17 @@ function Activity({ date, setDate, onSelect, previous }) {
   const [leaderId, setLeaderId] = useState(previous?.leaderId ?? '')
   const [destination, setDestination] = useState(previous?.destination ?? '')
   const [publisher, setPublisher] = useState(previous?.publisher ?? '')
-  const [from, setFrom] = useState(previous?.from ?? '')
+  const [days, setDays] = useState(previous?.days)
+  const [start, setStart] = useState(previous?.from ?? '')
+  const from = days ? reportWindow(date, days).from : start
+  function setFrom(value) {
+    setDays(undefined)
+    setStart(value)
+  }
+  function setPeriod(period) {
+    setStart('')
+    setDays(period)
+  }
   const [expanded, setExpanded] = useState(previous?.expanded ?? false)
   const selections = [
     archive.find((l) => l.id === leaderId)?.name,
@@ -437,6 +448,7 @@ function Activity({ date, setDate, onSelect, previous }) {
   const fragment = activityHash({
     date,
     from,
+    days,
     leaderId,
     destination,
     publisher,
@@ -557,7 +569,19 @@ function Activity({ date, setDate, onSelect, previous }) {
           </div>
         </div>
         <div className="activity-refine">
-          <VisitFilters {...{ filter, setFilter, abroad }} total={matches.length} />
+          <div className="activity-limits">
+            <VisitFilters {...{ filter, setFilter, abroad }} total={matches.length} />
+            <div className="periods" role="group" aria-label="Date range">
+              <button aria-pressed={!from} onClick={() => setPeriod(undefined)}>
+                All dates
+              </button>
+              {periods.map((period) => (
+                <button key={period} aria-pressed={days === period} onClick={() => setPeriod(period)}>
+                  {period} days
+                </button>
+              ))}
+            </div>
+          </div>
           {!expanded && selections.length > 0 && (
             <button className="selections" onClick={() => setExpanded(true)}>
               {selections.join(' · ')}
@@ -598,10 +622,15 @@ function Activity({ date, setDate, onSelect, previous }) {
               From
               <select
                 aria-label="Reports from"
-                value={from}
+                value={days ? 'window' : from}
                 onChange={(event) => setFrom(event.target.value)}
               >
                 <option value="">Beginning</option>
+                {days && (
+                  <option value="window" disabled>
+                    {dateLabel(from)}
+                  </option>
+                )}
                 {dates
                   .filter((d) => d <= date)
                   .map((d) => (
@@ -681,6 +710,7 @@ function Activity({ date, setDate, onSelect, previous }) {
                     leaderId,
                     destination,
                     from,
+                    days,
                     oldest,
                     expanded,
                     summary,

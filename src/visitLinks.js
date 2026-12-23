@@ -1,5 +1,7 @@
 import { archive, dates, destinations, publishers } from './model.js'
 
+import { periods } from './periods.js'
+
 // The archive keys visits by leader, day and country. A date alone can be ambiguous.
 export function visitHash({ id, date, country }) {
   return '#' + new URLSearchParams({ visit: id, date, country })
@@ -18,6 +20,7 @@ export function readVisit(hash) {
 export function activityHash({
   date,
   from,
+  days,
   leaderId,
   destination,
   publisher,
@@ -28,7 +31,8 @@ export function activityHash({
 }) {
   const params = new URLSearchParams({ activity: date })
   for (const [name, value] of Object.entries({
-    from,
+    from: days ? undefined : from,
+    days,
     leaderId,
     destination,
     publisher,
@@ -47,8 +51,10 @@ export function readActivity(hash) {
   const params = new URLSearchParams(hash.slice(1))
   const date = params.get('activity')
   if (!dates.includes(date)) return
+  if (params.has('days') && params.has('from')) return
   const result = { date }
   const choices = {
+    days: periods.map(String),
     from: dates.filter((d) => d <= date),
     leaderId: archive.map((l) => l.id),
     destination: destinations,
@@ -62,7 +68,7 @@ export function readActivity(hash) {
     if (params.getAll(key).length > 1) return
     if (key === 'activity') continue
     if (!Object.hasOwn(choices, key) || !choices[key].includes(value)) return
-    result[key] = key === 'summary' || key === 'oldest' ? true : value
+    result[key] = key === 'days' ? Number(value) : key === 'summary' || key === 'oldest' ? true : value
   }
   return result
 }
