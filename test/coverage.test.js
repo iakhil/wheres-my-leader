@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { groupReports, monthlyCoverage } from '../src/coverage.js'
+import { compareGroups, groupReports, monthlyCoverage } from '../src/coverage.js'
 const entry = (date, abroad = false) => ({ report: { date, abroad } })
 test('monthly bars include empty months and preserve the year boundary', () => {
   const months = monthlyCoverage([entry('2027-02-02'), entry('2026-12-31', true), entry('2026-12-12')])
@@ -32,4 +32,24 @@ test('grouping counts each report once, using stable IDs and source domains', ()
   assert.deepEqual(groupReports(rows, 'publisher'), [
     { key: 'example.org', label: 'example.org', count: 3 },
   ])
+})
+
+test('group changes include arrivals and departures from the results with zero counts', () => {
+  const visit = (country) => ({ report: { country } })
+  const entries = ['Italy', 'France', 'France'].map(visit)
+  const previous = ['Canada', 'Italy'].map(visit)
+  const groups = compareGroups(entries, previous, 'destination')
+  assert.deepEqual(
+    groups.map((g) => [g.key, g.count, g.prior, g.change]),
+    [
+      ['France', 2, 0, 2],
+      ['Italy', 1, 1, 0],
+      ['Canada', 0, 1, -1],
+    ],
+  )
+  assert.equal(
+    groups.reduce((sum, row) => sum + row.change, 0),
+    entries.length - previous.length,
+  )
+  assert.deepEqual(compareGroups([], [], 'publisher'), [])
 })

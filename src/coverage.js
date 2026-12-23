@@ -39,3 +39,16 @@ export function groupReports(entries, field) {
   }
   return [...groups.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'en'))
 }
+
+export function compareGroups(entries, previous, field) {
+  const current = groupReports(entries, field)
+  const earlier = new Map(groupReports(previous, field).map((group) => [group.key, group]))
+  const rows = current.map((group) => {
+    const prior = earlier.get(group.key)?.count ?? 0
+    earlier.delete(group.key)
+    return { ...group, prior, change: group.count - prior }
+  })
+  for (const { key, label, count } of earlier.values())
+    rows.push({ key, label, count: 0, prior: count, change: -count })
+  return rows
+}
