@@ -10,7 +10,7 @@ import reports from '../src/reports.json' with { type: 'json' }
 test('reviewed entries win and new visits are deduplicated across batches', () => {
   assert.equal(createArchive(reports).merged().length, reports.length)
   const known = reports[0]
-  const other = { ...known, country: 'France' }
+  const other = { ...known, country: known.country === 'France' ? 'Italy' : 'France' }
   const archive = createArchive([known])
   archive.addBatch([{ ...known, purpose: 'Changed' }, other])
   archive.addBatch([other])

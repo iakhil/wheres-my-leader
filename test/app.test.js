@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { setTimeout as wait } from 'node:timers/promises'
 import { JSDOM } from 'jsdom'
-import { archive } from '../src/model.js'
+import { archive, dates, dateLabel } from '../src/model.js'
 
 for (const [width, height] of [
   [1030, 775],
@@ -192,11 +192,21 @@ for (const [width, height] of [
     assert.equal(one('[aria-label="Reports through"]').value, '2026-04-25')
     await click('.periods button:nth-child(2)')
     await click('.summary-toggle')
+    const dayCount = Number(one('.month:last-child strong').textContent)
+    await click('.month:last-child')
+    assert.equal(all('.activity article').length, dayCount)
+    assert.equal(one('[aria-label="Reports from"]').value, '2026-04-25')
+    assert.equal(one('[aria-label="Reports through"]').value, '2026-04-25')
+    await click('.periods button:nth-child(2)')
+    await click('.summary-toggle')
     const cutoff = one('[aria-label="Reports through"]')
-    cutoff.value = '2026-01-12'
+    cutoff.value = dates.at(-1)
     cutoff.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
     await wait(30)
-    assert.equal(one('[aria-label="Reports from"]').selectedOptions[0].textContent, 'Jan 6, 2026')
+    assert.equal(
+      one('[aria-label="Reports from"]').selectedOptions[0].textContent,
+      dateLabel(Date.parse(dates.at(-1)) - 6 * 86400000),
+    )
     assert.ok(one('.insufficient'))
     assert.equal(all('.period-row').length, 0)
     await click('.summary-toggle')
@@ -367,7 +377,8 @@ for (const [width, height] of [
     assert.equal(one('[aria-label="Filter by destination"]').value, 'Canada')
     assert.equal(one('.chart-heading select').value, 'publisher')
     assert.equal(one('select').value, '2026-12-12')
-    dom.window.location.hash = '#activity=2026-12-13&days=7&leaderId=de&summary=true'
+    dom.window.location.hash =
+      '#activity=2026-12-13&days=7&leaderId=de&destination=Vatican+City&summary=true'
     await waitForElement('.empty-period')
     assert.equal(one('.period-row strong').textContent, '0')
     assert.ok(one('.period-row').disabled)
