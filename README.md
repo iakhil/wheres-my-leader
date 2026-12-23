@@ -38,14 +38,24 @@ Open **Activity** and select **Summary**. The counts cover the filtered set of r
 
 The archive measures published coverage. A gap can mean a publisher has no relevant report or that the importer could not verify a visit.
 
-### Compare and export reports
+### Compare two periods
+
+Choose **7 days**, **30 days** or **90 days** in Activity, then open **Summary**. The selected date counts as the last day of the period. For example, 7 days through December 13 covers December 7–13 and compares it with November 30–December 6. Changing **Reports through** moves both periods. Choose **All dates** to remove the start date while keeping the cutoff.
+
+- The same search, leader, destination, source and visit type filters apply to both periods. The comparison appears only when the archive goes back far enough. A zero means no matching reports.
+- Select either bar to open its reports. For the previous period, the date controls switch to the first and last available report dates within that range. The seven-day chart also lets you select a single day.
+- Choose a grouping under **Reports by**. Select a group name for the selected period or its earlier count for the previous period. **Change** subtracts the previous count from the selected count.
+- **Comparison CSV** includes every matching group, both date ranges, counts and changes. It includes groups with reports in just one period. The **CSV** button at the top still downloads individual reports for the selected period.
+- **Copy filters** includes the chosen duration and cutoff. Free-text search stays private.
+
+### Filter and export individual reports
 
 1. Open **Activity** and choose **Reports through**. Set **From** to the earliest day to include. Moving the end date before the start moves both to that day.
-2. On phones, open **Filters**. Choose a **Leader** or **Destination** to match those fields exactly. Choose a **Source** to limit the results to a publisher. Use quotation marks around phrases such as `"official visit"` in search. Search terms and the **At home** and **Abroad** filters apply within that selection.
+2. On phones, open **Filters**. Choose a **Leader** or **Destination** to match those fields exactly. Choose a **Source** to limit the results to a publisher. Use quotation marks around phrases such as `"official visit"` to match words in one field. Country codes for the leaders in the archive match home countries and destinations. Search terms and the **At home** and **Abroad** filters apply within that selection.
 3. Select **Newest first** to switch to chronological order. **CSV** downloads all matching reports in the displayed order. The file includes the dates, leader names and roles, home and destination countries, regions where available, visit types, purposes and source URLs.
 4. Use **Clear filters** to restore the full archive. The arrow at the bottom of a long list returns to the search field.
 
-For a paper copy, open a profile or filter Activity and use the browser’s Print or Save as PDF command. The print layout expands the full list and includes the source URLs.
+For a paper copy, open a profile or filter Activity and use the browser’s Print or Save as PDF command. The print layout expands the full list, includes the source URLs and shows all summary groups.
 
 ### Keyboard controls
 
