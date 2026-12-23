@@ -60,6 +60,12 @@ export default function ActivitySummary({
   comparison,
 }) {
   const [expanded, setExpanded] = useState(false)
+  if (!entries.length)
+    return (
+      <section className="coverage empty-period" aria-label="Report summary">
+        <Comparison {...{ period, comparison, entries, onPeriod }} />
+      </section>
+    )
   const groups = groupReports(entries, field)
   const months = monthlyCoverage(entries)
   const peak = Math.max(...months.map((m) => m.total))

@@ -354,6 +354,15 @@ for (const [width, height] of [
     assert.equal(one('[aria-label="Filter by destination"]').value, 'Canada')
     assert.equal(one('.chart-heading select').value, 'publisher')
     assert.equal(one('select').value, '2026-12-12')
+    dom.window.location.hash = '#activity=2026-12-13&days=7&leaderId=de&summary=true'
+    await waitForElement('.empty-period')
+    assert.equal(one('.period-row strong').textContent, '0')
+    assert.ok(one('.period-row').disabled)
+    const earlierCount = Number(one('.period-row:last-child strong').textContent)
+    assert.ok(earlierCount > 0)
+    await click('.period-row:last-child')
+    assert.equal(all('.activity article').length, earlierCount)
+    assert.ok(all('.activity article').every((el) => el.textContent.includes('Friedrich Merz')))
     dom.window.location.hash = '#activity=2026-12-12&leaderId=invalid'
     await waitForElement('.missing-visit')
     assert.ok(!one('.activity'))

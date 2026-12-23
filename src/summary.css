@@ -326,3 +326,10 @@
     gap: 3px;
   }
 }
+
+.empty-period .chart-heading,
+.empty-period .insufficient {
+  margin: 0;
+  border: 0;
+  padding-top: 0;
+}

@@ -520,6 +520,7 @@ function Activity({ date, setDate, onSelect, previous }) {
   }
   const abroad = matches.filter(({ report }) => report.abroad).length
   const filtered = byVisitType(matches, filter)
+  const canSummarize = Boolean(filtered.length || days)
   const entries = oldest
     ? [...filtered].sort((a, b) => a.report.date.localeCompare(b.report.date))
     : filtered
@@ -669,8 +670,8 @@ function Activity({ date, setDate, onSelect, previous }) {
           <button
             ref={summaryButton}
             className="summary-toggle"
-            aria-expanded={summary && entries.length > 0}
-            disabled={!entries.length}
+            aria-expanded={summary && canSummarize}
+            disabled={!canSummarize}
             onClick={() => setSummary(!summary)}
           >
             <ChartColumn size={16} />
@@ -687,7 +688,7 @@ function Activity({ date, setDate, onSelect, previous }) {
             {oldest ? 'Oldest first' : 'Newest first'}
           </button>
         </div>
-        {summary && entries.length > 0 && (
+        {summary && canSummarize && (
           <ActivitySummary
             period={days ? { date, from, days } : undefined}
             comparison={comparison}
