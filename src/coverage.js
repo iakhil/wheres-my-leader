@@ -1,4 +1,5 @@
 import { sourceName } from './model.js'
+export const groupLabels = { destination: 'Destination', leaderId: 'Leader', publisher: 'Source' }
 const monthFormatter = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' })
 
 export function dailyCoverage(entries, period) {

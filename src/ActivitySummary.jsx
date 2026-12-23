@@ -1,6 +1,6 @@
 import { Download } from 'lucide-react'
 import { comparisonCSV, downloadCSV } from './exportReports'
-import { dailyCoverage, compareGroups, groupReports, monthlyCoverage } from './coverage'
+import { groupLabels, dailyCoverage, compareGroups, groupReports, monthlyCoverage } from './coverage'
 import React, { useState } from 'react'
 import { dateLabel, sourceName } from './model'
 import './summary.css'
@@ -136,6 +136,7 @@ function Breakdown({ entries, period, comparison, field, setField, onGroup }) {
     ? compareGroups(entries, comparison.entries, field)
     : groupReports(entries, field)
   if (!groups.length) return null
+  const groupLabel = groupLabels[field]
   const limit = !expanded && groups.length > 5 ? 'collapsed' : undefined
   return (
     <>
@@ -149,9 +150,11 @@ function Breakdown({ entries, period, comparison, field, setField, onGroup }) {
             setExpanded(false)
           }}
         >
-          <option value="destination">Destination</option>
-          <option value="leaderId">Leader</option>
-          <option value="publisher">Source</option>
+          {Object.entries(groupLabels).map(([key, label]) => (
+            <option key={key} value={key}>
+              {label}
+            </option>
+          ))}
         </select>
 
         {comparison && (
@@ -170,10 +173,13 @@ function Breakdown({ entries, period, comparison, field, setField, onGroup }) {
         )}
       </div>
       {comparison ? (
-        <table className="group-counts" aria-label="Report counts by period">
+        <table
+          className="group-counts"
+          aria-label={'Report counts by ' + groupLabel.toLowerCase() + ' and period'}
+        >
           <thead>
             <tr>
-              <th scope="col">Group</th>
+              <th scope="col">{groupLabel}</th>
               <th scope="col">Selected</th>
               <th scope="col">Previous</th>
               <th scope="col">Change</th>
@@ -183,7 +189,16 @@ function Breakdown({ entries, period, comparison, field, setField, onGroup }) {
             {groups.map(({ key, label, count, prior, change }) => (
               <tr key={key}>
                 <th scope="row">
-                  {count ? <button onClick={() => onGroup(field, key)}>{label}</button> : label}
+                  {count ? (
+                    <button
+                      aria-label={'Show ' + label + ' reports in the selected period (' + count + ')'}
+                      onClick={() => onGroup(field, key)}
+                    >
+                      {label}
+                    </button>
+                  ) : (
+                    label
+                  )}
                 </th>
                 <td>{count}</td>
                 <td>

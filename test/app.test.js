@@ -183,7 +183,17 @@ for (const [width, height] of [
       all('.activity article').length,
     )
     assert.ok(one('.coverage .csv'))
-    assert.ok(one('.group-counts tbody tr'))
+    assert.equal(one('.group-counts thead th').textContent, 'Destination')
+    const grouping = one('[aria-label="Group reports by"]')
+    grouping.value = 'leaderId'
+    grouping.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+    await wait(30)
+    assert.equal(one('.group-counts thead th').textContent, 'Leader')
+    assert.ok(one('.group-counts tbody button[aria-label]'))
+    grouping.value = 'destination'
+    grouping.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+    await wait(30)
+    assert.equal(one('.group-counts thead th').textContent, 'Destination')
     const priorCount = Number(one('.period-row:last-child strong').textContent)
     await click('.period-row:last-child')
     assert.equal(all('.activity article').length, priorCount)

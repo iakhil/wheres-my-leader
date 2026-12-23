@@ -1,3 +1,5 @@
+import { groupLabels } from './coverage.js'
+
 function cell(value) {
   const text = String(value ?? '')
   // Quoting alone does not stop spreadsheet apps from evaluating formulas.
@@ -38,7 +40,7 @@ function encodeCSV(rows) {
 }
 
 export function comparisonCSV(groups, field, period, comparison) {
-  const label = { leaderId: 'Leader', publisher: 'Source', destination: 'Destination' }[field]
+  const label = groupLabels[field]
   return encodeCSV([
     [
       label,

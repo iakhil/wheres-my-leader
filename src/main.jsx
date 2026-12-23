@@ -793,6 +793,13 @@ function About({ close }) {
           Select a leader in the results to open that visit. If a day has multiple reports, you can choose
           another destination from the profile. Press / to focus search and Escape to clear it.
         </p>
+        <h2>How do I compare reports?</h2>
+        <p>
+          In Activity, choose 7, 30 or 90 days and open Summary. The first period ends on the selected date.
+          The second covers the same number of days immediately before it. Both use your search and filters.
+          Select a bar to see the reports, or download the comparison by destination, leader or source.
+          Several reports can describe one visit. A zero means no matching reports in the archive.
+        </p>
         <h2>How recent is the information?</h2>
         <p>
           Dated news and official reports can appear the day they are published. Travel tables are delayed
