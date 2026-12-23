@@ -459,7 +459,7 @@ function Activity({ date, setDate, onSelect, previous }) {
   })
   useEffect(() => replaceFragment(fragment), [fragment])
   function changeEnd(next) {
-    if (from > next) setFrom(next)
+    if (!days && from > next) setFrom(next)
     setDate(next)
   }
   const feed = useRef(null)

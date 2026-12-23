@@ -172,6 +172,14 @@ for (const [width, height] of [
     assert.equal(one('[aria-label="Reports from"]').selectedOptions[0].textContent, 'Apr 26, 2026')
     assert.equal(one('.periods button:nth-child(2)').getAttribute('aria-pressed'), 'true')
     if (width > 600) assert.match(dom.window.location.hash, /days=7/)
+    const cutoff = one('[aria-label="Reports through"]')
+    cutoff.value = '2026-01-12'
+    cutoff.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+    await wait(30)
+    assert.equal(one('[aria-label="Reports from"]').selectedOptions[0].textContent, 'Jan 6, 2026')
+    cutoff.value = '2026-05-02'
+    cutoff.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+    await wait(30)
     await click('.periods button:first-child')
     assert.equal(one('[aria-label="Reports from"]').value, '')
     await click('.summary-toggle')
