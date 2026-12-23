@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 
-function preview(fail = false) {
+function preview(fail = false, args = [], env = {}) {
   const code = `
  import {syncBuiltinESMExports} from 'node:module'
  import timers from 'node:timers/promises'
@@ -12,6 +12,7 @@ function preview(fail = false) {
  fs.open=async()=>{throw Error('Unexpected archive write')}
  syncBuiltinESMExports()
  globalThis.fetch=async(url)=>{
+   if(url instanceof URL) {console.error('Attempted X discovery'); return Response.json({data:[]})}
    if(${fail} || url.endsWith('/world/'))throw Error('offline')
    return new Response('<h2>2026</h2><table class="wikitable"><tr><th>Country</th><th>Date</th><th>Details</th></tr><tr><td>France</td><td>January 2</td><td>State visit</td></tr></table>',{headers:{'Content-Type':'text/html'}})
  }
@@ -25,11 +26,12 @@ function preview(fail = false) {
       '--leader',
       'in',
       '--json',
+      ...args,
     ],
     {
       cwd: new URL('../', import.meta.url),
       encoding: 'utf8',
-      env: {},
+      env,
       timeout: 10000,
     },
   )
@@ -58,4 +60,14 @@ test('a total publisher outage fails and still provides JSON diagnostics', () =>
   const data = JSON.parse(result.stdout)
   assert.deepEqual(data.additions, [])
   assert.ok(data.pages.every((page) => page.status === 'failed'))
+})
+
+test('the no-x option overrides a configured token without disabling the other publishers', () => {
+  const env = { X_BEARER_TOKEN: 'test' }
+  const withX = preview(false, [], env)
+  assert.match(withX.stderr, /Attempted X discovery/)
+  const without = preview(false, ['--no-x'], env)
+  assert.equal(without.status, 0, without.stderr)
+  assert.doesNotMatch(without.stderr, /Attempted X discovery/)
+  assert.deepEqual(JSON.parse(without.stdout), JSON.parse(withX.stdout))
 })

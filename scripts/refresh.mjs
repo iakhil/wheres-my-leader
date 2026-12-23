@@ -18,6 +18,7 @@ import {
 
 const { values } = parseArgs({
   options: {
+    'no-x': { type: 'boolean', default: false },
     json: { type: 'boolean', default: false },
     'dry-run': { type: 'boolean', default: false },
     leader: { type: 'string' },
@@ -54,7 +55,7 @@ const sources = [
   ...(include('us') ? [[usURL, parseGallery]] : []),
   ...selected.map((leader) => [wikiURL(leader), (html) => parseTrips(html, leader)]),
 ]
-if (include('in') && process.env.X_BEARER_TOKEN) {
+if (!values['no-x'] && include('in') && process.env.X_BEARER_TOKEN) {
   try {
     const links = await discoverReleases(process.env.X_BEARER_TOKEN)
     log('X discovered', links.length, 'official release links')
