@@ -94,6 +94,16 @@ export function endDate(value, year) {
       .replace(shortMonth, (_, name) => abbreviations.get(name.toLowerCase()))
       .replace(/\s+to\s+/gi, '–'),
   )
+  const range = text.match(
+    /^([a-z]+ \d{1,2}|\d{1,2} [a-z]+) (20\d\d) *[-–—] *([a-z]+ \d{1,2}|\d{1,2} [a-z]+) (20\d\d)$/i,
+  )
+  if (range) {
+    const [, first, startYear, last, endYear] = range
+    if (year && +year !== +startYear) return null
+    const start = endDate(first, startYear)
+    const end = endDate(last, endYear)
+    return start && end && start <= end && +endYear <= +startYear + 1 ? end : null
+  }
   const explicit = text.match(/\b(20\d\d)$/)?.[1]
   if (explicit && year && +year !== +explicit) return null
   const rest = explicit ? text.slice(0, -4).trim() : text

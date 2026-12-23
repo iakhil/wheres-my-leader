@@ -163,3 +163,16 @@ test('past dates cannot turn planned sections or table titles into evidence', ()
   }
   assert.equal(parseTrips(year + table, archive[0], now).length, 1)
 })
+
+test('fully dated ranges honor the start heading and end in the stated year', () => {
+  assert.equal(endDate('31 Dec. 2026 – 2 Jan. 2027', 2026), '2027-01-02')
+  assert.equal(endDate('May 2, 2026 to May 3, 2026'), '2026-05-03')
+  for (const date of [
+    '31 December – 2 January 2027',
+    '30 February 2026 – 1 March 2026',
+    '1 January 2027 – 2 January 2027',
+    'May 3 2026 – May 1 2026',
+    'May 3 2026 – May 2 2036',
+  ])
+    assert.equal(endDate(date, 2026), null, date)
+})
