@@ -20,8 +20,12 @@ export async function discoverReleases(token, request = fetch) {
   const { data, errors } = await response.json()
   if (errors?.length && !data) throw new Error('X search failed')
   const links = new Set()
+  if (data != null && !Array.isArray(data)) throw new Error('Unexpected X search response')
   for (const post of data || []) {
-    for (const link of post.entities?.urls || []) {
+    const urls = post?.entities?.urls
+    if (!Array.isArray(urls)) continue
+    for (const link of urls) {
+      if (!link) continue
       const url = officialReleaseUrl(link.unwound_url) || officialReleaseUrl(link.expanded_url)
       if (url) links.add(url)
     }

@@ -208,3 +208,17 @@ test('a matching suffix or a disputed arrival is not a confirmed subject', () =>
   const articleBody = story.articleBody.replace('visit.', 'visit, a claim officials denied.')
   assert.deepEqual(parseDispatch(structured({ ...story, articleBody }), article, now), [])
 })
+
+test('X discovery isolates malformed entities and enforces the link cap', async () => {
+  const links = Array.from({ length: 7 }, (_, i) => release.replace('canada', 'canada-' + i))
+  const data = [
+    null,
+    { entities: { urls: {} } },
+    { entities: { urls: [null, ...links.map((expanded_url) => ({ expanded_url }))] } },
+  ]
+  assert.deepEqual(await discoverReleases('test', async () => Response.json({ data })), links.slice(0, 5))
+  await assert.rejects(
+    discoverReleases('test', async () => Response.json({ data: {} })),
+    /Unexpected/,
+  )
+})
