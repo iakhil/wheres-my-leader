@@ -59,7 +59,7 @@ function searchFields(leader, report) {
     locationLabel(report),
     aliases[leader.country],
     aliases[report.country],
-  ].join(' ')
+  ].join('\n')
 }
 
 const codes = new Set([...leaders.map((l) => l.id), 'uk', 'usa', 'uae'])
@@ -93,7 +93,7 @@ export function activityThrough(date, query = '', { publisher, from, leaderId, d
           if (publisher && sourceName(report) !== publisher) return false
           if (!terms.length) return true
           const text = normalize(
-            [searchFields(leader, report), report.purpose, sourceName(report)].join(' '),
+            [searchFields(leader, report), report.purpose, sourceName(report)].join('\n'),
           )
           return terms.every((term) => matchesTerm(text, term))
         })

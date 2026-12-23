@@ -82,3 +82,10 @@ test('report lag uses calendar days across leap years and time changes', () => {
   assert.equal(reportLag('2026-03-08', '2026-03-09'), '1 day before Mar 9, 2026')
   assert.equal(reportLag('2026-12-01', '2026-12-01'), '')
 })
+
+test('a quoted phrase cannot span the home country and the leader name', () => {
+  for (const search of [asOf, activityThrough]) {
+    assert.deepEqual(search('2026-12-13', '"India Narendra"'), [])
+    assert.ok(search('2026-12-13', 'India Narendra').length)
+  }
+})
