@@ -51,12 +51,14 @@ const aliases = {
   Czechia: 'Czech Republic',
   Turkey: 'Türkiye',
 }
+const countryCodes = new Map(leaders.map(({ country, id }) => [country, id]))
 function searchFields(leader, report) {
   return [
     leader.country,
     leader.name,
     leader.id,
     locationLabel(report),
+    countryCodes.get(report.country),
     aliases[leader.country],
     aliases[report.country],
   ].join('\n')
@@ -92,10 +94,11 @@ export function activityThrough(date, query = '', { publisher, from, leaderId, d
           if (from && report.date < from) return false
           if (publisher && sourceName(report) !== publisher) return false
           if (!terms.length) return true
-          const text = normalize(
-            [searchFields(leader, report), report.purpose, sourceName(report)].join('\n'),
+          const fields = normalize(searchFields(leader, report))
+          const details = normalize([report.purpose, sourceName(report)].join('\n'))
+          return terms.every(
+            (term) => matchesTerm(fields, term) || (!codes.has(term) && details.includes(term)),
           )
-          return terms.every((term) => matchesTerm(text, term))
         })
         .map((report) => ({ leader, report })),
     )

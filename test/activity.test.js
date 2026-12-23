@@ -89,3 +89,12 @@ test('a quoted phrase cannot span the home country and the leader name', () => {
     assert.ok(search('2026-12-13', 'India Narendra').length)
   }
 })
+
+test('destination codes find visiting leaders without matching a publisher suffix', () => {
+  const visitors = activityThrough('2026-12-12', 'Modi CA')
+  assert.ok(visitors.length)
+  assert.ok(visitors.every(({ report }) => report.country === 'Canada'))
+  assert.equal(asOf('2026-12-12', 'Modi CA')[0].id, 'in')
+  for (const { leader, report } of activityThrough('2026-12-13', 'in'))
+    assert.ok(leader.id === 'in' || report.country === 'India')
+})
