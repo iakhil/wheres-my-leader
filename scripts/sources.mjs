@@ -118,7 +118,7 @@ export function eligible(date, now = Date.now()) {
 }
 
 function excludedEvent(text) {
-  return /\b(?:will|plans?|planned|expected|scheduled|upcoming|cancelled|canceled|postponed|invited|proposed|tba|tbd|virtual(?:ly)?|online|remotely|video[- ]?(?:conference|conferencing|link)|did not attend|called off)\b/i.test(
+  return /\b(?:will|plans?|planned|future|tentative|expected|scheduled|upcoming|cancelled|canceled|postponed|invited|proposed|tba|tbd|virtual(?:ly)?|online|remotely|video[- ]?(?:conference|conferencing|link)|did not attend|called off)\b/i.test(
     text,
   )
 }
@@ -159,7 +159,7 @@ export function parseTrips(html, leader, now) {
     const el = $(node)
     if (!el.is('table')) {
       const heading = clean(el.text())
-      year = heading.match(/^(20\d\d)\b/)?.[1]
+      year = excludedEvent(heading) ? undefined : heading.match(/^(20\d\d)\b/)?.[1]
       return
     }
     if (!year || +year < 2026) return
@@ -178,6 +178,8 @@ export function parseTrips(html, leader, now) {
       return Math.min(countryIndex, dateIndex, detailsIndex) >= 0
     })
     if (header < 0) return
+    const title = el.children('caption').text() + ' ' + rows.slice(0, header).text()
+    if (excludedEvent(clean(title))) return
     const spans = new Map()
     rows.slice(header + 1).each((_, tr) => {
       const cells = []

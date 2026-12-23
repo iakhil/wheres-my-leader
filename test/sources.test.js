@@ -149,3 +149,17 @@ test('archive delays reject rolled-over dates and non-calendar timestamps', () =
   }
   assert.equal(eligible('2028-02-29', Date.parse('2028-03-03T12:00:00Z')), true)
 })
+
+test('past dates cannot turn planned sections or table titles into evidence', () => {
+  const table =
+    '<table class="wikitable"><tr><th>Country</th><th>Date</th><th>Purpose</th></tr><tr><td>France</td><td>March 3</td><td>State visit</td></tr></table>'
+  const year = '<h2>2026</h2>'
+  for (const html of [
+    '<h2>2026 planned trips</h2>' + table,
+    year + table.replace('<tr>', '<caption>Future visits</caption><tr>'),
+    year + table.replace('<tr>', '<tr><th colspan="3">Tentative</th></tr><tr>'),
+  ]) {
+    assert.deepEqual(parseTrips(html, archive[0], now), [])
+  }
+  assert.equal(parseTrips(year + table, archive[0], now).length, 1)
+})
