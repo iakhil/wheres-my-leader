@@ -1,7 +1,7 @@
 function cell(value) {
   const text = String(value ?? '')
   // Quoting alone does not stop spreadsheet apps from evaluating formulas.
-  const safe = /^\s*[=+\-@]/.test(text) ? "'" + text : text
+  const safe = typeof value !== 'number' && /^\s*[=+\-@]/.test(text) ? "'" + text : text
   return '"' + safe.replaceAll('"', '""') + '"'
 }
 
@@ -31,14 +31,45 @@ export function reportCSV(entries) {
       report.purpose,
       report.url,
     ])
+  return encodeCSV(rows)
+}
+function encodeCSV(rows) {
   return '\uFEFF' + rows.map((row) => row.map(cell).join(',')).join('\r\n') + '\r\n'
 }
 
+export function comparisonCSV(groups, field, period, comparison) {
+  const label = { leaderId: 'Leader', publisher: 'Source', destination: 'Destination' }[field]
+  return encodeCSV([
+    [
+      label,
+      'Selected from',
+      'Selected through',
+      'Selected reports',
+      'Previous from',
+      'Previous through',
+      'Previous reports',
+      'Change',
+    ],
+    ...groups.map((group) => [
+      group.label,
+      period.from,
+      period.date,
+      group.count,
+      comparison.from,
+      comparison.date,
+      group.prior,
+      group.change,
+    ]),
+  ])
+}
 export function downloadReports(entries, date) {
-  const file = new Blob([reportCSV(entries)], { type: 'text/csv;charset=utf-8' })
+  downloadCSV(reportCSV(entries), 'leader-visits-through-' + date + '.csv')
+}
+export function downloadCSV(csv, name) {
+  const file = new Blob([csv], { type: 'text/csv;charset=utf-8' })
   const link = document.createElement('a')
   link.href = URL.createObjectURL(file)
-  link.download = 'leader-visits-through-' + date + '.csv'
+  link.download = name
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { reportCSV } from '../src/exportReports.js'
+import { reportCSV, comparisonCSV } from '../src/exportReports.js'
 import { activityThrough } from '../src/model.js'
 test('CSV exports matching reports with source URLs and stable column order', () => {
   const rows = activityThrough('2026-12-13', 'Florida Modi summit')
@@ -17,4 +17,18 @@ test('CSV handles accents, quotes, embedded line breaks and formula prefixes', (
   assert.ok(csv.includes('"Inácio, ""test"""'))
   assert.ok(csv.includes('"\' +1"'))
   assert.ok(csv.includes('"\'=test\nnext"'))
+})
+
+test('comparisons keep numeric decreases usable and escape external labels', () => {
+  const csv = comparisonCSV(
+    [{ label: '-Text', count: 0, prior: 2, change: -2 }],
+    'leaderId',
+    { from: '2026-12-07', date: '2026-12-13' },
+    { from: '2026-11-30', date: '2026-12-06' },
+  )
+  assert.ok(csv.startsWith('\uFEFF"Leader","Selected from"'))
+  assert.equal(
+    csv.split('\r\n')[1],
+    `"'-Text","2026-12-07","2026-12-13","0","2026-11-30","2026-12-06","2","-2"`,
+  )
 })
