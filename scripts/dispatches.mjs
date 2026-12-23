@@ -97,7 +97,7 @@ export function articleLinks(html, roster = leaders) {
     if (!href) return
     const url = new URL(href)
     if (!/-(?:lands|arrives|reaches|landed|arrived|reached)-/.test(url.pathname)) return
-    const words = url.pathname.split('-')
+    const words = url.pathname.split('/')[3].split('-')
     if (roster.some((l) => words.includes(l.label.toLowerCase()))) urls.add(href)
   })
   return [...urls].slice(0, 5)

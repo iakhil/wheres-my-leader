@@ -193,3 +193,9 @@ test('focused discovery ignores headlines for other leaders', () => {
   assert.deepEqual(articleLinks(html, [{ label: 'Carney' }]), [])
   assert.deepEqual(articleLinks(html, [{ label: 'Modi' }]), [article])
 })
+
+test('discovery matches a leading surname only in the article slug', () => {
+  const url = article.replace('/pm-modi-', '/modi-')
+  const other = article.replace('/india/pm-modi-', '/modi/minister-')
+  assert.deepEqual(articleLinks('<a href="' + url + '">A</a><a href="' + other + '">B</a>'), [url])
+})
