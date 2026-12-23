@@ -17,12 +17,18 @@ import {
 } from './dispatches.mjs'
 
 const { values } = parseArgs({
-  options: { 'dry-run': { type: 'boolean', default: false }, leader: { type: 'string' } },
+  options: {
+    json: { type: 'boolean', default: false },
+    'dry-run': { type: 'boolean', default: false },
+    leader: { type: 'string' },
+  },
 })
 const selected = leaders.filter((l) => values.leader === undefined || values.leader === l.id)
 if (!selected.length) throw Error('Choose a leader ID from: ' + leaders.map((l) => l.id).join(', '))
 const include = (id) => selected.some((l) => l.id === id)
-const preview = values['dry-run']
+const preview = values.json || values['dry-run']
+const log = values.json ? console.error : console.log
+const pages = []
 const path = new URL('../src/reports.json', import.meta.url)
 const snapshot = await readFile(path, 'utf8')
 const archive = createArchive(JSON.parse(snapshot))
@@ -51,7 +57,7 @@ const sources = [
 if (include('in') && process.env.X_BEARER_TOKEN) {
   try {
     const links = await discoverReleases(process.env.X_BEARER_TOKEN)
-    console.log('X discovered', links.length, 'official release links')
+    log('X discovered', links.length, 'official release links')
     for (const url of links) sources.unshift([url, (html) => parseOfficialPage(html, url), true])
   } catch (err) {
     console.warn('Skipping X discovery:', err.message)
@@ -72,12 +78,18 @@ for (const [url, parse, officialLink] of sources) {
       },
     })
     const entries = parse(await readPage(response)).filter((report) => include(report.id))
-    if (parse === discover) console.log(url, stories.size, 'candidate articles so far')
-    else console.log(url, entries.length, 'reports')
     archive.addBatch(entries)
+    if (parse === discover) {
+      pages.push({ url, status: 'discovery' })
+      log(url, stories.size, 'candidate articles so far')
+    } else {
+      pages.push({ url, status: entries.length ? 'matched' : 'empty', reports: entries.length })
+      log(url, entries.length, 'reports')
+    }
     if (entries.length) matched++
     else if (parse !== discover) empty++
   } catch (error) {
+    pages.push({ url, status: 'failed', error: error.cause?.message || error.message })
     failed++
     console.warn(url, error.cause?.message || error.message)
   }
@@ -116,15 +128,19 @@ const summary = [
   '- Region conflicts for review: ' + archive.conflicts.length,
   '- New reports found: ' + archive.additions.length,
 ].join('\n')
-console.log(summary)
+log(summary)
+if (values.json) {
+  const { additions, review, conflicts } = archive
+  console.log(JSON.stringify({ pages, additions, review, conflicts }, null, 2))
+}
 if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, summary + '\n')
 if (!matched) throw Error('No usable sources. Existing archive preserved.')
-if (preview) {
-  console.log('Preview only. Archive unchanged.')
-  console.log(JSON.stringify(archive.additions, null, 2))
-} else if (archive.additions.length) {
+if (preview && !values.json) {
+  log('Preview only. Archive unchanged.')
+  log(JSON.stringify(archive.additions, null, 2))
+} else if (!preview && archive.additions.length) {
   await saveArchive(path, snapshot, archive.merged())
 }
-console.log(
+log(
   `${preview ? 'Would add' : 'Added'} ${archive.additions.length} reports from ${matched} usable sources.`,
 )
