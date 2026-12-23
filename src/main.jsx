@@ -25,7 +25,7 @@ import {
   Check,
   Info,
 } from 'lucide-react'
-import { periods, reportWindow } from './periods'
+import { periods, reportWindow, previousWindow } from './periods'
 import { downloadReports } from './exportReports'
 import ActivitySummary from './ActivitySummary'
 import useDisclosure from './useDisclosure'
@@ -503,7 +503,13 @@ function Activity({ date, setDate, onSelect, previous }) {
     feed.current.scrollTop = previous.scrollTop ?? 0
     lastButton.current?.focus({ preventScroll: true })
   }, [previous])
-  const matches = activityThrough(date, query, { publisher, from, leaderId, destination })
+  const filters = { publisher, leaderId, destination }
+  const matches = activityThrough(date, query, { ...filters, from })
+  const prior = summary && days && previousWindow(date, days, dates.at(-1))
+  const comparison = prior && {
+    ...prior,
+    entries: byVisitType(activityThrough(prior.date, query, { ...filters, from: prior.from }), filter),
+  }
   const abroad = matches.filter(({ report }) => report.abroad).length
   const filtered = byVisitType(matches, filter)
   const entries = oldest
@@ -675,6 +681,8 @@ function Activity({ date, setDate, onSelect, previous }) {
         </div>
         {summary && entries.length > 0 && (
           <ActivitySummary
+            period={days ? { date, from, days } : undefined}
+            comparison={comparison}
             field={group}
             setField={setGroup}
             entries={entries}

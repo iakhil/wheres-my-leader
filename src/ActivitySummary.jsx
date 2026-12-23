@@ -1,9 +1,48 @@
 import { groupReports, monthlyCoverage } from './coverage'
 import React, { useState } from 'react'
-import { sourceName } from './model'
+import { dateLabel, sourceName } from './model'
 import './summary.css'
 
-export default function ActivitySummary({ entries, onMonth, onGroup, field, setField }) {
+function Comparison({ period, comparison, entries }) {
+  if (!comparison)
+    return (
+      <p className="insufficient">The archive starts too late for a full {period.days}-day comparison.</p>
+    )
+  const change = entries.length - comparison.entries.length
+  const max = Math.max(entries.length, comparison.entries.length, 1)
+  return (
+    <section className="comparison" aria-label="Report comparison">
+      <div className="chart-heading">
+        <h2>Reports over {period.days} days</h2>
+        <span>
+          {change === 0
+            ? 'Same count'
+            : Math.abs(change) + (change > 0 ? ' more' : ' fewer') + ' than the previous period'}
+        </span>
+      </div>
+      {[{ ...period, entries }, comparison].map(({ from, date, entries: rows }) => (
+        <div key={date} className="period-row">
+          <span>
+            {dateLabel(from)} – {dateLabel(date)}
+          </span>
+          <span className="meter">
+            <span style={{ width: (100 * rows.length) / max + '%' }} />
+          </span>
+          <strong>{rows.length}</strong>
+        </div>
+      ))}
+    </section>
+  )
+}
+export default function ActivitySummary({
+  entries,
+  onMonth,
+  onGroup,
+  field,
+  setField,
+  period,
+  comparison,
+}) {
   const [expanded, setExpanded] = useState(false)
   const groups = groupReports(entries, field)
   const months = monthlyCoverage(entries)
@@ -24,6 +63,7 @@ export default function ActivitySummary({ entries, onMonth, onGroup, field, setF
           </div>
         ))}
       </dl>
+      {period && <Comparison {...{ period, comparison, entries }} />}
       <div className="chart-heading">
         <h2>Reports by month</h2>
         <span>
