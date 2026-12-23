@@ -387,3 +387,15 @@
     width: 100%;
   }
 }
+
+.group-counts .previous-count {
+  margin-left: auto;
+  justify-content: flex-end;
+  min-width: 32px;
+  min-height: 32px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.group-counts td:has(.previous-count) {
+  padding-block: 2px;
+}

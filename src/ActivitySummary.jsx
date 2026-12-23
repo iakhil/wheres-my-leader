@@ -185,7 +185,19 @@ function Breakdown({ entries, period, comparison, field, setField, onGroup }) {
                   {count ? <button onClick={() => onGroup(field, key)}>{label}</button> : label}
                 </th>
                 <td>{count}</td>
-                <td>{prior}</td>
+                <td>
+                  {prior ? (
+                    <button
+                      className="previous-count"
+                      aria-label={'Show ' + label + ' reports in the previous period (' + prior + ')'}
+                      onClick={() => onGroup(field, key, comparison)}
+                    >
+                      {prior}
+                    </button>
+                  ) : (
+                    0
+                  )}
+                </td>
                 <td>{change > 0 ? '+' + change : change}</td>
               </tr>
             ))}

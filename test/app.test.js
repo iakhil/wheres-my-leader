@@ -365,8 +365,12 @@ for (const [width, height] of [
     assert.ok(one('.empty-period .csv'))
     const earlierCount = Number(one('.period-row:last-child strong').textContent)
     assert.ok(earlierCount > 0)
-    await click('.period-row:last-child')
-    assert.equal(all('.activity article').length, earlierCount)
+    const firstPrevious = one('.group-counts .previous-count')
+    const previousMatches = Number(firstPrevious.textContent)
+    const previousCountry = firstPrevious.closest('tr').querySelector('th').textContent
+    await click('.group-counts .previous-count')
+    assert.equal(one('[aria-label="Filter by destination"]').value, previousCountry)
+    assert.equal(all('.activity article').length, previousMatches)
     assert.ok(all('.activity article').every((el) => el.textContent.includes('Friedrich Merz')))
     dom.window.location.hash = '#activity=2026-12-12&leaderId=invalid'
     await waitForElement('.missing-visit')

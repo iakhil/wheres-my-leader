@@ -469,10 +469,11 @@ function Activity({ date, setDate, onSelect, previous }) {
     setSummary(false)
     summaryButton.current.focus()
   }
-  function showGroup(field, key) {
+  function showGroup(field, key, earlier) {
     const update = { leaderId: setLeaderId, publisher: setPublisher, destination: setDestination }
     update[field](key)
-    showReports()
+    if (earlier) showPeriod(earlier.from, earlier.date)
+    else showReports()
   }
   function showPeriod(first, last) {
     if (last !== date) {
