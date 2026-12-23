@@ -155,8 +155,9 @@ export function parseDispatch(html, href, now = Date.now()) {
   )
   if (!arrival) return []
   const subject = lead.slice(0, arrival.index).trim()
-  const leader = leaders.find((l) => subject.endsWith(l.name))
-  if (!leader || speculative(subject)) return []
+  const leader = leaders.find((l) => subject === l.name || subject.endsWith(' ' + l.name))
+  if (!leader || speculative(subject) || speculative(arrival[2])) return []
+  if (/\b(?:not|never|falsely|allegedly|reportedly|claimed that|claim that)\b/i.test(subject)) return []
   const parts = arrival[1].replace(/,$/, '').split(', ')
   const country = destination(parts.at(-1).replace(/^the /i, ''))
   const description = purpose(arrival[2])

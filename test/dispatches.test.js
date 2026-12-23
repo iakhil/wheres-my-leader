@@ -199,3 +199,12 @@ test('discovery matches a leading surname only in the article slug', () => {
   const other = article.replace('/india/pm-modi-', '/modi/minister-')
   assert.deepEqual(articleLinks('<a href="' + url + '">A</a><a href="' + other + '">B</a>'), [url])
 })
+
+test('a matching suffix or a disputed arrival is not a confirmed subject', () => {
+  for (const prefix of ['Fake', 'Sources claimed that ', 'It was not ', 'Allegedly ']) {
+    const articleBody = prefix + 'Narendra Modi arrived in Canada for an official visit.'
+    assert.deepEqual(parseDispatch(structured({ ...story, articleBody }), article, now), [])
+  }
+  const articleBody = story.articleBody.replace('visit.', 'visit, a claim officials denied.')
+  assert.deepEqual(parseDispatch(structured({ ...story, articleBody }), article, now), [])
+})
