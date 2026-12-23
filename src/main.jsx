@@ -41,6 +41,7 @@ import {
   locationLabel,
   sourceName,
   activityThrough,
+  byVisitType,
   reportLag,
   publishers,
   archive,
@@ -504,8 +505,7 @@ function Activity({ date, setDate, onSelect, previous }) {
   }, [previous])
   const matches = activityThrough(date, query, { publisher, from, leaderId, destination })
   const abroad = matches.filter(({ report }) => report.abroad).length
-  const filtered =
-    filter === 'all' ? matches : matches.filter(({ report }) => report.abroad === (filter === 'abroad'))
+  const filtered = byVisitType(matches, filter)
   const entries = oldest
     ? [...filtered].sort((a, b) => a.report.date.localeCompare(b.report.date))
     : filtered

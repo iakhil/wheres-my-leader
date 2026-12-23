@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { activityThrough, dates, asOf, reportLag } from '../src/model.js'
+import { byVisitType, activityThrough, dates, asOf, reportLag } from '../src/model.js'
 
 test('Activity combines terms across fields and respects the archive date', () => {
   const query = '  SUMMIT  modi Florida   tribuneindia.com '
@@ -97,4 +97,14 @@ test('destination codes find visiting leaders without matching a publisher suffi
   assert.equal(asOf('2026-12-12', 'Modi CA')[0].id, 'in')
   for (const { leader, report } of activityThrough('2026-12-13', 'in'))
     assert.ok(leader.id === 'in' || report.country === 'India')
+})
+
+test('the two visit types partition a filtered period without shifting dates', () => {
+  const entries = activityThrough('2026-12-13', '', { from: '2026-11-14' })
+  assert.equal(byVisitType(entries, 'all'), entries)
+  const home = byVisitType(entries, 'home'),
+    abroad = byVisitType(entries, 'abroad')
+  assert.equal(home.length + abroad.length, entries.length)
+  assert.ok(home.length && home.every(({ report, leader }) => report.country === leader.country))
+  assert.ok(abroad.length && abroad.every(({ report, leader }) => report.country !== leader.country))
 })

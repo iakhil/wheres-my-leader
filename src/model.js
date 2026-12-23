@@ -104,3 +104,9 @@ export function activityThrough(date, query = '', { publisher, from, leaderId, d
     )
     .sort((a, b) => b.report.date.localeCompare(a.report.date))
 }
+
+export function byVisitType(entries, filter) {
+  return filter === 'all'
+    ? entries
+    : entries.filter(({ report }) => report.abroad === (filter === 'abroad'))
+}
