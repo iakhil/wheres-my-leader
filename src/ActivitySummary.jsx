@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import { dateLabel, sourceName } from './model'
 import './summary.css'
 
-function Comparison({ period, comparison, entries }) {
+function Comparison({ period, comparison, entries, onPeriod }) {
   if (!comparison)
     return (
       <p className="insufficient">The archive starts too late for a full {period.days}-day comparison.</p>
@@ -21,7 +21,22 @@ function Comparison({ period, comparison, entries }) {
         </span>
       </div>
       {[{ ...period, entries }, comparison].map(({ from, date, entries: rows }) => (
-        <div key={date} className="period-row">
+        <button
+          type="button"
+          key={date}
+          className="period-row"
+          disabled={!rows.length}
+          onClick={() => onPeriod(from, date)}
+          aria-label={
+            'Show ' +
+            rows.length +
+            (rows.length === 1 ? ' report' : ' reports') +
+            ' from ' +
+            dateLabel(from) +
+            ' through ' +
+            dateLabel(date)
+          }
+        >
           <span>
             {dateLabel(from)} – {dateLabel(date)}
           </span>
@@ -29,13 +44,14 @@ function Comparison({ period, comparison, entries }) {
             <span style={{ width: (100 * rows.length) / max + '%' }} />
           </span>
           <strong>{rows.length}</strong>
-        </div>
+        </button>
       ))}
     </section>
   )
 }
 export default function ActivitySummary({
   entries,
+  onPeriod,
   onMonth,
   onGroup,
   field,
@@ -63,7 +79,7 @@ export default function ActivitySummary({
           </div>
         ))}
       </dl>
-      {period && <Comparison {...{ period, comparison, entries }} />}
+      {period && <Comparison {...{ period, comparison, entries, onPeriod }} />}
       <div className="chart-heading">
         <h2>Reports by month</h2>
         <span>

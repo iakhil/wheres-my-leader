@@ -274,7 +274,14 @@
 .comparison .chart-heading {
   padding-bottom: 10px;
 }
+.period-row:enabled:hover span:first-child {
+  color: var(--brand);
+  text-decoration: underline;
+}
 .period-row {
+  width: 100%;
+  text-align: left;
+  min-height: 36px;
   display: grid;
   align-items: center;
   grid-template-columns: 175px minmax(0, 1fr) 4ch;

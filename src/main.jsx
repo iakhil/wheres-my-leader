@@ -474,6 +474,14 @@ function Activity({ date, setDate, onSelect, previous }) {
     update[field](key)
     showReports()
   }
+  function showPeriod(first, last) {
+    if (last !== date) {
+      const available = dates.filter((d) => d >= first && d <= last)
+      setFrom(available.at(-1))
+      setDate(available[0])
+    }
+    showReports()
+  }
   function showMonth(key) {
     const days = dates.filter((day) => day.startsWith(key) && day <= date && day >= from)
     setFrom(days.at(-1))
@@ -686,6 +694,7 @@ function Activity({ date, setDate, onSelect, previous }) {
             field={group}
             setField={setGroup}
             entries={entries}
+            onPeriod={showPeriod}
             onMonth={showMonth}
             onGroup={showGroup}
           />
