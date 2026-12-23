@@ -399,3 +399,24 @@
 .group-counts td:has(.previous-count) {
   padding-block: 2px;
 }
+
+@media screen {
+  .group-counts .collapsed tr:nth-child(n + 6),
+  .groups.collapsed button:nth-child(n + 6) {
+    display: none;
+  }
+}
+@media print {
+  .group-counts tr,
+  .comparison,
+  .months {
+    break-inside: avoid;
+  }
+  .chart-heading {
+    break-after: avoid;
+  }
+  .group-counts button {
+    color: var(--text);
+    text-decoration: none;
+  }
+}

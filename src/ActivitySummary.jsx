@@ -135,7 +135,7 @@ function Breakdown({ entries, period, comparison, field, setField, onGroup }) {
     ? compareGroups(entries, comparison.entries, field)
     : groupReports(entries, field)
   if (!groups.length) return null
-  const rows = expanded ? groups : groups.slice(0, 5)
+  const limit = !expanded && groups.length > 5 ? 'collapsed' : undefined
   return (
     <>
       <div className="chart-heading">
@@ -178,8 +178,8 @@ function Breakdown({ entries, period, comparison, field, setField, onGroup }) {
               <th scope="col">Change</th>
             </tr>
           </thead>
-          <tbody>
-            {rows.map(({ key, label, count, prior, change }) => (
+          <tbody className={limit}>
+            {groups.map(({ key, label, count, prior, change }) => (
               <tr key={key}>
                 <th scope="row">
                   {count ? <button onClick={() => onGroup(field, key)}>{label}</button> : label}
@@ -204,8 +204,8 @@ function Breakdown({ entries, period, comparison, field, setField, onGroup }) {
           </tbody>
         </table>
       ) : (
-        <div className="groups">
-          {rows.map(({ key, label, count }) => (
+        <div className={limit ? 'groups collapsed' : 'groups'}>
+          {groups.map(({ key, label, count }) => (
             <button key={key} onClick={() => onGroup(field, key)}>
               <span>{label}</span>
               <span className="bar">
