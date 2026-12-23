@@ -1,6 +1,25 @@
 import { sourceName } from './model.js'
 const monthFormatter = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' })
 
+export function dailyCoverage(entries, period) {
+  const result = []
+  const cursor = new Date(period.from)
+  while (cursor.toISOString().slice(0, 10) <= period.date) {
+    const key = cursor.toISOString().slice(0, 10)
+    const rows = entries.filter(({ report }) => report.date === key)
+    const abroad = rows.filter(({ report }) => report.abroad).length
+    result.push({
+      key,
+      label: monthFormatter.format(cursor) + ' ' + cursor.getUTCDate(),
+      year: cursor.getUTCFullYear(),
+      total: rows.length,
+      abroad,
+      home: rows.length - abroad,
+    })
+    cursor.setUTCDate(cursor.getUTCDate() + 1)
+  }
+  return result
+}
 export function monthlyCoverage(entries) {
   const months = new Map()
   for (const { report } of entries) {

@@ -176,7 +176,12 @@ for (const [width, height] of [
     assert.equal(all('.period-row').length, 2)
     assert.equal(Number(one('.period-row strong').textContent), all('.activity article').length)
     assert.match(one('.period-row:last-child').textContent, /Apr 19, 2026 – Apr 25, 2026/)
-    assert.ok(one('.comparison + .chart-heading'))
+    assert.match(one('.comparison + .chart-heading').textContent, /Reports by day/)
+    assert.equal(all('.month').length, 7)
+    assert.equal(
+      all('.month strong').reduce((sum, el) => sum + Number(el.textContent), 0),
+      all('.activity article').length,
+    )
     assert.ok(one('.coverage .csv'))
     assert.ok(one('.group-counts tbody tr'))
     const priorCount = Number(one('.period-row:last-child strong').textContent)

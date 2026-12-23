@@ -1,6 +1,6 @@
 import { Download } from 'lucide-react'
 import { comparisonCSV, downloadCSV } from './exportReports'
-import { compareGroups, groupReports, monthlyCoverage } from './coverage'
+import { dailyCoverage, compareGroups, groupReports, monthlyCoverage } from './coverage'
 import React, { useState } from 'react'
 import { dateLabel, sourceName } from './model'
 import './summary.css'
@@ -54,7 +54,7 @@ function Comparison({ period, comparison, entries, onPeriod }) {
 export default function ActivitySummary({
   entries,
   onPeriod,
-  onMonth,
+  onBucket,
   onGroup,
   field,
   setField,
@@ -69,8 +69,9 @@ export default function ActivitySummary({
         {breakdown}
       </section>
     )
-  const months = monthlyCoverage(entries)
-  const peak = Math.max(...months.map((m) => m.total))
+  const daily = period?.days === 7
+  const buckets = daily ? dailyCoverage(entries, period) : monthlyCoverage(entries)
+  const peak = Math.max(...buckets.map((m) => m.total))
   const stats = [
     ['Leaders', new Set(entries.map((e) => e.leader.id)).size],
     ['Countries', new Set(entries.map((e) => e.report.country)).size],
@@ -89,7 +90,7 @@ export default function ActivitySummary({
       </dl>
       {period && <Comparison {...{ period, comparison, entries, onPeriod }} />}
       <div className="chart-heading">
-        <h2>Reports by month</h2>
+        <h2>Reports by {daily ? 'day' : 'month'}</h2>
         <span>
           <i />
           At home
@@ -100,7 +101,7 @@ export default function ActivitySummary({
         </span>
       </div>
       <div className="months">
-        {months.map(({ key, label, year, home, abroad, total }, index) => {
+        {buckets.map(({ key, label, year, home, abroad, total }, index) => {
           const description = label + ' ' + year + ' · ' + home + ' at home · ' + abroad + ' abroad'
           return (
             <button
@@ -109,7 +110,7 @@ export default function ActivitySummary({
               disabled={!total}
               aria-label={'Show reports for ' + description}
               title={description}
-              onClick={() => onMonth(key)}
+              onClick={() => onBucket(key)}
             >
               <span className="plot">
                 <strong>{total}</strong>
@@ -118,7 +119,7 @@ export default function ActivitySummary({
               </span>
               <span className="month-name">
                 {label}
-                <small>{index === 0 || label === 'Jan' ? year : ''}</small>
+                <small>{index === 0 || year !== buckets[index - 1].year ? year : ''}</small>
               </span>
             </button>
           )

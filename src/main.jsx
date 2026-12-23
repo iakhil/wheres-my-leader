@@ -483,7 +483,7 @@ function Activity({ date, setDate, onSelect, previous }) {
     }
     showReports()
   }
-  function showMonth(key) {
+  function showBucket(key) {
     const days = dates.filter((day) => day.startsWith(key) && day <= date && day >= from)
     setFrom(days.at(-1))
     setDate(days[0])
@@ -697,7 +697,7 @@ function Activity({ date, setDate, onSelect, previous }) {
             setField={setGroup}
             entries={entries}
             onPeriod={showPeriod}
-            onMonth={showMonth}
+            onBucket={showBucket}
             onGroup={showGroup}
           />
         )}
