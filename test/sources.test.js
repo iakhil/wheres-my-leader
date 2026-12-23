@@ -176,3 +176,21 @@ test('fully dated ranges honor the start heading and end in the stated year', ()
   ])
     assert.equal(endDate(date, 2026), null, date)
 })
+
+test('gallery skips conflicting state and date references', () => {
+  for (const detail of [
+    'after leaving Austin, Texas,',
+    'after a meeting at the White House,',
+    'on May 1, 2026,',
+  ]) {
+    assert.deepEqual(
+      parseGallery(
+        '<img alt="President Donald Trump delivers remarks in Miami, Florida, ' +
+          detail +
+          ' May 2, 2026.">',
+        now,
+      ),
+      [],
+    )
+  }
+})

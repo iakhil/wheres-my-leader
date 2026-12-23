@@ -260,14 +260,18 @@ export function parseGallery(html, now) {
       clean($(img).attr('alt') || '') || clean($(img).closest('figure').children('figcaption').text())
     if (!/^President Donald (J\. )?Trump /i.test(text)) return
     if (excludedEvent(text)) return
-    const match = text.match(photoDate)
-    if (!match) return
+    const matches = [...text.matchAll(new RegExp(photoDate, 'g'))]
+    if (matches.length !== 1) return
+    const [match] = matches
     const date = iso(match[3], match[1], match[2])
     if (!eligible(date, now)) return
-    const region = /in Washington, D\.C\.|in the Oval Office|at the White House/i.test(text)
-      ? 'Washington, D.C.'
-      : states.find((state) => text.includes(', ' + state + '.') || text.includes(', ' + state + ','))
-    if (!region) return
+    const regions = states.filter(
+      (state) => text.includes(', ' + state + '.') || text.includes(', ' + state + ','),
+    )
+    if (/in Washington, D\.C\.|in the Oval Office|at the White House/i.test(text))
+      regions.push('Washington, D.C.')
+    if (regions.length !== 1) return
+    const [region] = regions
     const type = [
       [/signs (an? |the )?(bill|executive order|legislation|proclamation)/i, 'Signing ceremony'],
       [/\bmeets with|bilateral meeting/i, 'Official meeting'],
