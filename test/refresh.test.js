@@ -126,3 +126,7 @@ test('save detects an intervening edit and preserves a concurrent writer’s fil
   await assert.rejects(saveArchive(path, '[]\n', []), { code: 'EEXIST' })
   assert.equal(await readFile(temp, 'utf8'), 'busy')
 })
+
+test('malformed archive containers fail before merging', () => {
+  for (const input of ['', {}, null]) assert.throws(() => createArchive(input), /array of reports/)
+})

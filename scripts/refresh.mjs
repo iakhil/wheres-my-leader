@@ -25,7 +25,7 @@ const include = (id) => selected.some((l) => l.id === id)
 const preview = values['dry-run']
 const path = new URL('../src/reports.json', import.meta.url)
 const snapshot = await readFile(path, 'utf8')
-const reports = JSON.parse(snapshot)
+const archive = createArchive(JSON.parse(snapshot))
 const stories = new Set()
 function discover(html) {
   for (const url of articleLinks(html, selected)) {
@@ -57,7 +57,6 @@ if (include('in') && process.env.X_BEARER_TOKEN) {
     console.warn('Skipping X discovery:', err.message)
   }
 }
-const archive = createArchive(reports)
 let matched = 0
 let failed = 0
 let empty = 0

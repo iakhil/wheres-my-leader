@@ -28,6 +28,7 @@ export function validateReport(r) {
 }
 
 export function createArchive(records) {
+  if (!Array.isArray(records)) throw Error('Expected an array of reports')
   const seen = new Map()
   for (const report of records) {
     validateReport(report)
