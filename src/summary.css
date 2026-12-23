@@ -333,3 +333,57 @@
   border: 0;
   padding-top: 0;
 }
+
+.group-counts {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.group-counts th,
+.group-counts td {
+  padding: 10px 0 10px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.group-counts tr > :first-child {
+  text-align: left;
+  padding-left: 0;
+  width: 48%;
+  overflow-wrap: anywhere;
+}
+.group-counts th {
+  color: var(--sub);
+  font-weight: 500;
+}
+.group-counts thead th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.group-counts tbody td:first-of-type {
+  font-weight: 700;
+}
+.group-counts button {
+  color: var(--brand);
+  text-align: left;
+  font-weight: 550;
+}
+.group-counts button:hover {
+  text-decoration: underline;
+}
+@media (max-width: 540px) {
+  .group-counts {
+    font-size: 12px;
+  }
+  .group-counts th,
+  .group-counts td {
+    padding-left: 5px;
+  }
+  .group-counts thead th {
+    font-size: 11px;
+  }
+  .chart-heading .csv {
+    width: 100%;
+  }
+}

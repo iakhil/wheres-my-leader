@@ -1,4 +1,6 @@
-import { groupReports, monthlyCoverage } from './coverage'
+import { Download } from 'lucide-react'
+import { comparisonCSV, downloadCSV } from './exportReports'
+import { compareGroups, groupReports, monthlyCoverage } from './coverage'
 import React, { useState } from 'react'
 import { dateLabel, sourceName } from './model'
 import './summary.css'
@@ -59,14 +61,14 @@ export default function ActivitySummary({
   period,
   comparison,
 }) {
-  const [expanded, setExpanded] = useState(false)
+  const breakdown = <Breakdown {...{ entries, period, comparison, field, setField, onGroup }} />
   if (!entries.length)
     return (
       <section className="coverage empty-period" aria-label="Report summary">
         <Comparison {...{ period, comparison, entries, onPeriod }} />
+        {breakdown}
       </section>
     )
-  const groups = groupReports(entries, field)
   const months = monthlyCoverage(entries)
   const peak = Math.max(...months.map((m) => m.total))
   const stats = [
@@ -122,6 +124,20 @@ export default function ActivitySummary({
           )
         })}
       </div>
+      {breakdown}
+      <p>Counts reflect the selected reports. Coverage varies by leader and source.</p>
+    </section>
+  )
+}
+function Breakdown({ entries, period, comparison, field, setField, onGroup }) {
+  const [expanded, setExpanded] = useState(false)
+  const groups = comparison
+    ? compareGroups(entries, comparison.entries, field)
+    : groupReports(entries, field)
+  if (!groups.length) return null
+  const rows = expanded ? groups : groups.slice(0, 5)
+  return (
+    <>
       <div className="chart-heading">
         <h2>Reports by</h2>
         <select
@@ -136,24 +152,63 @@ export default function ActivitySummary({
           <option value="leaderId">Leader</option>
           <option value="publisher">Source</option>
         </select>
-      </div>
-      <div className="groups">
-        {groups.slice(0, expanded ? groups.length : 5).map(({ key, label, count }) => (
-          <button key={key} onClick={() => onGroup(field, key)}>
-            <span>{label}</span>
-            <span className="bar">
-              <span style={{ width: (100 * count) / groups[0].count + '%' }} />
-            </span>
-            <strong>{count}</strong>
+
+        {comparison && (
+          <button
+            className="csv"
+            onClick={() =>
+              downloadCSV(
+                comparisonCSV(groups, field, period, comparison),
+                'comparison-' + field + '-' + period.days + 'd-' + period.date + '.csv',
+              )
+            }
+          >
+            <Download size={15} />
+            Comparison CSV
           </button>
-        ))}
+        )}
       </div>
+      {comparison ? (
+        <table className="group-counts" aria-label="Report counts by period">
+          <thead>
+            <tr>
+              <th scope="col">Group</th>
+              <th scope="col">Selected</th>
+              <th scope="col">Previous</th>
+              <th scope="col">Change</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ key, label, count, prior, change }) => (
+              <tr key={key}>
+                <th scope="row">
+                  {count ? <button onClick={() => onGroup(field, key)}>{label}</button> : label}
+                </th>
+                <td>{count}</td>
+                <td>{prior}</td>
+                <td>{change > 0 ? '+' + change : change}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <div className="groups">
+          {rows.map(({ key, label, count }) => (
+            <button key={key} onClick={() => onGroup(field, key)}>
+              <span>{label}</span>
+              <span className="bar">
+                <span style={{ width: (100 * count) / groups[0].count + '%' }} />
+              </span>
+              <strong>{count}</strong>
+            </button>
+          ))}
+        </div>
+      )}
       {groups.length > 5 && (
         <button className="more-groups" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
           {expanded ? 'Show fewer' : 'Show all ' + groups.length}
         </button>
       )}
-      <p>Counts reflect the selected reports. Coverage varies by leader and source.</p>
-    </section>
+    </>
   )
 }
