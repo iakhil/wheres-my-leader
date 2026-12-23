@@ -81,6 +81,19 @@ The importer also checks [PM India news](https://www.pmindia.gov.in/en/news-upda
 
 The archive is append-only by leader, day and destination country. An import cannot replace a manually reviewed entry with the same key. If the same Wikipedia table moves a matching visit by one day, the importer logs both dates and leaves the proposed change for review. Reports with the same date have no reliable time ordering. Check the source links and edit the JSON for corrections. Review the roster in `src/leaders.json` when officeholders change. IDs identify a single individual in this archive. Retain older records under their original ID, and update the flag mapping and source configuration when adding a leader.
 
+### Check a refresh before saving
+
+Run `npm run --silent refresh -- --json --no-x > preview.json` to inspect a refresh without updating the archive or calling X. Add `--leader in` before the redirect to narrow the review. The `--json` option implies `--dry-run`. The `--no-x` option also works when saving reports.
+
+Progress stays on standard error. The JSON file contains four lists.
+
+- `pages` records each page URL and its outcome. Discovery pages find candidate articles. A matched page can contain reports already in the archive.
+- `additions` contains new reports that passed validation.
+- `review` pairs possible date corrections with the existing records.
+- `conflicts` pairs incompatible regions for the same leader, day and country.
+
+If no page yields reports, the command writes diagnostics and exits with an error. Check the links before saving. A later run fetches the sources again, so the results can change.
+
 ## Automated updates
 
 The included GitHub Actions workflow runs every six hours at 25 minutes past the hour UTC and supports manual runs. Once it is on the default branch with Actions enabled, it fetches sources, tests the build, commits changed reports, and saves the standalone site as an artifact. The repository must permit the workflow to write to the default branch. A total source failure leaves the archive intact and fails the refresh. The importer logs a conflict if two sources name different regions for the same leader, date and country. It preserves the first entry. If the archive changes on disk during a refresh, the importer stops before replacing it. Review the changes and run the refresh again.
