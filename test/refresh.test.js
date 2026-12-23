@@ -120,6 +120,8 @@ test('save detects an intervening edit and preserves a concurrent writer’s fil
   await writeFile(path, 'edited')
   await assert.rejects(saveArchive(path, 'before', []), /changed/)
   assert.equal(await readFile(path, 'utf8'), 'edited')
+  await assert.rejects(saveArchive(path, 'edited', [1n]), /BigInt/)
+  assert.equal(await readFile(path, 'utf8'), 'edited')
   await saveArchive(path, 'edited', [])
   const temp = new URL('./reports.json.tmp', path)
   await writeFile(temp, 'busy')
