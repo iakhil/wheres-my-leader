@@ -252,12 +252,23 @@ function List({
     </>
   )
 }
-function Empty({ clear }) {
+function Empty({ clear, savedCount, showAll }) {
   return (
     <div className="empty">
-      <Search />
-      <h3>No matching reports</h3>
-      <button onClick={clear}>Clear filters</button>
+      {savedCount === undefined ? <Search /> : <Bookmark />}
+      <h3>
+        {savedCount === undefined
+          ? 'No matching reports'
+          : savedCount
+            ? 'No saved reports match'
+            : 'No saved reports yet'}
+      </h3>
+      {savedCount === 0 && <p>Use Save on a report to keep it here.</p>}
+      {savedCount ? (
+        <button onClick={showAll}>Show all saved reports</button>
+      ) : (
+        <button onClick={clear}>{savedCount === 0 ? 'Browse reports' : 'Clear filters'}</button>
+      )}
     </div>
   )
 }
@@ -511,6 +522,9 @@ function Activity({ saved, date, setDate, onSelect, previous }) {
   }
   function resetFilters() {
     setSavedOnly(false)
+    resetCriteria()
+  }
+  function resetCriteria() {
     setQuery('')
     setFilter('all')
     setPublisher('')
@@ -556,7 +570,7 @@ function Activity({ saved, date, setDate, onSelect, previous }) {
           </span>
           <div className="activity-share">
             {savedOnly ? (
-              <small>Saved on this device</small>
+              <small>{saved.temporary ? 'Saved for this session' : 'Saved on this device'}</small>
             ) : (
               <>
                 <CopyVisitLink key={fragment} fragment={fragment} label="Copy filters" />
@@ -735,7 +749,13 @@ function Activity({ saved, date, setDate, onSelect, previous }) {
             onGroup={showGroup}
           />
         )}
-        {!entries.length && <Empty clear={resetFilters} />}
+        {!entries.length && (
+          <Empty
+            clear={resetFilters}
+            savedCount={savedOnly ? saved.keys.size : undefined}
+            showAll={resetCriteria}
+          />
+        )}
         {scrolled && (
           <button
             className="top-link pop"
