@@ -93,22 +93,28 @@ The archive is append-only by leader, day and destination country. An import can
 
 ### Check a refresh before saving
 
-Run `npm run --silent refresh -- --json --no-x > preview.json` to inspect a refresh without updating the archive or calling X. Add `--leader in` before the redirect to narrow the review. The `--json` option implies `--dry-run`. The `--no-x` option also works when saving reports.
+Run `npm run --silent refresh -- --json --no-x > preview.json` to inspect a refresh without updating the archive or calling X. Add `--leader in` before the redirect to narrow the review. Repeat the option to select several leaders, for example `--leader in --leader fr`. The importer checks each selected leader once and rejects unknown IDs before making requests. The `--json` option implies `--dry-run`. The `--no-x` option also works when saving reports.
 
 Progress stays on standard error. The JSON file contains four lists.
 
-- `pages` records each page URL and its outcome. Discovery pages find candidate articles. A matched page can contain reports already in the archive.
+- `pages` records each page URL and its outcome. Discovery pages count newly discovered article links under `candidates`. Report pages count parser matches under `reports`, including records already in the archive. Compare `added`, `held` and `conflicts` to see what each page contributed to the preview.
 - `additions` contains new reports that passed validation.
 - `review` pairs possible date corrections with the existing records.
 - `conflicts` pairs incompatible regions for the same leader, day and country.
 
 If no page yields reports, the command writes diagnostics and exits with an error. Check the links before saving. A later run fetches the sources again, so the results can change.
 
+### Correct a published date
+
+Check the original source and update the report in `src/reports.json`. Keep the newest dates first. For a date change, add the leader ID, destination country, former date (`oldDate`) and revised date (`date`) to `src/corrections.js`. The previous and current dates must refer to the same visit. If a date changes again, point every earlier key directly to the final date.
+
+Run `npm run validate` to check that the revised report exists and that each retired key is unique and absent from the archive. Open the earlier visit link to verify the correction notice. The app redirects that link and restores saved selections under the revised date. Refreshes hold the retired key for review if a publisher repeats it.
+
 ## Automated updates
 
 The included GitHub Actions workflow runs every six hours at 25 minutes past the hour UTC and supports manual runs. Once it is on the default branch with Actions enabled, it fetches sources, tests the build, commits changed reports, and saves the standalone site as an artifact. The repository must permit the workflow to write to the default branch. A total source failure leaves the archive intact and fails the refresh. The importer logs a conflict if two sources name different regions for the same leader, date and country. It preserves the first entry. If the archive changes on disk during a refresh, the importer stops before replacing it. Review the changes and run the refresh again.
 
-The Actions job summary separates failed pages from pages that returned no matching visits. The log lists each publisher URL so you can investigate a partial failure. The workflow does not publish a public site by default.
+The Actions job summary separates failed pages from pages that returned no matching visits. Its publisher table shows the requests, pages with matches, failures and new reports for each host. The log lists each publisher URL so you can investigate a partial failure. The workflow does not publish a public site by default.
 
 To host the refreshed build on GitHub Pages, choose GitHub Actions as the Pages source and set the repository variable `PUBLISH_PAGES` to `true`. Then run the refresh workflow. The optional deployment job uses the tested build directly.
 
