@@ -476,6 +476,12 @@ for (const [width, height] of [
     assert.equal(one('select').value, '2026-11-30')
     assert.equal(one('.coverage dd').textContent, '1')
     assert.ok(all('.activity article').every((el) => el.textContent.includes('Friedrich Merz')))
+    dom.window.location.hash = '#visit=fr&date=2026-11-27&country=Belgium'
+    await waitForElement('.correction')
+    assert.match(one('.correction').textContent, /Nov 27, 2026/)
+    assert.equal(one('.recent time').dateTime, '2026-11-26')
+    assert.equal(one('.recent a').hostname, 'www.elysee.fr')
+    if (width > 600) assert.equal(dom.window.location.hash, '#visit=fr&date=2026-11-26&country=Belgium')
     assert.deepEqual(errors, [])
   })
 }

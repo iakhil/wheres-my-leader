@@ -26,6 +26,7 @@ import {
   Check,
   Info,
 } from 'lucide-react'
+import { dateCorrections } from './corrections'
 import { periods, reportWindow, previousWindow } from './periods'
 import { downloadReports } from './exportReports'
 import { SaveButton, StorageNotice, useSavedReports, UndoRemoval } from './SaveButton'
@@ -293,6 +294,9 @@ function Details({
   const { id, name, role, country, latest, reports, newest } = leader
   const historical = latest.date < newest.date
   const lag = reportLag(latest.date, cutoff)
+  const correction = dateCorrections.find(
+    (c) => c.id === id && c.date === latest.date && c.country === latest.country,
+  )
   const countries = new Set(reports.map((r) => r.country)).size
   const ref = useRef(null)
   useEffect(() => {
@@ -351,6 +355,12 @@ function Details({
           <div className="report-lag">
             <Clock3 size={14} />
             {lag}
+          </div>
+        )}
+        {correction && (
+          <div className="report-lag correction">
+            <Info size={14} />
+            Report date corrected from {dateLabel(correction.oldDate)}.
           </div>
         )}
         <p>{latest.purpose}</p>
