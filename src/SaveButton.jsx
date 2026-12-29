@@ -1,0 +1,53 @@
+import React, { useState } from 'react'
+import { Bookmark } from 'lucide-react'
+import { dateLabel, locationLabel } from './model'
+import { visitHash } from './visitLinks'
+import { storageKey, readSaved, toggleSaved } from './savedReports'
+import './saved.css'
+
+function loadSaved() {
+  try {
+    return { keys: readSaved(localStorage.getItem(storageKey)), temporary: false }
+  } catch {
+    return { keys: new Set(), temporary: true }
+  }
+}
+
+export function useSavedReports() {
+  const [{ keys, temporary }, setState] = useState(loadSaved)
+  function toggle(report) {
+    const next = toggleSaved(keys, report)
+    try {
+      if (next.size) localStorage.setItem(storageKey, JSON.stringify([...next]))
+      else localStorage.removeItem(storageKey)
+      setState({ keys: next, temporary: false })
+    } catch {
+      setState({ keys: next, temporary: true })
+    }
+  }
+  return { keys, temporary, toggle }
+}
+
+export function SaveButton({ saved, report, name }) {
+  const selected = saved.keys.has(visitHash(report))
+  const label = name + ' in ' + locationLabel(report) + ', ' + dateLabel(report.date)
+  return (
+    <button
+      className="save-report"
+      aria-pressed={selected}
+      title={selected ? 'Remove from saved reports' : 'Save report'}
+      aria-label={'Save report for ' + label}
+      onClick={() => saved.toggle(report)}
+    >
+      <Bookmark size={16} fill={selected ? 'currentColor' : 'none'} />
+      {selected ? 'Saved' : 'Save'}
+    </button>
+  )
+}
+export function StorageNotice({ saved }) {
+  return saved.temporary && saved.keys.size > 0 ? (
+    <p role="status" className="storage-notice">
+      Storage unavailable. Saved reports will last until you close or reload this page.
+    </p>
+  ) : null
+}

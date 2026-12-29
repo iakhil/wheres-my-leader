@@ -27,6 +27,7 @@ import {
 } from 'lucide-react'
 import { periods, reportWindow, previousWindow } from './periods'
 import { downloadReports } from './exportReports'
+import { SaveButton, StorageNotice, useSavedReports } from './SaveButton'
 import ActivitySummary from './ActivitySummary'
 import useDisclosure from './useDisclosure'
 import CopyVisitLink from './CopyVisitLink'
@@ -266,7 +267,7 @@ function Source({ report }) {
     </a>
   )
 }
-function Details({ leader, close, fromActivity, preview, setPreview, openHistory, cutoff }) {
+function Details({ saved, leader, close, fromActivity, preview, setPreview, openHistory, cutoff }) {
   const { id, name, role, country, latest, reports, newest } = leader
   const historical = latest.date < newest.date
   const lag = reportLag(latest.date, cutoff)
@@ -333,9 +334,11 @@ function Details({ leader, close, fromActivity, preview, setPreview, openHistory
         <p>{latest.purpose}</p>
         <div className="report-actions">
           <Source report={latest} />
+          <SaveButton saved={saved} report={latest} name={name} />
           <CopyVisitLink report={latest} />
         </div>
       </div>
+      <StorageNotice saved={saved} />
       <p className="caution">
         <Info size={16} />
         The report describes a past visit. The leader’s current location is unknown.
@@ -818,6 +821,7 @@ function About({ close }) {
   )
 }
 function App() {
+  const saved = useSavedReports()
   const [activityReturn, setActivityReturn] = useState(() => readActivity(location.hash))
   const [activityKey, setActivityKey] = useState(0)
   const [page, setPage] = useState(activityReturn ? 'activity' : 'map')
@@ -974,6 +978,7 @@ function App() {
             <p className="print-note">Reports through {dateLabel(mapDate)}</p>
             {selected ? (
               <Details
+                saved={saved}
                 leader={selected}
                 cutoff={mapDate}
                 openHistory={() => {

@@ -334,8 +334,16 @@ for (const [width, height] of [
     } else {
       assert.ok(!one('.copy-link'))
     }
+    await click('.recent .save-report')
+    assert.equal(one('.recent .save-report').getAttribute('aria-pressed'), 'true')
+    if (width > 600)
+      assert.deepEqual(JSON.parse(dom.window.localStorage.getItem('wml-saved-reports')), [
+        '#visit=de&date=2026-11-30&country=Vatican+City',
+      ])
+    else assert.ok(one('.storage-notice'))
     await click('.timeline .show-visit')
     assert.match(one('.recent h2').textContent, /Italy/)
+    assert.equal(one('.recent .save-report').getAttribute('aria-pressed'), 'false')
     assert.equal(
       dom.window.location.hash,
       dom.window.location.protocol === 'file:' ? '' : '#visit=de&date=2026-11-30&country=Italy',

@@ -1,0 +1,25 @@
+.save-report {
+  min-height: 34px;
+  gap: 5px;
+  color: var(--sub);
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 7px;
+  padding: 4px 8px;
+}
+.save-report:hover,
+.save-report[aria-pressed='true'] {
+  color: var(--brand);
+  background: var(--tint);
+}
+.storage-notice {
+  font-size: 12px;
+  color: var(--sub);
+  margin: 10px 0;
+}
+@media print {
+  .save-report,
+  .storage-notice {
+    display: none;
+  }
+}
