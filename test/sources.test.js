@@ -208,3 +208,18 @@ test('a year beneath a cancelled section stays blocked until the next peer secti
     ['2026-06-05'],
   )
 })
+
+test('summit mentions do not establish attendance by a delegate or remote speaker', () => {
+  const table =
+    '<h2>2026</h2><table class="wikitable"><tr><th>Country</th><th>Date</th><th>Purpose</th></tr><tr><td>France</td><td>May 6</td><td>EVENT at G7 summit</td></tr></table>'
+  for (const phrase of [
+    'Represented by a minister',
+    'Unable to attend',
+    'Sent a video message',
+    'Participated in absentia',
+    'Pre-recorded address',
+    'Declined to participate',
+  ]) {
+    assert.deepEqual(parseTrips(table.replace('EVENT', phrase), archive[0], now), [], phrase)
+  }
+})

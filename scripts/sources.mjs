@@ -128,7 +128,7 @@ export function eligible(date, now = Date.now()) {
 }
 
 function excludedEvent(text) {
-  return /\b(?:will|plans?|planned|future|tentative|expected|scheduled|upcoming|cancelled|canceled|postponed|invited|proposed|tba|tbd|virtual(?:ly)?|online|remotely|video[- ]?(?:conference|conferencing|link)|did not attend|called off)\b/i.test(
+  return /\b(?:will|plans?|planned|future|tentative|expected|scheduled|upcoming|cancelled|canceled|postponed|invited|proposed|tba|tbd|virtual(?:ly)?|online|remotely|video[- ]?(?:conference|conferencing|link)|(?:did not|didn['’]t|could not|unable to|declined to) (?:attend|travel|participate)|represented by|in absentia|pre[- ]?recorded|video (?:message|address)|called off)\b/i.test(
     text,
   )
 }
