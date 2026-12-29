@@ -424,6 +424,7 @@ for (const [width, height] of [
     if (width > 600) assert.equal(dom.window.localStorage.getItem('wml-theme'), 'light')
     await click('[aria-label="How it works"]')
     assert.ok(one('dialog').open)
+    assert.match(one('dialog').textContent, /Where do saved reports go/)
     await click('[aria-label="Close"]')
     if (width > 600) assert.equal(dom.window.location.hash, '#activity=' + latest)
     else assert.equal(dom.window.location.hash, '')

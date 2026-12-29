@@ -767,7 +767,7 @@ function Activity({ saved, date, setDate, onSelect, previous }) {
           <button
             ref={savedButton}
             className="saved-filter"
-            aria-label="Show saved reports only"
+            aria-label={'Show saved reports only (' + saved.keys.size + ')'}
             aria-pressed={savedOnly}
             onClick={() => setSavedOnly(!savedOnly)}
           >
@@ -907,6 +907,16 @@ function About({ close }) {
           Activity searches places, leaders, purposes and source names together. Try “Modi Florida summit”.
           Select a leader in the results to open that visit. If a day has multiple reports, you can choose
           another destination from the profile. Press / to focus search and Escape to clear it.
+        </p>
+        <h2>Where do saved reports go?</h2>
+        <p>
+          Choose Save on a report, then open Activity and select Saved. The number beside Saved counts all
+          your saved reports. Dates, searches and other filters can narrow the list. Choose CSV to download
+          the visible reports. A shared link leaves out your saved list.
+        </p>
+        <p>
+          This browser keeps your selections on this device. Clearing site data removes them. If storage is
+          unavailable, download a CSV before leaving or reloading the page.
         </p>
         <h2>How do I compare reports?</h2>
         <p>
