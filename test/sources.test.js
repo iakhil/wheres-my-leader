@@ -194,3 +194,17 @@ test('gallery skips conflicting state and date references', () => {
     )
   }
 })
+
+test('a year beneath a cancelled section stays blocked until the next peer section', () => {
+  const table =
+    '<table class="wikitable"><tr><th>Country</th><th>Dates</th><th>Notes</th></tr><tr><td>Germany</td><td>May 6</td><td>Official visit</td></tr></table>'
+  const html =
+    '<h2>Cancelled trips</h2><h3>2026</h3>' +
+    table +
+    '<h2>Completed visits</h2><h3>2026</h3>' +
+    table.replace('May 6', 'June 5')
+  assert.deepEqual(
+    parseTrips(html, archive[0], now).map((r) => r.date),
+    ['2026-06-05'],
+  )
+})

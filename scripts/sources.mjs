@@ -165,11 +165,16 @@ export function parseTrips(html, leader, now) {
     'sup, style, script, .sortkey, .mw-editsection, [style*="display:none"], [style*="display: none"]',
   ).remove()
   let year
-  $('h2,h3,h4,table.wikitable').each((_, node) => {
+  let excludedLevel
+  $('h2,h3,h4,h5,h6,table.wikitable').each((_, node) => {
     const el = $(node)
     if (!el.is('table')) {
       const heading = clean(el.text())
-      year = excludedEvent(heading) ? undefined : heading.match(/^(20\d\d)\b/)?.[1]
+      if (el.parents('table').length) return
+      const level = Number(node.tagName[1])
+      if (excludedLevel && level > excludedLevel) return
+      excludedLevel = excludedEvent(heading) ? level : undefined
+      year = excludedLevel ? undefined : heading.match(/^(20\d\d)\b/)?.[1]
       return
     }
     if (!year || +year < 2026) return
