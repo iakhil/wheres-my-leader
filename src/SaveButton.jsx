@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef, useLayoutEffect } from 'react'
 import { Bookmark } from 'lucide-react'
 import { dateLabel, locationLabel } from './model'
 import { visitHash } from './visitLinks'
@@ -65,13 +65,17 @@ export function StorageNotice({ saved }) {
 }
 
 export function UndoRemoval({ saved, report, dismiss }) {
+  const action = useRef(null)
+  useLayoutEffect(() => {
+    action.current.focus({ preventScroll: true })
+  }, [report])
   return (
     <div className="undo-removal">
       <span role="status">
         Removed {locationLabel(report)} · {dateLabel(report.date)}
       </span>
       <button
-        autoFocus
+        ref={action}
         onClick={() => {
           saved.toggle(report)
           dismiss()

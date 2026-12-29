@@ -782,10 +782,7 @@ function Activity({ saved, date, setDate, onSelect, previous }) {
             showAll={resetCriteria}
           />
         )}
-        {savedOnly && removed && !saved.keys.has(visitHash(removed)) && (
-          <UndoRemoval saved={saved} report={removed} dismiss={dismissRemoval} />
-        )}
-        {scrolled && (
+        {scrolled && !removed && (
           <button
             className="top-link pop"
             onClick={focusFilters}
@@ -850,6 +847,9 @@ function Activity({ saved, date, setDate, onSelect, previous }) {
             </article>
           </React.Fragment>
         ))}
+        {savedOnly && removed && !saved.keys.has(visitHash(removed)) && (
+          <UndoRemoval saved={saved} report={removed} dismiss={dismissRemoval} />
+        )}
       </div>
     </main>
   )

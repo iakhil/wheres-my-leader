@@ -54,16 +54,15 @@
 }
 
 .undo-removal {
-  position: fixed;
-  bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%);
+  position: sticky;
+  bottom: 10px;
+  margin: 12px auto 0;
   z-index: 4;
   display: flex;
   align-items: center;
   padding: 8px 12px 8px 16px;
   gap: 12px;
-  max-width: calc(100% - 32px);
+  max-width: 100%;
   width: max-content;
   background: var(--text);
   color: var(--bg);
@@ -102,5 +101,13 @@
 @media print {
   .open-saved {
     display: none;
+  }
+}
+
+@media (max-width: 540px) {
+  .activity .empty:has(+ .undo-removal) {
+    padding: 16px 0;
+    gap: 10px;
+    text-align: center;
   }
 }
