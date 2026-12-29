@@ -71,3 +71,15 @@ test('the no-x option overrides a configured token without disabling the other p
   assert.doesNotMatch(without.stderr, /Attempted X discovery/)
   assert.deepEqual(JSON.parse(without.stdout), JSON.parse(withX.stdout))
 })
+
+test('repeated leader flags select a deduplicated roster and reject partial typos', () => {
+  const result = preview(false, ['--leader', 'ca', '--leader', 'ca'])
+  assert.equal(result.status, 0, result.stderr)
+  const wiki = JSON.parse(result.stdout).pages.filter((p) => p.url.includes('wikipedia.org'))
+  assert.equal(wiki.length, 2)
+  assert.ok(wiki.some((p) => p.url.endsWith('Narendra_Modi')))
+  assert.ok(wiki.some((p) => p.url.endsWith('Mark_Carney')))
+  const invalid = preview(false, ['--leader', 'not-an-id'])
+  assert.equal(invalid.status, 1)
+  assert.match(invalid.stderr, /Choose a leader ID/)
+})

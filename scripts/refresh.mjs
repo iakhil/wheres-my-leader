@@ -21,11 +21,13 @@ const { values } = parseArgs({
     'no-x': { type: 'boolean', default: false },
     json: { type: 'boolean', default: false },
     'dry-run': { type: 'boolean', default: false },
-    leader: { type: 'string' },
+    leader: { type: 'string', multiple: true },
   },
 })
-const selected = leaders.filter((l) => values.leader === undefined || values.leader === l.id)
-if (!selected.length) throw Error('Choose a leader ID from: ' + leaders.map((l) => l.id).join(', '))
+const requested = new Set(values.leader)
+const selected = leaders.filter((l) => !requested.size || requested.has(l.id))
+if (requested.size && selected.length !== requested.size)
+  throw Error('Choose a leader ID from: ' + leaders.map((l) => l.id).join(', '))
 const include = (id) => selected.some((l) => l.id === id)
 const preview = values.json || values['dry-run']
 const log = values.json ? console.error : console.log
