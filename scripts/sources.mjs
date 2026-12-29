@@ -231,6 +231,34 @@ export function parseTrips(html, leader, now) {
   return out
 }
 
+// Domestic tables can list multiple states in one cell. Only emit recognized
+// state names and discard all parenthesized details, even when nested.
+function indiaRegion(place) {
+  let depth = 0
+  let names = ''
+  for (const ch of place) {
+    if (ch === '(') depth++
+    else if (ch === ')') {
+      if (!depth) return
+      depth--
+    } else if (!depth) names += ch
+  }
+  if (depth) return
+  const states = []
+  let rest = clean(names)
+  while (rest) {
+    const state = indiaStates.find((name) => rest.toLowerCase().startsWith(name.toLowerCase()))
+    if (!state) return
+    if (!states.includes(state)) states.push(state)
+    rest = rest.slice(state.length).trim()
+    if (!rest) break
+    const separator = rest.match(/^(?:,\s*(?:and\s+)?|&\s*|and\s+)/i)
+    if (!separator || rest.length === separator[0].length) return
+    rest = rest.slice(separator[0].length)
+  }
+  return new Intl.ListFormat('en').format(states)
+}
+
 export function parseIndia(html, now) {
   const $ = load(html),
     out = []
@@ -241,7 +269,7 @@ export function parseIndia(html, now) {
       .map((td) => clean($(td).text()))
     if (!events || /non-official|private/i.test(events) || excludedEvent(events)) return
     const date = endDate(day)
-    const region = indiaStates.find((state) => place === state || place.startsWith(state + ' ('))
+    const region = indiaRegion(place)
     if (!eligible(date, now) || !region) return
     const description = /foundation stone|dedication.*project/i.test(events)
       ? 'Development project launch'

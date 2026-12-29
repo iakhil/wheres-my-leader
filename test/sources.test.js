@@ -223,3 +223,19 @@ test('summit mentions do not establish attendance by a delegate or remote speake
     assert.deepEqual(parseTrips(table.replace('EVENT', phrase), archive[0], now), [], phrase)
   }
 })
+
+test('domestic regions preserve whole state lists and never retain local annotations', () => {
+  const parse = (place) =>
+    parseIndia(
+      '<table><tr><td>1 May 2026</td><td>' + place + '</td><td>Foundation stone ceremony</td></tr></table>',
+      now,
+    )
+  assert.equal(
+    parse('West Bengal (a), Bihar (b) and Uttar Pradesh (c)')[0].region,
+    'West Bengal, Bihar, and Uttar Pradesh',
+  )
+  assert.equal(parse('karnataka (a & b) & Gujarat (c (d))')[0].region, 'Karnataka and Gujarat')
+  assert.equal(parse('Jammu and Kashmir (a)')[0].region, 'Jammu and Kashmir')
+  for (const place of ['Goa (a) & Unknown', 'Goa (a', 'Goa (a) at a venue', 'Goa,', 'Goan'])
+    assert.deepEqual(parse(place), [])
+})
