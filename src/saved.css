@@ -87,3 +87,20 @@
     display: none;
   }
 }
+
+.open-saved {
+  margin-top: 10px;
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 0;
+  gap: 6px;
+}
+.open-saved:hover {
+  text-decoration: underline;
+}
+@media print {
+  .open-saved {
+    display: none;
+  }
+}

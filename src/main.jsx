@@ -279,7 +279,17 @@ function Source({ report }) {
     </a>
   )
 }
-function Details({ saved, leader, close, fromActivity, preview, setPreview, openHistory, cutoff }) {
+function Details({
+  saved,
+  leader,
+  close,
+  fromActivity,
+  preview,
+  setPreview,
+  openHistory,
+  openSaved,
+  cutoff,
+}) {
   const { id, name, role, country, latest, reports, newest } = leader
   const historical = latest.date < newest.date
   const lag = reportLag(latest.date, cutoff)
@@ -350,6 +360,12 @@ function Details({ saved, leader, close, fromActivity, preview, setPreview, open
           <CopyVisitLink report={latest} />
         </div>
       </div>
+      {saved.keys.size > 0 && (
+        <button className="open-saved" onClick={openSaved}>
+          <Bookmark size={15} />
+          View saved reports ({saved.keys.size}) <ArrowRight size={15} />
+        </button>
+      )}
       <StorageNotice saved={saved} />
       <p className="caution">
         <Info size={16} />
@@ -1054,6 +1070,11 @@ function App() {
                 saved={saved}
                 leader={selected}
                 cutoff={mapDate}
+                openSaved={() => {
+                  navigate('activity')
+                  setDate(dates[0])
+                  setActivityReturn({ date: dates[0], savedOnly: true })
+                }}
                 openHistory={() => {
                   navigate('activity')
                   setDate(mapDate)
