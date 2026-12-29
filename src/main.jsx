@@ -422,7 +422,7 @@ function DateMenu({ date, setDate, timeline = false }) {
   )
 }
 
-function Activity({ date, setDate, onSelect, previous }) {
+function Activity({ saved, date, setDate, onSelect, previous }) {
   const [query, setQuery] = useState(previous?.query ?? '')
   const [filter, setFilter] = useState(previous?.filter ?? 'all')
   const [leaderId, setLeaderId] = useState(previous?.leaderId ?? '')
@@ -567,6 +567,7 @@ function Activity({ date, setDate, onSelect, previous }) {
             .filter(Boolean)
             .join(' · ')}
         </p>
+        <StorageNotice saved={saved} />
         <div className="activity-actions">
           <SearchBox
             {...{ query, setQuery }}
@@ -756,7 +757,10 @@ function Activity({ date, setDate, onSelect, previous }) {
                   <VisitBadge abroad={report.abroad} />
                 </div>
                 <p>{report.purpose}</p>
-                <Source report={report} />
+                <div className="report-actions">
+                  <Source report={report} />
+                  <SaveButton saved={saved} report={report} name={leader.name} />
+                </div>
               </div>
             </article>
           </React.Fragment>
@@ -1026,6 +1030,7 @@ function App() {
         </main>
       ) : (
         <Activity
+          saved={saved}
           key={activityKey}
           {...{ date, setDate }}
           previous={activityReturn}
