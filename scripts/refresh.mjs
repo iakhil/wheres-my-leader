@@ -66,9 +66,6 @@ if (!values['no-x'] && include('in') && process.env.X_BEARER_TOKEN) {
     console.warn('Skipping X discovery:', err.message)
   }
 }
-let matched = 0
-let failed = 0
-let empty = 0
 for (const [url, parse, officialLink] of sources) {
   try {
     const response = await fetchPage(url, {
@@ -99,11 +96,8 @@ for (const [url, parse, officialLink] of sources) {
       })
       log(url, entries.length, 'reports')
     }
-    if (entries.length) matched++
-    else if (parse !== discover) empty++
   } catch (error) {
     pages.push({ url, status: 'failed', error: error.cause?.message || error.message })
-    failed++
     console.warn(url, error.cause?.message || error.message)
   }
   await sleep(1000)
@@ -130,16 +124,28 @@ for (const { existing, report } of archive.conflicts) {
     report.url,
   )
 }
+const countPages = (status) => pages.filter((page) => page.status === status).length
+const matched = countPages('matched')
+const byPublisher = Map.groupBy(pages, (page) => new URL(page.url).hostname)
 const summary = [
   '### Visit report refresh',
   '',
   '- Pages requested: ' + sources.length,
   '- Pages with reports: ' + matched,
-  '- Report pages with no matches: ' + empty,
-  '- Failed requests or parsing errors: ' + failed,
+  '- Report pages with no matches: ' + countPages('empty'),
+  '- Failed requests or parsing errors: ' + countPages('failed'),
   '- Possible date corrections held for review: ' + archive.review.length,
   '- Region conflicts for review: ' + archive.conflicts.length,
   '- New reports found: ' + archive.additions.length,
+  '',
+  '| Publisher | Requested | With reports | Failed | New reports |',
+  '| --- | ---: | ---: | ---: | ---: |',
+  ...Array.from(byPublisher, ([host, items]) => {
+    const matched = items.filter((p) => p.status === 'matched').length
+    const failed = items.filter((p) => p.status === 'failed').length
+    const added = items.reduce((total, p) => total + (p.added ?? 0), 0)
+    return '| ' + [host, items.length, matched, failed, added].join(' | ') + ' |'
+  }),
 ].join('\n')
 log(summary)
 if (values.json) {

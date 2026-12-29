@@ -57,6 +57,8 @@ test('JSON preview isolates logs, records page outcomes and never saves', () => 
   assert.deepEqual(data.conflicts, [])
   assert.deepEqual(data.review, [])
   assert.match(result.stderr, /Would add/)
+  assert.ok(result.stderr.includes('| www.tribuneindia.com | 2 | 0 | 1 | 0 |'))
+  assert.ok(result.stderr.includes('| www.pmindia.gov.in | 3 | 0 | 0 | 0 |'))
   assert.equal(readFileSync(path, 'utf8'), before)
 })
 test('a total publisher outage fails and still provides JSON diagnostics', () => {
