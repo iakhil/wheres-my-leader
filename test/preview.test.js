@@ -8,7 +8,7 @@ function preview(fail = false, args = [], env = {}) {
  import {syncBuiltinESMExports} from 'node:module'
  import timers from 'node:timers/promises'
  import fs from 'node:fs/promises'
- timers.setTimeout=async()=>{}
+ timers.setTimeout=async()=>{console.error('Pause between requests')}
  fs.open=async()=>{throw Error('Unexpected archive write')}
  syncBuiltinESMExports()
  globalThis.fetch=async(url)=>{
@@ -47,6 +47,8 @@ test('JSON preview isolates logs, records page outcomes and never saves', () => 
     ['empty', 'empty', 'discovery', 'failed', 'empty', 'matched'],
   )
   assert.equal(data.pages[3].error, 'offline')
+  assert.equal(data.pages[2].candidates, 0)
+  assert.equal(result.stderr.match(/Pause between requests/g).length, data.pages.length - 1)
   assert.equal(data.pages.at(-1).reports, 1)
   assert.equal(
     data.pages.reduce((n, page) => n + (page.added ?? 0), 0),

@@ -77,13 +77,14 @@ for (const [url, parse, officialLink] of sources) {
             : 'WheresMyLeader/0.1 (https://github.com/iakhil/wheres-my-leader; historical travel archive)',
       },
     })
+    const previousStories = stories.size
     const entries = parse(await readPage(response)).filter((report) => include(report.id))
     const before = archive.additions.length
     const held = archive.review.length
     const conflicts = archive.conflicts.length
     archive.addBatch(entries)
     if (parse === discover) {
-      pages.push({ url, status: 'discovery' })
+      pages.push({ url, status: 'discovery', candidates: stories.size - previousStories })
       log(url, stories.size, 'candidate articles so far')
     } else {
       pages.push({
@@ -100,7 +101,7 @@ for (const [url, parse, officialLink] of sources) {
     pages.push({ url, status: 'failed', error: error.cause?.message || error.message })
     console.warn(url, error.cause?.message || error.message)
   }
-  await sleep(1000)
+  if (pages.length < sources.length) await sleep(1000)
 }
 for (const { existing, report } of archive.review) {
   console.warn(
