@@ -466,7 +466,11 @@ function DateMenu({ date, setDate, timeline = false }) {
 function Activity({ saved, date, setDate, onSelect, previous }) {
   const [query, setQuery] = useState(previous?.query ?? '')
   const [filter, setFilter] = useState(previous?.filter ?? 'all')
-  const [removed, setRemoved] = useState(null)
+  const [removed, setRemoved] = useState(() =>
+    previous?.savedOnly && previous.report && !saved.keys.has(visitHash(previous.report))
+      ? previous.report
+      : null,
+  )
   const [savedOnly, setSavedOnly] = useState(previous?.savedOnly ?? false)
   const [leaderId, setLeaderId] = useState(previous?.leaderId ?? '')
   const [destination, setDestination] = useState(previous?.destination ?? '')
@@ -574,6 +578,11 @@ function Activity({ saved, date, setDate, onSelect, previous }) {
   }
   useLayoutEffect(() => {
     if (!previous) return
+    if (previous.savedOnly && !lastButton.current) {
+      feed.current.scrollTop = 0
+      if (!previous.report) savedButton.current.focus({ preventScroll: true })
+      return
+    }
     feed.current.scrollTop = previous.scrollTop ?? 0
     lastButton.current?.focus({ preventScroll: true })
   }, [previous])
