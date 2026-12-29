@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { reportCSV, comparisonCSV } from '../src/exportReports.js'
+import { reportFilename, reportCSV, comparisonCSV } from '../src/exportReports.js'
 import { activityThrough } from '../src/model.js'
 test('CSV exports matching reports with source URLs and stable column order', () => {
   const rows = activityThrough('2026-12-13', 'Florida Modi summit')
@@ -30,5 +30,14 @@ test('comparisons keep numeric decreases usable and escape external labels', () 
   assert.equal(
     csv.split('\r\n')[1],
     `"'-Text","2026-12-07","2026-12-13","0","2026-11-30","2026-12-06","2","-2"`,
+  )
+})
+
+test('report filenames distinguish saved and ranged exports without embedding search text', () => {
+  const date = '2026-12-13'
+  assert.equal(reportFilename(date), 'leader-visits-through-2026-12-13.csv')
+  assert.equal(
+    reportFilename(date, { from: '2026-12-07', savedOnly: true, query: 'private' }),
+    'saved-leader-visits-from-2026-12-07-through-2026-12-13.csv',
   )
 })

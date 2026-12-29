@@ -620,7 +620,7 @@ function Activity({ saved, date, setDate, onSelect, previous }) {
             className="csv"
             disabled={!entries.length}
             aria-label="Download filtered reports as CSV"
-            onClick={() => downloadReports(entries, date)}
+            onClick={() => downloadReports(entries, date, { from, savedOnly })}
           >
             <Download size={16} />
             CSV
@@ -778,6 +778,7 @@ function Activity({ saved, date, setDate, onSelect, previous }) {
         </div>
         {summary && canSummarize && (
           <ActivitySummary
+            savedOnly={savedOnly}
             period={days ? { date, from, days } : undefined}
             comparison={comparison}
             field={group}

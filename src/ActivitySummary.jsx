@@ -53,6 +53,7 @@ function Comparison({ period, comparison, entries, onPeriod }) {
 }
 export default function ActivitySummary({
   entries,
+  savedOnly,
   onPeriod,
   onBucket,
   onGroup,
@@ -61,7 +62,7 @@ export default function ActivitySummary({
   period,
   comparison,
 }) {
-  const breakdown = <Breakdown {...{ entries, period, comparison, field, setField, onGroup }} />
+  const breakdown = <Breakdown {...{ savedOnly, entries, period, comparison, field, setField, onGroup }} />
   if (!entries.length)
     return (
       <section className="coverage empty-period" aria-label="Report summary">
@@ -130,7 +131,7 @@ export default function ActivitySummary({
     </section>
   )
 }
-function Breakdown({ entries, period, comparison, field, setField, onGroup }) {
+function Breakdown({ savedOnly, entries, period, comparison, field, setField, onGroup }) {
   const [expanded, setExpanded] = useState(false)
   const groups = comparison
     ? compareGroups(entries, comparison.entries, field)
@@ -163,7 +164,14 @@ function Breakdown({ entries, period, comparison, field, setField, onGroup }) {
             onClick={() =>
               downloadCSV(
                 comparisonCSV(groups, field, period, comparison),
-                'comparison-' + field + '-' + period.days + 'd-' + period.date + '.csv',
+                (savedOnly ? 'saved-' : '') +
+                  'comparison-' +
+                  field +
+                  '-' +
+                  period.days +
+                  'd-' +
+                  period.date +
+                  '.csv',
               )
             }
           >

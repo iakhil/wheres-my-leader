@@ -64,8 +64,18 @@ export function comparisonCSV(groups, field, period, comparison) {
     ]),
   ])
 }
-export function downloadReports(entries, date) {
-  downloadCSV(reportCSV(entries), 'leader-visits-through-' + date + '.csv')
+export function reportFilename(date, { from, savedOnly } = {}) {
+  return (
+    (savedOnly ? 'saved-' : '') +
+    'leader-visits-' +
+    (from ? 'from-' + from + '-' : '') +
+    'through-' +
+    date +
+    '.csv'
+  )
+}
+export function downloadReports(entries, date, options) {
+  downloadCSV(reportCSV(entries), reportFilename(date, options))
 }
 export function downloadCSV(csv, name) {
   const file = new Blob([csv], { type: 'text/csv;charset=utf-8' })
