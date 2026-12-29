@@ -144,20 +144,20 @@
     "url": "https://en.wikipedia.org/wiki/List_of_international_trips_made_by_Friedrich_Merz#2026"
   },
   {
-    "id": "fr",
-    "date": "2026-11-27",
-    "country": "Belgium",
-    "region": "",
-    "purpose": "International summit.",
-    "url": "https://en.wikipedia.org/wiki/List_of_international_presidential_trips_made_by_Emmanuel_Macron#2026"
-  },
-  {
     "id": "de",
     "date": "2026-11-27",
     "country": "Belgium",
     "region": "",
     "purpose": "International summit.",
     "url": "https://en.wikipedia.org/wiki/List_of_international_trips_made_by_Friedrich_Merz#2026"
+  },
+  {
+    "id": "fr",
+    "date": "2026-11-26",
+    "country": "Belgium",
+    "region": "",
+    "purpose": "Attended a special European Council meeting.",
+    "url": "https://www.elysee.fr/emmanuel-macron/2026/11/26/conseil-europeen-extraordinaire-a-bruxelles"
   },
   {
     "id": "gb",
