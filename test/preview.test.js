@@ -48,6 +48,12 @@ test('JSON preview isolates logs, records page outcomes and never saves', () => 
   )
   assert.equal(data.pages[3].error, 'offline')
   assert.equal(data.pages.at(-1).reports, 1)
+  assert.equal(
+    data.pages.reduce((n, page) => n + (page.added ?? 0), 0),
+    data.additions.length,
+  )
+  assert.equal(data.pages.at(-1).held, data.review.length)
+  assert.equal(data.pages.at(-1).conflicts, data.conflicts.length)
   assert.deepEqual(data.conflicts, [])
   assert.deepEqual(data.review, [])
   assert.match(result.stderr, /Would add/)

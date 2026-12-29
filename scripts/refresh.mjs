@@ -81,12 +81,22 @@ for (const [url, parse, officialLink] of sources) {
       },
     })
     const entries = parse(await readPage(response)).filter((report) => include(report.id))
+    const before = archive.additions.length
+    const held = archive.review.length
+    const conflicts = archive.conflicts.length
     archive.addBatch(entries)
     if (parse === discover) {
       pages.push({ url, status: 'discovery' })
       log(url, stories.size, 'candidate articles so far')
     } else {
-      pages.push({ url, status: entries.length ? 'matched' : 'empty', reports: entries.length })
+      pages.push({
+        url,
+        status: entries.length ? 'matched' : 'empty',
+        reports: entries.length,
+        added: archive.additions.length - before,
+        held: archive.review.length - held,
+        conflicts: archive.conflicts.length - conflicts,
+      })
       log(url, entries.length, 'reports')
     }
     if (entries.length) matched++
