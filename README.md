@@ -27,6 +27,15 @@ Open the URL printed by Vite. To get a portable offline copy, run `npm run build
 - **View on map** opens an earlier visit from a profile. **Original report** returns to the visit you started from. **View latest** appears when a newer report exists for that leader. If two stops share a date, choose the specific visit in Activity or the profile.
 - **Back to Activity** restores the previous search, filters and scroll position. Press Escape to close a menu or leave a profile. On phones, **Hide map** gives the visit history more space.
 
+### Save reports for later
+
+Choose **Save** on a profile, an earlier timeline entry or an Activity card. Two destinations on the same day can be saved separately. Select **Saved** on that report to remove it. If you remove a report while browsing the saved list, **Undo** restores it.
+
+- Open **Activity** and select **Saved** to apply your existing search and filters to your saved reports. The number beside Saved counts all saved reports. The Activity total counts the ones matching the filters.
+- Choose **View saved reports** on a profile to see the full list across all dates. In Activity, **Summary** and **CSV** work on the filtered selection. Saved exports use a `saved-` filename prefix.
+- Selections stay in browser storage on this device. Other tabs on the same site see changes. Clearing site data removes the list. If the browser blocks storage, export before closing or reloading the page.
+- The app leaves saved selections out of URLs. **Copy filters** is hidden in the saved view. Reloading an Activity link restores the public filters. Select **Saved** again to apply your local list.
+
 ### Read the Activity summary
 
 Open **Activity** and select **Summary**. The counts cover the filtered set of reports. A report date counts once even if several leaders appeared that day. Two reports for one leader can refer to the same trip.
