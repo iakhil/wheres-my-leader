@@ -390,6 +390,18 @@ for (const [width, height] of [
     assert.match(one('.empty').textContent, /No saved reports yet/)
     await click('.empty button')
     assert.equal(one('.saved-filter').getAttribute('aria-pressed'), 'false')
+    if (width > 600) {
+      const storageArea = dom.window.localStorage
+      const key = 'wml-saved-reports'
+      storageArea.setItem(key, JSON.stringify(['#visit=de&date=2026-11-30&country=Italy']))
+      dom.window.dispatchEvent(new dom.window.StorageEvent('storage', { key, storageArea }))
+      await wait(30)
+      assert.equal(one('.saved-filter span').textContent, '1')
+      storageArea.removeItem(key)
+      dom.window.dispatchEvent(new dom.window.StorageEvent('storage', { key: null, storageArea }))
+      await wait(30)
+      assert.equal(one('.saved-filter span').textContent, '0')
+    }
     assert.equal(one('select').value, latest)
     assert.equal(one('.activity input').value, '')
     assert.equal(one('.activity .filters button:first-child').getAttribute('aria-pressed'), 'true')

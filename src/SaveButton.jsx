@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Bookmark } from 'lucide-react'
 import { dateLabel, locationLabel } from './model'
 import { visitHash } from './visitLinks'
@@ -15,6 +15,15 @@ function loadSaved() {
 
 export function useSavedReports() {
   const [{ keys, temporary }, setState] = useState(loadSaved)
+  useEffect(() => {
+    if (temporary) return
+    function sync(event) {
+      if (event.key !== storageKey && event.key !== null) return
+      if (event.storageArea === window.localStorage) setState(loadSaved())
+    }
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [temporary])
   function toggle(report) {
     const next = toggleSaved(keys, report)
     try {
