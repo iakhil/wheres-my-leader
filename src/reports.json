@@ -176,6 +176,14 @@
     "url": "https://en.wikipedia.org/wiki/List_of_international_presidential_trips_made_by_Cyril_Ramaphosa#2026"
   },
   {
+    "id": "in",
+    "date": "2026-11-21",
+    "country": "India",
+    "region": "West Bengal, Bihar, and Uttar Pradesh",
+    "purpose": "Attended an academic anniversary and launched infrastructure projects.",
+    "url": "https://www.pmindia.gov.in/en/pm-visits/?visittype=domestic_visit"
+  },
+  {
     "id": "gb",
     "date": "2026-11-20",
     "country": "Belgium",
@@ -320,6 +328,14 @@
     "url": "https://en.wikipedia.org/wiki/List_of_international_presidential_trips_made_by_Luiz_In%C3%A1cio_Lula_da_Silva#2026"
   },
   {
+    "id": "in",
+    "date": "2026-11-14",
+    "country": "India",
+    "region": "Karnataka and Gujarat",
+    "purpose": "Inaugurated development projects and marked a jubilee.",
+    "url": "https://www.pmindia.gov.in/en/pm-visits/?visittype=domestic_visit"
+  },
+  {
     "id": "fr",
     "date": "2026-11-13",
     "country": "Ireland",
@@ -411,7 +427,7 @@
     "id": "in",
     "date": "2026-10-25",
     "country": "India",
-    "region": "Uttar Pradesh",
+    "region": "Uttar Pradesh and Odisha",
     "purpose": "Inauguration ceremony.",
     "url": "https://www.pmindia.gov.in/en/pm-visits/?visittype=domestic_visit"
   },
