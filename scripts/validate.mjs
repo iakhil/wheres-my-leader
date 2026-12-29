@@ -1,10 +1,11 @@
 import { readdir } from 'node:fs/promises'
-import { createArchive } from './archive.mjs'
+import { createArchive, validateCorrections } from './archive.mjs'
 import reports from '../src/reports.json' with { type: 'json' }
 import leaders from '../src/leaders.json' with { type: 'json' }
 import credits from '../src/portraits/credits.json' with { type: 'json' }
 
 createArchive(reports)
+validateCorrections(reports)
 const portraits = await readdir(new URL('../src/portraits/', import.meta.url))
 const ids = new Set()
 for (const leader of leaders) {

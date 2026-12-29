@@ -4,7 +4,7 @@ import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { createArchive, saveArchive } from '../scripts/archive.mjs'
+import { createArchive, saveArchive, validateCorrections } from '../scripts/archive.mjs'
 import reports from '../src/reports.json' with { type: 'json' }
 
 test('reviewed entries win and new visits are deduplicated across batches', () => {
@@ -145,4 +145,14 @@ test('a stale table cannot reverse an editorial date correction from another sou
   archive.addBatch([stale, stale])
   assert.deepEqual(archive.review, [{ existing: revised, report: stale }])
   assert.deepEqual(archive.merged(), [revised])
+})
+
+test('date redirects must have one retired key and a current target', () => {
+  const report = { ...reports[0], date: '2026-02-01' }
+  const correction = { ...report, oldDate: '2026-02-02' }
+  validateCorrections([report], [correction])
+  assert.throws(() => validateCorrections([], [correction]), /Missing/)
+  assert.throws(() => validateCorrections([report], [correction, correction]), /Ambiguous/)
+  assert.throws(() => validateCorrections([report], [{ ...correction, oldDate: report.date }]), /Ambiguous/)
+  assert.throws(() => validateCorrections([report], [{ ...correction, oldDate: '2026-02-30' }]), /Invalid/)
 })

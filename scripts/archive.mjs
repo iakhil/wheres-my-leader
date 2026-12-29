@@ -28,6 +28,23 @@ export function validateReport(r) {
   if (url?.protocol !== 'https:' || url.username || url.password) throw Error('Invalid source URL')
 }
 
+export function validateCorrections(records, changes = dateCorrections) {
+  const current = new Set(records.map(key))
+  const retired = new Set()
+  for (const change of changes) {
+    const old = key({ ...change, date: change.oldDate })
+    if (!current.has(key(change))) throw Error('Missing corrected report: ' + key(change))
+    if (current.has(old) || retired.has(old)) throw Error('Ambiguous date correction: ' + old)
+    if (
+      !/^20\d\d-\d\d-\d\d$/.test(change.oldDate) ||
+      !Number.isFinite(Date.parse(change.oldDate)) ||
+      new Date(change.oldDate).toISOString().slice(0, 10) !== change.oldDate
+    )
+      throw Error('Invalid previous date')
+    retired.add(old)
+  }
+}
+
 export function createArchive(records) {
   if (!Array.isArray(records)) throw Error('Expected an array of reports')
   const seen = new Map()
