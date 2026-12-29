@@ -37,7 +37,7 @@ export function useSavedReports() {
   return { keys, temporary, toggle }
 }
 
-export function SaveButton({ saved, report, name }) {
+export function SaveButton({ saved, report, name, onRemove }) {
   const selected = saved.keys.has(visitHash(report))
   const label = name + ' in ' + locationLabel(report) + ', ' + dateLabel(report.date)
   return (
@@ -46,7 +46,10 @@ export function SaveButton({ saved, report, name }) {
       aria-pressed={selected}
       title={selected ? 'Remove from saved reports' : 'Save report'}
       aria-label={'Save report for ' + label}
-      onClick={() => saved.toggle(report)}
+      onClick={() => {
+        if (selected) onRemove?.(report)
+        saved.toggle(report)
+      }}
     >
       <Bookmark size={16} fill={selected ? 'currentColor' : 'none'} />
       {selected ? 'Saved' : 'Save'}
@@ -59,4 +62,26 @@ export function StorageNotice({ saved }) {
       Storage unavailable. Saved reports will last until you close or reload this page.
     </p>
   ) : null
+}
+
+export function UndoRemoval({ saved, report, dismiss }) {
+  return (
+    <div className="undo-removal">
+      <span role="status">
+        Removed {locationLabel(report)} · {dateLabel(report.date)}
+      </span>
+      <button
+        autoFocus
+        onClick={() => {
+          saved.toggle(report)
+          dismiss()
+        }}
+      >
+        Undo
+      </button>
+      <button aria-label="Dismiss removal notice" onClick={dismiss}>
+        ×
+      </button>
+    </div>
+  )
 }

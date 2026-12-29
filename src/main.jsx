@@ -28,7 +28,7 @@ import {
 } from 'lucide-react'
 import { periods, reportWindow, previousWindow } from './periods'
 import { downloadReports } from './exportReports'
-import { SaveButton, StorageNotice, useSavedReports } from './SaveButton'
+import { SaveButton, StorageNotice, useSavedReports, UndoRemoval } from './SaveButton'
 import ActivitySummary from './ActivitySummary'
 import useDisclosure from './useDisclosure'
 import CopyVisitLink from './CopyVisitLink'
@@ -437,6 +437,7 @@ function DateMenu({ date, setDate, timeline = false }) {
 function Activity({ saved, date, setDate, onSelect, previous }) {
   const [query, setQuery] = useState(previous?.query ?? '')
   const [filter, setFilter] = useState(previous?.filter ?? 'all')
+  const [removed, setRemoved] = useState(null)
   const [savedOnly, setSavedOnly] = useState(previous?.savedOnly ?? false)
   const [leaderId, setLeaderId] = useState(previous?.leaderId ?? '')
   const [destination, setDestination] = useState(previous?.destination ?? '')
@@ -480,6 +481,14 @@ function Activity({ saved, date, setDate, onSelect, previous }) {
     setDate(next)
   }
   const feed = useRef(null)
+  const savedButton = useRef(null)
+  function dismissRemoval() {
+    setRemoved(null)
+    savedButton.current?.focus()
+  }
+  useEffect(() => {
+    if (!savedOnly || (removed && saved.keys.has(visitHash(removed)))) setRemoved(null)
+  }, [savedOnly, removed, saved.keys])
   const summaryButton = useRef(null)
   function showReports() {
     setSummary(false)
@@ -718,6 +727,7 @@ function Activity({ saved, date, setDate, onSelect, previous }) {
             Summary
           </button>
           <button
+            ref={savedButton}
             className="saved-filter"
             aria-label="Show saved reports only"
             aria-pressed={savedOnly}
@@ -755,6 +765,9 @@ function Activity({ saved, date, setDate, onSelect, previous }) {
             savedCount={savedOnly ? saved.keys.size : undefined}
             showAll={resetCriteria}
           />
+        )}
+        {savedOnly && removed && !saved.keys.has(visitHash(removed)) && (
+          <UndoRemoval saved={saved} report={removed} dismiss={dismissRemoval} />
         )}
         {scrolled && (
           <button
@@ -810,7 +823,12 @@ function Activity({ saved, date, setDate, onSelect, previous }) {
                 <p>{report.purpose}</p>
                 <div className="report-actions">
                   <Source report={report} />
-                  <SaveButton saved={saved} report={report} name={leader.name} />
+                  <SaveButton
+                    saved={saved}
+                    report={report}
+                    name={leader.name}
+                    onRemove={savedOnly ? setRemoved : undefined}
+                  />
                 </div>
               </div>
             </article>

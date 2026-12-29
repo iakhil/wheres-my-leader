@@ -52,3 +52,38 @@
     padding-inline: 4px;
   }
 }
+
+.undo-removal {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  padding: 8px 12px 8px 16px;
+  gap: 12px;
+  max-width: calc(100% - 32px);
+  width: max-content;
+  background: var(--text);
+  color: var(--bg);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-size: 13px;
+}
+.undo-removal button {
+  min-height: 34px;
+  min-width: 30px;
+  font-weight: 650;
+}
+.undo-removal button:first-of-type {
+  text-decoration: underline;
+}
+.undo-removal button:last-child {
+  font-size: 20px;
+}
+@media print {
+  .undo-removal {
+    display: none;
+  }
+}
