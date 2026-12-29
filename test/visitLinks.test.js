@@ -66,3 +66,11 @@ test('rolling windows cannot be combined with a fixed start or invalid duration'
   assert.equal(readActivity(link + '&from=2026-12-11'), undefined)
   assert.equal(readActivity('#activity=2026-12-13&days=31'), undefined)
 })
+
+test('the reviewed date correction preserves only the matching historical visit link', () => {
+  const prior = '#visit=fr&date=2026-11-27&country=Belgium'
+  const report = readVisit(prior)
+  assert.equal(visitHash(report), '#visit=fr&date=2026-11-26&country=Belgium')
+  assert.equal(readVisit(prior.replace('fr', 'de')).date, '2026-11-27')
+  assert.equal(readVisit(prior.replace('11-27', '11-25')), undefined)
+})

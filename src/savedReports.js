@@ -1,12 +1,12 @@
 import { archive } from './model.js'
-import { visitHash } from './visitLinks.js'
+import { visitHash, correctedHash } from './visitLinks.js'
 
 export const storageKey = 'wml-saved-reports'
 const known = new Set(archive.flatMap((leader) => leader.reports.map(visitHash)))
 export function readSaved(value) {
   try {
     const keys = JSON.parse(value)
-    if (Array.isArray(keys)) return new Set(keys.filter((key) => known.has(key)))
+    if (Array.isArray(keys)) return new Set(keys.map(correctedHash).filter((key) => known.has(key)))
   } catch {
     // A damaged preference should not prevent the archive from opening.
   }

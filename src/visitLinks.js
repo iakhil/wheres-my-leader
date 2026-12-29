@@ -1,5 +1,6 @@
 import { archive, dates, destinations, publishers } from './model.js'
 
+import { dateCorrections } from './corrections.js'
 import { periods } from './periods.js'
 
 // The archive keys visits by leader, day and country. A date alone can be ambiguous.
@@ -7,7 +8,15 @@ export function visitHash({ id, date, country }) {
   return '#' + new URLSearchParams({ visit: id, date, country })
 }
 
+const redirects = new Map(
+  dateCorrections.map((change) => [visitHash({ ...change, date: change.oldDate }), visitHash(change)]),
+)
+export function correctedHash(hash) {
+  return redirects.get(hash) ?? hash
+}
+
 export function readVisit(hash) {
+  hash = correctedHash(hash)
   const params = new URLSearchParams(hash.slice(1))
   if (['visit', 'date', 'country'].some((key) => params.getAll(key).length !== 1)) return
   if (params.has('activity')) return

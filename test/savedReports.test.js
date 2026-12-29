@@ -18,3 +18,9 @@ test('saved report data only restores recognized, unique visit keys', () => {
   const data = [key, key, {}, key + '&tracking=1', '#visit=unknown', 'https://example.org']
   assert.deepEqual([...readSaved(JSON.stringify(data))], [key])
 })
+
+test('saved visits migrate to a reviewed date once', () => {
+  const earlier = '#visit=fr&date=2026-11-27&country=Belgium'
+  const revised = earlier.replace('11-27', '11-26')
+  assert.deepEqual([...readSaved(JSON.stringify([earlier, revised]))], [revised])
+})
