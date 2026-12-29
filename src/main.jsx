@@ -386,7 +386,10 @@ function Details({
           <h3>{reports[1]?.date === latest.date ? 'Other reports' : 'Previous reports'}</h3>
           {reports.slice(1).map((r) => (
             <article key={r.date + r.country}>
-              <time dateTime={r.date}>{dateLabel(r.date)}</time>
+              <div className="timeline-date">
+                <time dateTime={r.date}>{dateLabel(r.date)}</time>
+                <SaveButton saved={saved} report={r} name={name} />
+              </div>
               <strong>{locationLabel(r)}</strong>
               <p>{r.purpose}</p>
               <div className="report-actions">

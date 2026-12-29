@@ -341,6 +341,11 @@ for (const [width, height] of [
         '#visit=de&date=2026-11-30&country=Vatican+City',
       ])
     else assert.ok(one('.storage-notice'))
+    await click('.timeline .save-report')
+    assert.match(one('.recent h2').textContent, /Vatican City/)
+    assert.equal(one('.timeline .save-report').getAttribute('aria-pressed'), 'true')
+    assert.match(one('.open-saved').textContent, /\(2\)/)
+    await click('.timeline .save-report')
     await click('.timeline .show-visit')
     assert.match(one('.recent h2').textContent, /Italy/)
     assert.equal(one('.recent .save-report').getAttribute('aria-pressed'), 'false')
