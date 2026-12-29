@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
+  Bookmark,
   SlidersHorizontal,
   ChartColumn,
   ArrowLeft,
@@ -425,6 +426,7 @@ function DateMenu({ date, setDate, timeline = false }) {
 function Activity({ saved, date, setDate, onSelect, previous }) {
   const [query, setQuery] = useState(previous?.query ?? '')
   const [filter, setFilter] = useState(previous?.filter ?? 'all')
+  const [savedOnly, setSavedOnly] = useState(previous?.savedOnly ?? false)
   const [leaderId, setLeaderId] = useState(previous?.leaderId ?? '')
   const [destination, setDestination] = useState(previous?.destination ?? '')
   const [publisher, setPublisher] = useState(previous?.publisher ?? '')
@@ -495,12 +497,20 @@ function Activity({ saved, date, setDate, onSelect, previous }) {
   const lastButton = useRef(null)
   const [scrolled, setScrolled] = useState(false)
   const dirty =
-    leaderId || destination || query || filter !== 'all' || publisher || from || date !== dates[0]
+    savedOnly ||
+    leaderId ||
+    destination ||
+    query ||
+    filter !== 'all' ||
+    publisher ||
+    from ||
+    date !== dates[0]
   function focusFilters() {
     feed.current.scrollTop = 0
     feed.current.querySelector('input[type=search]').focus({ preventScroll: true })
   }
   function resetFilters() {
+    setSavedOnly(false)
     setQuery('')
     setFilter('all')
     setPublisher('')
@@ -516,11 +526,15 @@ function Activity({ saved, date, setDate, onSelect, previous }) {
     lastButton.current?.focus({ preventScroll: true })
   }, [previous])
   const filters = { publisher, leaderId, destination }
-  const matches = activityThrough(date, query, { ...filters, from })
+  function reportsInRange(from, date) {
+    const results = activityThrough(date, query, { ...filters, from })
+    return savedOnly ? results.filter(({ report }) => saved.keys.has(visitHash(report))) : results
+  }
+  const matches = reportsInRange(from, date)
   const prior = summary && days && previousWindow(date, days, dates.at(-1))
   const comparison = prior && {
     ...prior,
-    entries: byVisitType(activityThrough(prior.date, query, { ...filters, from: prior.from }), filter),
+    entries: byVisitType(reportsInRange(prior.from, prior.date), filter),
   }
   const abroad = matches.filter(({ report }) => report.abroad).length
   const filtered = byVisitType(matches, filter)
@@ -541,8 +555,14 @@ function Activity({ saved, date, setDate, onSelect, previous }) {
             {entries.length} {entries.length === 1 ? 'report' : 'reports'}
           </span>
           <div className="activity-share">
-            <CopyVisitLink key={fragment} fragment={fragment} label="Copy filters" />
-            {query && location.protocol !== 'file:' && <small>Search text excluded</small>}
+            {savedOnly ? (
+              <small>Saved on this device</small>
+            ) : (
+              <>
+                <CopyVisitLink key={fragment} fragment={fragment} label="Copy filters" />
+                {query && location.protocol !== 'file:' && <small>Search text excluded</small>}
+              </>
+            )}
           </div>
           <button
             className="csv"
@@ -558,6 +578,7 @@ function Activity({ saved, date, setDate, onSelect, previous }) {
           {[
             from && 'From ' + dateLabel(from),
             'Through ' + dateLabel(date),
+            savedOnly && 'Saved reports',
             archive.find((l) => l.id === leaderId)?.name,
             destination,
             query && 'Search “' + query + '”',
@@ -682,6 +703,15 @@ function Activity({ saved, date, setDate, onSelect, previous }) {
             <ChartColumn size={16} />
             Summary
           </button>
+          <button
+            className="saved-filter"
+            aria-label="Show saved reports only"
+            aria-pressed={savedOnly}
+            onClick={() => setSavedOnly(!savedOnly)}
+          >
+            <Bookmark size={15} fill={savedOnly ? 'currentColor' : 'none'} />
+            Saved <span>{saved.keys.size}</span>
+          </button>
           {dirty && entries.length > 0 && (
             <button className="back" onClick={resetFilters}>
               <X size={14} />
@@ -727,6 +757,7 @@ function Activity({ saved, date, setDate, onSelect, previous }) {
                   onSelect({
                     report,
                     date,
+                    savedOnly,
                     query,
                     filter,
                     publisher,

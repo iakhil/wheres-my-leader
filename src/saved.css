@@ -23,3 +23,32 @@
     display: none;
   }
 }
+
+.saved-filter {
+  color: var(--sub);
+  font-size: 13px;
+  gap: 5px;
+  font-weight: 600;
+  padding: 7px 9px;
+  border-radius: 8px;
+  margin-right: auto;
+}
+.saved-filter:hover,
+.saved-filter[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--brand);
+}
+.saved-filter span {
+  font-variant-numeric: tabular-nums;
+}
+.activity-order:has(.saved-filter) .summary-toggle {
+  margin-right: 0;
+}
+@media (max-width: 540px) {
+  .activity-order:has(.saved-filter) {
+    gap: 5px;
+  }
+  .saved-filter {
+    padding-inline: 4px;
+  }
+}
