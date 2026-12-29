@@ -132,3 +132,17 @@ test('save detects an intervening edit and preserves a concurrent writer’s fil
 test('malformed archive containers fail before merging', () => {
   for (const input of ['', {}, null]) assert.throws(() => createArchive(input), /array of reports/)
 })
+
+test('a stale table cannot reverse an editorial date correction from another source', () => {
+  const revised = reports.find((r) => r.id === 'fr' && r.country === 'Belgium' && r.date === '2026-11-26')
+  const stale = {
+    ...revised,
+    date: '2026-11-27',
+    url: 'https://en.wikipedia.org/wiki/example#2026',
+    purpose: 'International summit.',
+  }
+  const archive = createArchive([revised])
+  archive.addBatch([stale, stale])
+  assert.deepEqual(archive.review, [{ existing: revised, report: stale }])
+  assert.deepEqual(archive.merged(), [revised])
+})

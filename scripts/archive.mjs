@@ -1,5 +1,6 @@
 import { readFile, open, rename, rm } from 'node:fs/promises'
 import leaders from '../src/leaders.json' with { type: 'json' }
+import { dateCorrections } from '../src/corrections.js'
 import { anchors } from '../src/geography.js'
 
 const ids = new Set(leaders.map((l) => l.id))
@@ -40,7 +41,12 @@ export function createArchive(records) {
   const conflicts = []
   // A revised end date in the same travel table can otherwise create a second visit.
   const previous = new Map(records.map((report) => [key(report), report]))
+  const corrected = new Map(
+    dateCorrections.map((change) => [key({ ...change, date: change.oldDate }), previous.get(key(change))]),
+  )
   function possibleCorrection(report) {
+    const revised = corrected.get(key(report))
+    if (revised) return revised
     if (new URL(report.url).hostname !== 'en.wikipedia.org') return
     for (const offset of [-1, 1]) {
       const date = new Date(Date.parse(report.date) + offset * 86400000).toISOString().slice(0, 10)
